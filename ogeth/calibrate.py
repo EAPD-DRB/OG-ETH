@@ -18,8 +18,6 @@ MULTI_INDUSTRY_KEYS = (
     "Z",
     "c_min",
     "tau_c",
-    "chi_n",
-    "chi_b",
 )
 # UN M49 code for Ethiopia, used for the UN population data
 UN_COUNTRY_CODE = "231"

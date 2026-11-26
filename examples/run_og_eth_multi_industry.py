@@ -51,7 +51,8 @@ def main():
     p.update_specifications(defaults)
     # then the multi-industry overlay: only what differs from the
     # single-industry model (industries, goods, io_matrix, alpha_c, gamma,
-    # Z, c_min and tau_c by good, the converted chi_n and chi_b)
+    # Z, c_min and tau_c by good); goods are measured so that the composite
+    # price carries no units constant, so preferences need no conversion
     with (
         files("ogeth")
         .joinpath("ogeth_multi_industry_parameters.json")
