@@ -60,9 +60,8 @@ def test_get_io_matrix(sam_df):
 
 
 def test_multi_industry_parameters_load():
-    """The packaged parameters, the multi-industry overlay and the SAM's
-    consumption shares and input-output matrix load together (the setup of
-    examples/run_og_eth_multi_industry.py)."""
+    """The packaged parameters and the multi-industry overlay load together
+    (the setup of examples/run_og_eth_multi_industry.py)."""
     import json
     from importlib.resources import files
 
@@ -76,12 +75,5 @@ def test_multi_industry_parameters_load():
         p.update_specifications(
             json.loads(files("ogeth").joinpath(name).read_text())
         )
-    alpha_c, io_matrix = io.get_alpha_c(), io.get_io_matrix()
-    p.update_specifications(
-        {
-            "alpha_c": list(alpha_c.values()),
-            "io_matrix": io_matrix.values.tolist(),
-        }
-    )
     assert not p.errors
     assert p.io_matrix.shape == (p.I, p.M)

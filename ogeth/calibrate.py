@@ -1,4 +1,3 @@
-from ogeth import input_output as io
 from ogeth import macro_params, income
 import copy
 import os
@@ -6,6 +5,22 @@ import numpy as np
 import pandas as pd
 
 CUR_PATH = os.path.abspath(os.path.dirname(__file__))
+# Parameters the multi-industry overlay (ogeth_multi_industry_parameters.json)
+# sets; a rebuild from data leaves them to the overlay
+MULTI_INDUSTRY_KEYS = (
+    "M",
+    "I",
+    "alpha_c",
+    "io_matrix",
+    "gamma",
+    "gamma_g",
+    "epsilon",
+    "Z",
+    "c_min",
+    "tau_c",
+    "chi_n",
+    "chi_b",
+)
 # UN M49 code for Ethiopia, used for the UN population data
 UN_COUNTRY_CODE = "231"
 # Last year of UN data read; rates are held from it on, so it sets
@@ -299,16 +314,10 @@ class Calibration:
         )
         self.params.update(demog)
         self.params.update(macro_params.baseline_params(p_new))
-        # a multi-industry model keeps its own per-industry and per-good
-        # values and takes the SAM's consumption shares and I-O matrix
-        if p.M > 1:
-            for key in ("gamma", "gamma_g"):
-                self.params.pop(key)
-            self.params["io_matrix"] = io.get_io_matrix().values.tolist()
-        if p.I > 1:
-            for key in ("c_min", "tau_c"):
-                self.params.pop(key)
-            self.params["alpha_c"] = list(io.get_alpha_c().values())
+        # a multi-industry model keeps the values its overlay sets
+        if p.M > 1 or p.I > 1:
+            for key in MULTI_INDUSTRY_KEYS:
+                self.params.pop(key, None)
 
     def get_dict(self):
         """The rebuilt parameters, for Specifications.update_specifications."""
