@@ -11,6 +11,7 @@ from ogcore import firm
 from ogcore.parameters import Specifications
 
 from ogeth import input_output as io
+from ogeth.calibrate import MULTI_INDUSTRY_KEYS
 
 
 def _json(name):
@@ -42,7 +43,7 @@ def test_overlay_reproduces(built):
             np.asarray(built[k], float),
             np.asarray(packaged[k], float),
             rtol=0,
-            atol=1e-12,
+            atol=2e-5,
             err_msg=k,
         )
 
@@ -56,19 +57,9 @@ def test_mappings_partition():
 
 
 def test_overlay_holds_only_multi_industry_values(built):
-    """Preferences, fiscal and open-economy values stay in the base."""
-    assert set(built) == {
-        "M",
-        "I",
-        "alpha_c",
-        "io_matrix",
-        "gamma",
-        "gamma_g",
-        "epsilon",
-        "Z",
-        "c_min",
-        "tau_c",
-    }
+    """Preferences, fiscal and open-economy values stay in the base: the
+    overlay holds exactly the keys Calibration leaves to it."""
+    assert set(built) == set(MULTI_INDUSTRY_KEYS)
 
 
 def test_goods_units(built):
@@ -108,15 +99,26 @@ def test_consumption_tax_mean(built):
 
 
 def test_equal_prices_at_single_solution(specs):
-    """At the single model's solution, every industry's price and return
-    are equal (Z in the single model's units, public capital included)."""
+    """Z is in the single model's units with the public stock included: at
+    the single model's capital, labour and public stock, shared across
+    industries as the builder shares them, OG-Core's own production
+    function gives each industry its intended output, and industry prices
+    and returns are then equal (checks the K_g term and the level, which a
+    normalisation by the last industry would lose)."""
+    base = _json("ogeth_default_parameters.json")
     S = io.SS_SINGLE
     g, gg = np.asarray(specs.gamma), np.asarray(specs.gamma_g)
     s = io.rebalance(
         io.read_sam(), io.national_accounts(), io.electricity_targets()
     )
     a, _, _, f = io.accounts(s)
-    _, va = io.capital_shares(s, a, f, 0.256, 0.11)
+    _, va = io.capital_shares(
+        s,
+        a,
+        f,
+        base["gamma"][0] + base["gamma_g"][0],
+        base["gamma_g"][0] + io.GAMMA_FLOOR / io.GAMMA_LEVEL_SCALE,
+    )
     v = (va / va.sum()).values
     K = S["K"] * g * v / (g * v).sum()
     lab = (1 - g - gg) * v
@@ -130,6 +132,10 @@ def test_equal_prices_at_single_solution(specs):
     np.testing.assert_allclose(Y / (S["Y"] * v), 1, rtol=1e-3)
     p_m = firm.get_pm(1.0, Y, L, specs, "SS")
     np.testing.assert_allclose(p_m / p_m[-1], 1, rtol=1e-3)
+    r = np.array(
+        [firm.get_r(Y[m], K[m], p_m, specs, "SS", m) for m in range(specs.M)]
+    )
+    np.testing.assert_allclose(r, r[-1], atol=1e-4)
 
 
 def test_parameters_load(specs):

@@ -25,6 +25,19 @@ import os
 import numpy as np
 import pandas as pd
 
+from ogeth.macro_params import REBASED_GDP_USD_BN
+
+__all__ = [
+    "build",
+    "rebalance",
+    "electricity_targets",
+    "capital_shares",
+    "io_rows",
+    "national_accounts",
+    "INDUSTRIES",
+    "GOODS",
+]
+
 CUR_DIR = os.path.dirname(os.path.realpath(__file__))
 DATA = os.path.join(CUR_DIR, "data")
 SAM_PATH = os.path.join(DATA, "IFPRI_SAM_ETH_2022_SAM.csv")
@@ -162,7 +175,7 @@ ACT_SECTION = {
     "acomm": "J",
     "afsrv": "K",
     "areal": "L",
-    "absrv": "N",
+    "absrv": ("M", "N"),  # business services span ISIC M and N
     "apadm": "O",
     "aeduc": "P",
     "aheal": "Q",
@@ -173,7 +186,8 @@ ACT_SECTION = {
 # Capital shares (inputs: rung 2 of the multi-industry skill's ladder):
 # the self-employment addition to labour is capped at KAPPA of an activity's
 # capital income; public administration, education and health take a 0.15
-# capital share; no industry's private share falls below GAMMA_FLOOR.
+# capital share (before the level scale below); after it, no industry's
+# private share is below GAMMA_FLOOR.
 KAPPA = 0.9
 GOV_SERVICE_CAPITAL = {"apadm": 0.15, "aeduc": 0.15, "aheal": 0.15}
 GAMMA_FLOOR = 0.03
@@ -181,8 +195,13 @@ GAMMA_FLOOR = 0.03
 # economy's capital share at the model's own solved industry mix equals the
 # single model's gamma (one wage, one return and one industry supplying all
 # investment and government consumption give the model a different mix from
-# the table's). Found by solving the steady state (docs, multi_industry.md).
-GAMMA_LEVEL_SCALE = 0.857
+# the table's). It is found by solving the steady state, and is stale after
+# any change to the data or settings here or to the single model's gamma:
+# re-find it by solving the multi-industry steady state and scaling by
+# (single gamma / capital share at the solved mix) until they agree
+# (og-analysis eth-multi-industry, scripts/gamma_level.py; docs,
+# multi_industry.md).
+GAMMA_LEVEL_SCALE = 0.859
 # Value added share of the electricity industry's output (an assumption,
 # range 0.4 to 0.8, for a hydro-based utility).
 ELEC_VA_SHARE = 0.60
@@ -210,7 +229,7 @@ EXPORT_PRICE_USC = 6.5  # cross-border tariff, US cents/kWh (assumption)
 MINER_PRICE_USC = 3.14  # data-mining tariff, US cents/kWh (EEP)
 # Exports of goods and services, FY2024/25 (NBE, first year of the reform):
 # USD 8.3 + 8.5 bn over rebased GDP of USD 201.42 bn.
-EXPORTS_SHARE = (8.3 + 8.5) / 201.42
+EXPORTS_SHARE = (8.3 + 8.5) / REBASED_GDP_USD_BN
 
 
 # ---------------------------------------------------------------- data
@@ -558,9 +577,12 @@ def capital_shares(s, a, f, total_share, floor_total):
     services take a set share; an industry below floor_total is held there.
     The factor makes the value-added-weighted share equal total_share."""
     st = ilostat()
-    ratio = {
-        x: st[sec]["SLF"] / st[sec]["EES"] for x, sec in ACT_SECTION.items()
-    }
+    ratio = {}
+    for x, sec in ACT_SECTION.items():
+        secs = sec if isinstance(sec, tuple) else (sec,)
+        ratio[x] = sum(st[z]["SLF"] for z in secs) / sum(
+            st[z]["EES"] for z in secs
+        )
     lab = s.loc[["flab-n", "flab-p", "flab-s"], a].sum()
     cap = s.loc["fcap", a]
     va = lab + s.loc["flnd", a] + cap
@@ -589,6 +611,8 @@ def capital_shares(s, a, f, total_share, floor_total):
 
     for _ in range(20):
         lo, hi = 0.0, 1e3
+        if cap_after(hi).sum() > target:
+            raise ValueError("capital share target not reachable")
         for _ in range(200):
             mid = 0.5 * (lo + hi)
             lo, hi = (mid, hi) if cap_after(mid).sum() > target else (lo, mid)
@@ -628,8 +652,13 @@ def build(write=True):
     c_min["Food"] = base["c_min"][0] * (1 + tau_path[-1]) / (1 + tau_c[-1][0])
     # capital shares and productivity
     total, va = capital_shares(
-        s, a, f, gamma_single + gamma_g, gamma_g + GAMMA_FLOOR
+        s,
+        a,
+        f,
+        gamma_single + gamma_g,
+        gamma_g + GAMMA_FLOOR / GAMMA_LEVEL_SCALE,
     )
+    # the level scale; the floor was set so that it holds after it
     gamma = (total - gamma_g) * GAMMA_LEVEL_SCALE
     v = va / va.sum()
     Y = SS_SINGLE["Y"] * v
