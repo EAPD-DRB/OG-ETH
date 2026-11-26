@@ -1,0 +1,22 @@
+# Ministry of National Strategy, "High Level Report: 2017 EFY GDP Rebasing", Addis Ababa, November 2026,
+# Table 5: gross value added at basic prices by activity, FY2024/25 (2017 EFY), billions of birr at
+# current prices, on the 2015/16 base (old_base) and the rebased series. Telecom and information was
+# inside other services and transport on the old base.
+activity,fy2024_25_old_base,fy2024_25_rebased
+Crop,3411.87,5071.67
+Animal production,1201.09,1794.95
+Forestry and fishing,340.82,719.25
+Mining,400.07,1380.58
+Manufacturing,634.34,1652.85
+Electricity and water,103.06,613.58
+Construction,3053.3,3610.05
+Trade,1960.04,2423.52
+Transport and storage,479.01,1852.52
+Accommodation and food,353.34,1126.33
+Telecom and information,0.0,326.72
+Finance and insurance,476.03,456.94
+Real estate and business services,1252.52,685.94
+Public administration,387.61,443.44
+Education,272.96,202.43
+Health,85.95,318.95
+Other services,253.28,791.79

@@ -17,6 +17,7 @@ parts:
   chapters:
   - file: content/calibration/households
   - file: content/calibration/firms
+  - file: content/calibration/multi_industry
   - file: content/calibration/macro
   - file: content/calibration/demographics
   - file: content/calibration/earnings

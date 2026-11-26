@@ -1,79 +1,140 @@
 """
-Tests of input_output.py module
+Tests of the multi-industry overlay (input_output.py).
 """
 
-import pandas as pd
+import json
+from importlib.resources import files
+
+import numpy as np
 import pytest
+from ogcore import firm
+from ogcore.parameters import Specifications
 
 from ogeth import input_output as io
 
-HH_COLS = [
-    "hhd-r1",
-    "hhd-r2",
-    "hhd-r3",
-    "hhd-r4",
-    "hhd-r5",
-    "hhd-u1",
-    "hhd-u2",
-    "hhd-u3",
-    "hhd-u4",
-    "hhd-u5",
-]
+
+def _json(name):
+    return json.loads(files("ogeth").joinpath(name).read_text())
 
 
-@pytest.fixture
-def sam_df():
-    data = {col: [0.0, 0.0] for col in HH_COLS}
-    data["hhd-r1"] = [10.0, 30.0]
-    data["hhd-u1"] = [20.0, 40.0]
-    data["A"] = [2.0, 1.0]
-    data["B"] = [1.0, 3.0]
-    return pd.DataFrame(data, index=["beer", "car"])
+@pytest.fixture(scope="module")
+def built():
+    return io.build(write=False)
 
 
-def test_get_alpha_c(sam_df):
-    cons_dict = {"Food": ["beer"], "Non-food": ["car"]}
-
-    test_dict = io.get_alpha_c(sam=sam_df, cons_dict=cons_dict)
-
-    assert isinstance(test_dict, dict)
-    assert sorted(test_dict.keys()) == sorted(["Food", "Non-food"])
-    assert test_dict["Food"] == pytest.approx(0.3)
-    assert test_dict["Non-food"] == pytest.approx(0.7)
-
-
-def test_get_io_matrix(sam_df):
-    cons_dict = {"Food": ["beer"], "Non-food": ["car"]}
-    prod_dict = {"Primary": ["A"], "Secondary": ["B"]}
-
-    test_df = io.get_io_matrix(
-        sam=sam_df, cons_dict=cons_dict, prod_dict=prod_dict
-    )
-
-    assert isinstance(test_df, pd.DataFrame)
-    assert sorted(test_df.columns) == sorted(["Primary", "Secondary"])
-    assert sorted(test_df.index) == sorted(["Food", "Non-food"])
-    assert test_df.loc["Food", "Primary"] == pytest.approx(2 / 3)
-    assert test_df.loc["Food", "Secondary"] == pytest.approx(1 / 3)
-    assert test_df.loc["Non-food", "Primary"] == pytest.approx(1 / 4)
-    assert test_df.loc["Non-food", "Secondary"] == pytest.approx(3 / 4)
-
-
-def test_multi_industry_parameters_load():
-    """The packaged parameters and the multi-industry overlay load together
-    (the setup of examples/run_og_eth_multi_industry.py)."""
-    import json
-    from importlib.resources import files
-
-    from ogcore.parameters import Specifications
-
+@pytest.fixture(scope="module")
+def specs():
     p = Specifications()
     for name in (
         "ogeth_default_parameters.json",
         "ogeth_multi_industry_parameters.json",
     ):
-        p.update_specifications(
-            json.loads(files("ogeth").joinpath(name).read_text())
+        p.update_specifications(_json(name))
+    return p
+
+
+def test_overlay_reproduces(built):
+    """The packaged overlay is what the builder writes."""
+    packaged = _json("ogeth_multi_industry_parameters.json")
+    assert sorted(built) == sorted(packaged)
+    for k in built:
+        np.testing.assert_allclose(
+            np.asarray(built[k], float),
+            np.asarray(packaged[k], float),
+            rtol=0,
+            atol=1e-12,
+            err_msg=k,
         )
-    assert not p.errors
-    assert p.io_matrix.shape == (p.I, p.M)
+
+
+def test_mappings_partition():
+    """Every mapping covers each SAM code once; construction is last."""
+    s = io.read_sam()
+    a, c, _, _ = io.accounts(s)
+    io.check_mappings(a, c)
+    assert list(io.INDUSTRIES)[-1] == "Construction"
+
+
+def test_overlay_holds_only_multi_industry_values(built):
+    """Preferences, fiscal and open-economy values stay in the base."""
+    assert set(built) == {
+        "M",
+        "I",
+        "alpha_c",
+        "io_matrix",
+        "gamma",
+        "gamma_g",
+        "epsilon",
+        "Z",
+        "c_min",
+        "tau_c",
+    }
+
+
+def test_goods_units(built):
+    """io_matrix rows sum to 1/k, with k the composite price's units
+    constant, so chi_n and chi_b need no conversion."""
+    al = np.asarray(built["alpha_c"])
+    k = np.prod(al ** (-al))
+    np.testing.assert_allclose(
+        np.sum(built["io_matrix"], axis=1), 1 / k, atol=1e-12
+    )
+    np.testing.assert_allclose(al.sum(), 1, atol=1e-12)
+
+
+def test_floor_cost(built):
+    """The floor (on food) costs what the single model's floor costs at
+    base-year prices, taxes included."""
+    base = _json("ogeth_default_parameters.json")
+    al = np.asarray(built["alpha_c"])
+    k = np.prod(al ** (-al))
+    tau_food = built["tau_c"][-1][0]
+    multi = (1 + tau_food) * built["c_min"][0] / k  # goods priced 1/k
+    single = (1 + base["tau_c"][-1][0]) * base["c_min"][0]
+    assert multi == pytest.approx(single, rel=1e-5)
+
+
+def test_consumption_tax_mean(built):
+    """Consumption-tax rates by good average the single model's rate."""
+    base = _json("ogeth_default_parameters.json")
+    s = io.rebalance(
+        io.read_sam(), io.national_accounts(), io.electricity_targets()
+    )
+    a, c, h, _ = io.accounts(s)
+    _, _, pretax = io.budget_and_taxes(s, a, c, h)
+    w = pretax.values / pretax.sum()
+    for row, single in zip(built["tau_c"], np.asarray(base["tau_c"])[:, 0]):
+        assert np.dot(w, row) == pytest.approx(single, abs=1e-5)
+
+
+def test_equal_prices_at_single_solution(specs):
+    """At the single model's solution, every industry's price and return
+    are equal (Z in the single model's units, public capital included)."""
+    S = io.SS_SINGLE
+    g, gg = np.asarray(specs.gamma), np.asarray(specs.gamma_g)
+    s = io.rebalance(
+        io.read_sam(), io.national_accounts(), io.electricity_targets()
+    )
+    a, _, _, f = io.accounts(s)
+    _, va = io.capital_shares(s, a, f, 0.256, 0.11)
+    v = (va / va.sum()).values
+    K = S["K"] * g * v / (g * v).sum()
+    lab = (1 - g - gg) * v
+    L = S["L"] * lab / lab.sum()
+    Y = np.array(
+        [
+            firm.get_Y(K[m], S["K_g"], L[m], specs, "SS", m)
+            for m in range(specs.M)
+        ]
+    )
+    np.testing.assert_allclose(Y / (S["Y"] * v), 1, rtol=1e-3)
+    p_m = firm.get_pm(1.0, Y, L, specs, "SS")
+    np.testing.assert_allclose(p_m / p_m[-1], 1, rtol=1e-3)
+
+
+def test_parameters_load(specs):
+    """The packaged parameters and the overlay load together (the setup of
+    examples/run_og_eth_multi_industry.py)."""
+    assert not specs.errors
+    assert specs.io_matrix.shape == (specs.I, specs.M)
+    assert np.all(np.asarray(specs.Z) <= 5)

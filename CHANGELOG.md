@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+* **Multi-industry calibration** (`ogeth_multi_industry_parameters.json`, docs chapter "Multi-Industry Calibration"): 8 industries (agriculture, mining, manufacturing, electricity, water, trade and transport, services, construction last) and 7 goods (food, electricity, fuels, water, other non-durables, durables, services), replacing the 4-industry placeholder. The IFPRI 2022 SAM (production structure of 2010/11) is rebalanced to the rebased FY2024/25 national accounts by cross-entropy, with the electricity cells from utility revenue and the UN energy balance (the SAM's imply about five times the utility's price). Capital shares by industry are on the single model's labour boundary (self-employment from ILOSTAT LFS 2021), scaled so the economy's capital share at the model's own industry mix is the single model's 0.176; productivity is in the single model's units with the public stock included. Goods are measured in units that remove the composite price's constant, so the single model's `chi_n` and `chi_b` apply unchanged: with identical industries the model reproduces the single one exactly.
+* `python -m ogeth.input_output` rebuilds the overlay (about a second); a test checks it reproduces the packaged file. `ogeth/constants.py` (the old SAM-to-good mappings) is replaced by the mappings in `input_output.py`. Data added: the rebased GVA by activity (MoNS Table 5), ILOSTAT employment by status and activity (2021), the UN electricity balance (2022-2023).
+* The multi-industry transition needs an OG-Core fix to its starting path (the wage and return guessed from the last industry's own output, labour and capital, not from the aggregates with the last industry's factor shares).
+
 ## [0.4.0] - 2026-11-24 12:00:00
 
 ### Changed
