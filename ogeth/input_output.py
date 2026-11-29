@@ -25,6 +25,7 @@ import os
 import numpy as np
 import pandas as pd
 
+from ogeth.constants import CONS_DICT, PROD_DICT
 from ogeth.macro_params import REBASED_GDP_USD_BN
 
 __all__ = [
@@ -92,74 +93,16 @@ NA_GROUPS = {
     "Health": ["aheal"],
     "Other services": ["aosrv"],
 }
-# Model industries in OG-Core order. The last is the numeraire and supplies
+# Model industries (OG-Core order; the last is the numeraire and supplies
 # private and public investment, government consumption and the net foreign
-# flows: construction, the main supplier of investment.
-INDUSTRIES = {
-    "Agriculture": CROPS + LIVESTOCK + ["afore", "afish"],
-    "Mining": ["amine"],
-    "Manufacturing": MANU,
-    "Electricity": ["aelec"],
-    "Water": ["awatr"],
-    "Trade and transport": ["atrad", "atran"],
-    "Services": [
-        "ahotl",
-        "acomm",
-        "afsrv",
-        "areal",
-        "absrv",
-        "apadm",
-        "aeduc",
-        "aheal",
-        "aosrv",
-    ],
-    "Construction": ["acons"],
-}
+# flows: construction, the main supplier of investment) and goods. Fuels are
+# household forestry purchases (fuelwood, charcoal) plus PETROLEUM_SHARE of
+# chemicals-and-petroleum purchases (kerosene, LPG, petrol; an assumption,
+# range 0 to 0.5). The literal maps live in constants.py, where ogclews-link
+# reads them.
+INDUSTRIES = PROD_DICT
 LAST_INDUSTRY = "Construction"
-# Model goods. Fuels are household forestry purchases (fuelwood, charcoal)
-# plus PETROLEUM_SHARE of chemicals-and-petroleum purchases (kerosene, LPG,
-# petrol; an assumption, range 0 to 0.5).
-GOODS = {
-    "Food": [
-        "cmaiz",
-        "crice",
-        "cocer",
-        "cpuls",
-        "coils",
-        "croot",
-        "cvege",
-        "csugr",
-        "ctoba",
-        "ccott",
-        "cfrui",
-        "ccoff",
-        "cocrp",
-        "ccatt",
-        "cpoul",
-        "coliv",
-        "cfish",
-        "cfood",
-        "cbeve",
-    ],
-    "Electricity": ["celec"],
-    "Fuels": ["cfore", "cchem"],
-    "Water": ["cwatr"],
-    "Other non-durables": ["ctext", "cwood", "cchem", "cmine"],
-    "Durables": ["cnmet", "cmetl", "cmach", "coman", "ccons"],
-    "Services": [
-        "ctrad",
-        "ctran",
-        "chotl",
-        "ccomm",
-        "cfsrv",
-        "creal",
-        "cbsrv",
-        "cpadm",
-        "ceduc",
-        "cheal",
-        "cosrv",
-    ],
-}
+GOODS = CONS_DICT
 PETROLEUM_SHARE = 0.25
 # ILOSTAT ISIC Rev. 4 section of each SAM activity
 ACT_SECTION = {
