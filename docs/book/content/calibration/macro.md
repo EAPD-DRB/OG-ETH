@@ -43,6 +43,21 @@ glue("world_r", f"{mp.WORLD_INT_RATE_ANNUAL:.2f}", display=False)
 glue("us_inflation", f"{100 * mp.US_INFLATION:.0f}", display=False)
 glue("pwt_ky", f"{mp.PWT_CAPITAL_OUTPUT_RATIO:.2f}", display=False)
 glue("kg_old", f"{mp.PUBLIC_CAPITAL_OUTPUT_RATIO_OLD_BASE:.3f}", display=False)
+glue("tau_c", f"{float(params['tau_c'][0][0]):.3f}", display=False)
+glue("cit_factor",
+     f"{float(params['adjustment_factor_for_cit_receipts'][0]):.3f}",
+     display=False)
+# first-year sovereign rate: the scale times the gap between the
+# first-year firms' return (5.0 percent, early transition table) and its
+# steady state, above the measured rate
+r_ss = 100 * mp.R_SS_FOR_R_GOV
+gap = float(params["r_gov_scale"][0]) * (5.0 - r_ss)
+glue("r_ss", f"{r_ss:.1f}", display=False)
+glue("r_first_gap", f"{5.0 - r_ss:.1f}", display=False)
+glue("r_gov_gap", f"{gap:.1f}", display=False)
+glue("r_gov_first",
+     f"{mp.DSA_DOMESTIC_REAL_RATE[0] + gap:.1f}".replace("-", "\u2212"),
+     display=False)
 glue("fdi_usd", f"{mp.FDI_STOCK_USD_BN:.1f}", display=False)
 glue("beta_annual", f"{float(params['beta_annual'][0]):.3f}", display=False)
 ```
@@ -134,7 +149,7 @@ Following OG-PHL and OG-IDN, we also turn on a **debt-elastic sovereign premium*
     \mu_{d,t} = \tau_d\,\bar{r} - r^{target}_{gov,t} + \beta_2\left(d_t - \bar{D}\right)^2 - \beta_2\bar{D}^2,
 ```
 
-evaluated in the baseline at $d_t = \bar{D}$ in every year, so the premium term drops out of the shift and prices only the deviations of the solved debt path from the anchor, with $\bar{r}$ the steady-state return on capital (`macro_params.R_SS_FOR_R_GOV`).  The transition's $r$ starts 1 percentage point above its steady state (5.0 against 4.0 percent), which the 0.245 scale turns into a sovereign rate 0.25 points above its target in the first year: $-10.75$ percent against the measured $-11.0$.  The sign of the last term follows from OG-Core's formula, $\beta_1 d + \beta_2 d^2 = \beta_2(d-\bar{D})^2 - \beta_2\bar{D}^2$: the shift must *subtract* $\beta_2\bar{D}^2$ to cancel the expansion's constant.  The path is built by `macro_params.market_r_gov_shift_path`.
+evaluated in the baseline at $d_t = \bar{D}$ in every year, so the premium term drops out of the shift and prices only the deviations of the solved debt path from the anchor, with $\bar{r}$ the steady-state return on capital (`macro_params.R_SS_FOR_R_GOV`).  The transition's $r$ starts {glue:text}`r_first_gap` percentage points above its steady state (5.0 against {glue:text}`r_ss` percent; early transition table in {ref}`Sec_Scenarios`), which the 0.245 scale turns into a sovereign rate {glue:text}`r_gov_gap` points above its target in the first year: {glue:text}`r_gov_first` percent against the measured $-11.0$.  The sign of the last term follows from OG-Core's formula, $\beta_1 d + \beta_2 d^2 = \beta_2(d-\bar{D})^2 - \beta_2\bar{D}^2$: the shift must *subtract* $\beta_2\bar{D}^2$ to cancel the expansion's constant.  The path is built by `macro_params.market_r_gov_shift_path`.
 
 
 ### Aggregate transfers
@@ -170,7 +185,7 @@ The packaged parameters (`ogeth_default_parameters.json`; `macro_params.baseline
 |:---|:---|:---|
 | `alpha_G`, `alpha_T`, `alpha_I` (% rebased GDP) | 2.9, 1.0, 3.1 (FY2024/25); 3.3, 0.8, 3.5 (FY2025/26 budget), held | IMF CR 26/174, Table 2b, rebased |
 | `alpha_FA` (% rebased GDP) | 1.1; 0.8 (budget), held | IMF CR 26/174, Table 2b, rebased |
-| `tau_c`, CIT collections factor | 0.040, 0.376 (tuned to FY2024/25 collections), held | NBE AR 2024/25 |
+| `tau_c`, CIT collections factor | {glue:text}`tau_c`, {glue:text}`cit_factor` (tuned to FY2024/25 collections), held | NBE AR 2024/25 |
 | Income-tax compliance | FY2024/25 calibration, held | {ref}`Chap_Tax` |
 | Income-tax schedule | Proclamation 979/2016 in FY2024/25, 1395/2025 from FY2025/26 | law |
 | `zeta_D` | 0 (market debt held at home) | NBE; CR 26/174 |

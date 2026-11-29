@@ -38,6 +38,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * The online refresh of `g_y_annual` from the World Bank in `Calibration(update_from_api=True)`, and the unused IMF fetch: every run uses the packaged values.
 * The legacy `chi_n` estimation loop (`python -m ogeth.labor`), `python -m ogeth.income` (it wrote the earnings matrix without its unit scaling), `examples/eth_diesel_tax.py` (it imported a module not in the repository), `examples/eth_imm_change.py` (it could not run), the unused labels in `constants.py`, and unused test fixtures and dependencies.
 
+### Fixed
+* The tuning dashboard's owners' return on capital (`targets.owners_return`) is recovered from each run's solved portfolio return, so a run that changes business taxes or the public-capital share reports its own value; the baseline's is unchanged.
+* The steady-state warm start (`warm_start.solve_ss_from`) passes the root finder's GDP to OG-Core's solver under a balanced budget, where transfers are the residual.
+* The demographic refresh takes the last year of UN data as an argument (`demographic_final_data_year` in `Calibration`, default 2098) and says which year fits when the time path is too short for it.
+* The macro chapter takes `tau_c`, the corporate-tax collections factor and the first-year sovereign rate from the packaged parameters.
+* A smoke test loads the packaged calibration into the installed OG-Core.
+
 ## [0.3.0] - 2026-09-10 20:00:00
 
 ### Changed
