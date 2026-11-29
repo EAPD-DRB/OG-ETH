@@ -11,7 +11,7 @@ kernelspec:
 ---
 
 (Chap_MultiIndustryCalib)=
-# Multi-Industry Calibration
+# Calibration of Multi-Industry Parameters
 
 ```{code-cell} ipython3
 :tags: ["remove-cell"]
@@ -47,7 +47,7 @@ glue("kappa", f"{io.KAPPA:.1f}", display=False)
 glue("floor", f"{io.GAMMA_FLOOR:.2f}", display=False)
 ```
 
-The multi-industry version of OG-ETH has {glue:text}`M` industries and {glue:text}`I` consumption goods. It adds to the single-industry model only what differs by industry or good, in `ogeth_multi_industry_parameters.json`. Everything else (demographics, earnings, preferences, taxes, the fiscal and open-economy settings) is the single model's. `examples/run_og_eth_multi_industry.py` loads both files. To rebuild the overlay from the data, run `python -m ogeth.input_output` (about a second); a test checks that the result matches the packaged file.
+The multi-industry version of OG-ETH has {glue:text}`M` industries and {glue:text}`I` consumption goods. It adds to the single-industry model only what differs by industry or good, in `ogeth_multi_industry_parameters.json`. Everything else (demographics, earnings, preferences, taxes, the fiscal and open-economy settings) is the single model's. The model's industries and consumption goods are described in the OG-Core documentation of [firms](https://pslmodels.github.io/OG-Core/content/theory/firms.html) and [households](https://pslmodels.github.io/OG-Core/content/theory/households.html). `examples/run_og_eth_multi_industry.py` loads both files. To rebuild the overlay from the data, run `python -m ogeth.input_output` (about a second); a test checks that the result matches the packaged file.
 
 ## Industries and goods
 
@@ -61,7 +61,7 @@ Construction is the last industry. In OG-Core the last industry supplies all inv
 
 | File in `ogeth/data` | Source | Used for |
 |---|---|---|
-| `IFPRI_SAM_ETH_2022_SAM.csv` | IFPRI, [2022 Social Accounting Matrix for Ethiopia](https://doi.org/10.7910/DVN/UNGXIW) | What each industry buys and sells, household spending, wages and profits |
+| `IFPRI_SAM_ETH_2022_SAM.csv` | IFPRI 2022 Social Accounting Matrix for Ethiopia ({cite}`IFPRI:2024`) | What each industry buys and sells, household spending, wages and profits |
 | `mons_rebased_gva_by_activity_fy2024_25.csv`, `mons_rebased_gdp_fy2024_25.csv` | Ministry of National Strategy, rebased national accounts FY2024/25, Tables 4 and 5 ({cite}`MoNS:2026`) | Industry sizes and the split of GDP the table is adjusted to |
 | `ilostat_employment_by_status_activity_2021.csv` | [ILOSTAT](https://rplumber.ilo.org/data/indicator/?id=EMP_TEMP_SEX_STE_ECO_NB_A&ref_area=ETH&format=.csv), Labour Force and Migration Survey 2021 | Self-employed per employee in each industry |
 | `unsd_electricity_balance_2022_2023.csv` | [UN energy statistics](https://data.un.org/legacy/ws/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A.231.7000./?startPeriod=2010), electricity, 2022–2023 | Electricity use by households, industry and services |
@@ -71,15 +71,15 @@ The IFPRI table is built on Ethiopia's 2010/11 input structure and the old natio
 
 ## How each parameter is set
 
-| Parameter | What it is | How it is set |
-|---|---|---|
-| `alpha_c` | Share of each good in household spending | Household purchases plus own production, from the adjusted table |
-| `io_matrix` | How much of each industry's value added ends up in each good | Traced through the adjusted table, with trade and transport margins going to that industry, and imports and product taxes taken out |
-| `c_min` | Subsistence floor | On food, costing the same as the single model's floor ({ref}`Chap_HouseholdCalib`) |
-| `tau_c` | Consumption tax by good | The table's differences between goods, around the single model's rate, so that the average equals that rate |
-| `gamma` | Private capital's share of income by industry | The table's capital income, with the self-employed's income counted as labour as in the single model ({ref}`Chap_FirmCalib`), then scaled (by {glue:text}`gamma_scale`) so that the whole economy's share matches the single model's {glue:text}`gamma_single` |
-| `gamma_g` | Public capital's share | The single model's value in every industry |
-| `Z` | Productivity by industry | Set so that, at the single model's solution, each industry produces its value added and all industries have the same price |
+| Parameter | Symbol | What it is | How it is set |
+|---|---|---|---|
+| `alpha_c` | $\alpha_i$ | Share of each good in household spending | Household purchases plus own production, from the adjusted table |
+| `io_matrix` | $\pi_{i,m}$ | How much of each industry's value added ends up in each good | Traced through the adjusted table, with trade and transport margins going to that industry, and imports and product taxes taken out |
+| `c_min` | $c_{min,i}$ | Subsistence floor | On food, costing the same as the single model's floor ({ref}`Chap_HouseholdCalib`) |
+| `tau_c` | $\tau^c_{i,t}$ | Consumption tax by good | The table's differences between goods, around the single model's rate, so that the average equals that rate |
+| `gamma` | $\gamma_m$ | Private capital's share of income by industry | The table's capital income, with the self-employed's income counted as labour as in the single model ({ref}`Chap_FirmCalib`), then scaled (by {glue:text}`gamma_scale`) so that the whole economy's share matches the single model's {glue:text}`gamma_single` |
+| `gamma_g` | $\gamma_{g,m}$ | Public capital's share | The single model's value in every industry |
+| `Z` | $Z_{m,t}$ | Productivity by industry | Set so that, at the single model's solution, each industry produces its value added and all industries have the same price |
 
 The `io_matrix` rows are scaled by a constant so that the single model's preference parameters (`chi_n`, `chi_b`) carry over unchanged. With identical industries the multi-industry model then reproduces the single model.
 
