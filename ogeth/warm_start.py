@@ -147,7 +147,9 @@ def solve_ss_from(p, prev, client=None):
     p_m = sol.x[3 : 3 + M]
     BQ = sol.x[3 + M + 1 : -2]
     TR, factor = sol.x[-2], sol.x[-1]
-    Y = TR / p.alpha_T[-1]  # SS_solver recomputes it, as in SS.run_SS
+    # GDP: the root finder's own under a balanced budget, where transfers
+    # are the residual; otherwise from the transfer rule, as in SS.run_SS
+    Y = sol.x[3 + M] if p.budget_balance else TR / p.alpha_T[-1]
     return SS.SS_solver(
         b_guess,
         n_guess,
