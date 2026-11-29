@@ -112,6 +112,6 @@ Each is a setting at the top of `ogeth/input_output.py`, to be replaced when bet
 
 ## Limits
 
-- **Construction supplies all investment and government consumption.** In the first years, when Ethiopia invests over a third of GDP, construction is much larger than in the data. OG-Core changes that let several industries supply these are in progress (OG-Core issues #1192 and #975).
+- **Construction supplies all investment and government consumption.** In the first years, when Ethiopia invests over a third of GDP, construction is much larger than in the data. OG-Core changes that let several industries supply these are in progress (PSLmodels/OG-Core#1192 for government spending, issue #975 for investment).
 - **There is no export demand,** so export industries (gold mining, coffee) are too small.
 - **There is one wage for all industries,** so employment by industry follows labour income, not headcount.
