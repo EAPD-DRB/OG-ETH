@@ -194,6 +194,25 @@ def tpi_moments(tpi, t=0):
     }
 
 
+def owners_return(r_p, r_gov, K, D):
+    r"""
+    Owners' return on capital: the firms' return plus the rent on public
+    capital passed to them, recovered from the solved portfolio return,
+    :math:`r_p = (r_{gov} D + r_K K) / (D + K)` with market debt D
+    (OG-Core's aggregates.get_r_p).
+
+    Args:
+        r_p (float): portfolio return
+        r_gov (float): return on market debt
+        K (float): private capital
+        D (float): market debt
+
+    Returns:
+        float: r_K
+    """
+    return (r_p * (K + D) - r_gov * D) / K
+
+
 def ss_moments(ss):
     """
     Steady-state moments as shares of GDP at market prices.
@@ -233,11 +252,7 @@ def ss_moments(ss):
         "NX/Y": nx / Y,
         "RM/Y": sc("RM") / Y,
         "r": sc("r"),
-        # owners' return on capital: the firms' return plus the rent on
-        # public capital passed to them (aggregates.get_r_p), government
-        # debt excluded
-        "r_K": sc("r")
-        + (1 - mp.BUSINESS_TAX_WEDGE) * mp.GAMMA_G * Ym / sc("K"),
+        "r_K": owners_return(sc("r_p"), sc("r_gov"), sc("K"), sc("D")),
         "r_gov": sc("r_gov"),
         "factor": sc("factor"),
     }
