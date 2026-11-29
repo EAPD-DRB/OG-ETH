@@ -40,7 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 * The tuning dashboard's owners' return on capital (`targets.owners_return`) is recovered from each run's solved portfolio return, so a run that changes business taxes or the public-capital share reports its own value; the baseline's is unchanged.
 * The steady-state warm start (`warm_start.solve_ss_from`) passes the root finder's GDP to OG-Core's solver under a balanced budget, where transfers are the residual.
-* The demographic refresh takes the last year of UN data as an argument (`demographic_final_data_year` in `Calibration`, default 2098) and says which year fits when the time path is too short for it.
 * The macro chapter takes `tau_c`, the corporate-tax collections factor and the first-year sovereign rate from the packaged parameters.
 * A smoke test loads the packaged calibration into the installed OG-Core.
 

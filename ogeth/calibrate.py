@@ -192,18 +192,10 @@ def demographic_gradients(
     }
 
 
-def demographic_rates(
-    E,
-    S,
-    T,
-    start_year,
-    download_path=None,
-    final_data_year=DEMOG_FINAL_DATA_YEAR,
-):
+def demographic_rates(E, S, T, start_year, download_path=None):
     """
     OG-Core's fertility and mortality rates on get_pop_objs' rows (from
-    start_year - 2 to final_data_year, held to T + S rows), to convert the
-    gradients.
+    start_year - 2, held to T + S rows), to convert the gradients.
     """
     from ogcore import demographics
 
@@ -214,7 +206,7 @@ def demographic_rates(
         99,
         UN_COUNTRY_CODE,
         first,
-        final_data_year,
+        DEMOG_FINAL_DATA_YEAR,
         download_path=download_path,
     )
     mort, infmort = demographics.get_mort(
@@ -223,7 +215,7 @@ def demographic_rates(
         99,
         UN_COUNTRY_CODE,
         first,
-        final_data_year,
+        DEMOG_FINAL_DATA_YEAR,
         download_path=download_path,
     )
 
@@ -242,9 +234,7 @@ def demographic_rates(
     }
 
 
-def demographic_params(
-    p, download_path=None, final_data_year=DEMOG_FINAL_DATA_YEAR
-):
+def demographic_params(p, download_path=None):
     """
     Rebuild the demographics (UN data, income gradients) and the earnings
     matrix e. The allocations and fiscal paths that depend on them come
@@ -253,22 +243,11 @@ def demographic_params(
     Args:
         p (OG-Core Specifications object): model parameters
         download_path (str): directory to save the demographic data to
-        final_data_year (int): last year of UN data used; OG-Core needs a
-            time path more than twice as long as the data window
 
     Returns:
         dict: OG-Core demographic parameters and e
     """
     from ogcore import demographics
-
-    n_years = final_data_year - (p.start_year - 1) + 1
-    if not p.T > 2 * n_years:
-        raise ValueError(
-            f"T = {p.T} is too short for UN data from {p.start_year - 1} "
-            f"to {final_data_year}: OG-Core needs T greater than twice the "
-            "number of data years. Use final_data_year <= "
-            f"{p.start_year - 2 + (p.T - 1) // 2}."
-        )
 
     d = demographics.get_pop_objs(
         p.E,
@@ -278,7 +257,7 @@ def demographic_params(
         99,
         country_id=UN_COUNTRY_CODE,
         initial_data_year=p.start_year - 1,
-        final_data_year=final_data_year,
+        final_data_year=DEMOG_FINAL_DATA_YEAR,
         income_percentiles=p.lambdas.flatten(),
         GraphDiag=False,
         download_path=download_path,
@@ -287,7 +266,7 @@ def demographic_params(
             p.S,
             p.g_y_annual,
             rates=demographic_rates(
-                p.E, p.S, p.T, p.start_year, download_path, final_data_year
+                p.E, p.S, p.T, p.start_year, download_path
             ),
         ),
     )
@@ -313,13 +292,7 @@ class Calibration:
     rebuilds nothing: the packaged JSON already holds the calibration.
     """
 
-    def __init__(
-        self,
-        p,
-        update_from_api=False,
-        demographic_data_path=None,
-        demographic_final_data_year=DEMOG_FINAL_DATA_YEAR,
-    ):
+    def __init__(self, p, update_from_api=False, demographic_data_path=None):
         """
         Args:
             p (OG-Core Specifications object): model parameters
@@ -328,17 +301,11 @@ class Calibration:
                 from them, and (for a multi-industry model) alpha_c and
                 io_matrix from the SAM
             demographic_data_path (str): directory to save the UN data to
-            demographic_final_data_year (int): last year of UN data used
-                (shorter time paths need an earlier year)
         """
         self.params = {}
         if not update_from_api:
             return
-        demog = demographic_params(
-            p,
-            download_path=demographic_data_path,
-            final_data_year=demographic_final_data_year,
-        )
+        demog = demographic_params(p, download_path=demographic_data_path)
         p_new = copy.deepcopy(p)
         p_new.update_specifications(
             {k: np.asarray(v).tolist() for k, v in demog.items()}
