@@ -373,7 +373,7 @@ LONG_RUN_R_GOV = round(sum(DSA_MARGINAL_DOMESTIC_REAL_RATES) / 200, 4)
 R_GOV_FLOOR = -0.12
 # Steady-state return at which r_gov_shift is evaluated: the solved
 # baseline of examples/run_og_eth.py.
-R_SS_FOR_R_GOV = 0.027362
+R_SS_FOR_R_GOV = 0.026682
 
 # Informal share of employment (ILOSTAT SDG 8.3.1, LFMS 2021). The formal
 # share is the richest lifetime-income groups (taxes.md, Informality).
@@ -406,7 +406,7 @@ NONCOMPLIANCE = [
 ]
 # Scale on compliance so PIT collects PIT_REVENUE_SHARE of GDP in
 # FY2024/25 (examples/tune.py; taxes.md).
-COMPLIANCE_SCALE = 0.056221
+COMPLIANCE_SCALE = 0.056175
 
 # Pension coverage by group: PSSSA and POESSA cover formal employment only.
 PENSION_COVERAGE = [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 1.0]
@@ -425,7 +425,7 @@ PENSION_AVERAGING_YEARS = 3
 PENSION_CAREER_YEARS = 40
 # Scale on coverage so pension outlays match PENSIONS_SHARE_OF_GDP
 # (examples/tune.py).
-PENSION_COVERAGE_SCALE = 0.093803
+PENSION_COVERAGE_SCALE = 0.093784
 # Contributions: 7 percent employee plus 11 employer (Proclamations
 # 1267/1268 of 2022), on the covered groups times a scale tuned to about
 # 69 billion birr in FY2024/25 (POESSA ~29, Reporter 2025; PSSSA ~40,
@@ -434,7 +434,7 @@ PAYROLL_STATUTORY_RATE = 0.18
 PAYROLL_REVENUE_SHARE = round(
     69.0 / NOMINAL_GDP_REBASED_BIRR_BN["FY2024/25"], 5
 )
-PAYROLL_COVERAGE_SCALE = 0.099215
+PAYROLL_COVERAGE_SCALE = 0.099148
 
 # PIT Schedule A, birr per month, (upper bound, marginal rate): Proclamation
 # 979/2016 in FY2024/25, Proclamation 1395/2025 from FY2025/26.
@@ -668,7 +668,7 @@ def mean_income_per_adult():
 # Model household income (r_p b + w e n) over market-price GDP in the
 # solved steady state (examples/tune.py); scales GDP per adult into
 # mean_income_data.
-MODEL_INCOME_SHARE_OF_GDP = 0.85403
+MODEL_INCOME_SHARE_OF_GDP = 0.85314
 
 
 def model_income_share(ss, p):

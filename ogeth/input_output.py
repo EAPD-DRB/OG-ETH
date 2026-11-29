@@ -145,19 +145,19 @@ GAMMA_FLOOR = 0.03
 # (single gamma / capital share at the solved mix) until they agree
 # (og-analysis eth-multi-industry, scripts/gamma_level.py; docs,
 # multi_industry.md).
-GAMMA_LEVEL_SCALE = 0.859
+GAMMA_LEVEL_SCALE = 0.867
 # Value added share of the electricity industry's output (an assumption,
 # range 0.4 to 0.8, for a hydro-based utility).
 ELEC_VA_SHARE = 0.60
-# The single model's solved steady state (packaged JSON at commit 1170c12):
-# the units of K, L and Y, and the public stock, for Z; consumption C_i for
-# the floor's share of spending.
+# The single model's solved steady state (the packaged JSON, solved by
+# examples/run_og_eth.py): the units of K, L and Y, and the public stock, for
+# Z; consumption C_i for the floor's share of spending.
 SS_SINGLE = {
-    "Y": 1.67944,
-    "K": 3.75274,
-    "L": 1.60942,
-    "K_g": 0.425564,
-    "C_i": 1.31555,
+    "Y": 1.68092,
+    "K": 3.79126,
+    "L": 1.60729,
+    "K_g": 0.425939,
+    "C_i": 1.32154,
 }
 
 # ---------------------------------------------------------------- evidence

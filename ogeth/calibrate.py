@@ -25,6 +25,11 @@ UN_COUNTRY_CODE = "231"
 # long-run population growth. get_pop reads one year past it and the
 # offline archive ends in 2099 (demographics.md, The data window).
 DEMOG_FINAL_DATA_YEAR = 2098
+# Period from which OG-Core holds the population at its stable distribution:
+# the last period of the time path (T - 1), by which it has converged, not
+# OG-Core's default 1.5 S, by which Ethiopia's has not, so that population
+# growth and immigration would jump that year (PSLmodels/OG-Core#1290)
+DEMOG_FIXPER_FROM_END = 1
 # Ethiopia's rows of EAPD-DRB/Demographic-Gradients (commit ccf53a0):
 # slopes of the log rate on wealth rank (0 to 1) for TFR, IMR, CMR (DHS
 # 2024) and adult mortality (2007 census; demographics.md).
@@ -234,7 +239,7 @@ def demographic_rates(E, S, T, start_year, download_path=None):
     }
 
 
-def demographic_params(p, download_path=None):
+def demographic_params(p, download_path=None, graph_diag=False):
     """
     Rebuild the demographics (UN data, income gradients) and the earnings
     matrix e. The allocations and fiscal paths that depend on them come
@@ -243,6 +248,7 @@ def demographic_params(p, download_path=None):
     Args:
         p (OG-Core Specifications object): model parameters
         download_path (str): directory to save the demographic data to
+        graph_diag (bool): whether OG-Core draws its diagnostic figures
 
     Returns:
         dict: OG-Core demographic parameters and e
@@ -259,8 +265,9 @@ def demographic_params(p, download_path=None):
         initial_data_year=p.start_year - 1,
         final_data_year=DEMOG_FINAL_DATA_YEAR,
         income_percentiles=p.lambdas.flatten(),
-        GraphDiag=False,
+        GraphDiag=graph_diag,
         download_path=download_path,
+        fixper=p.T - DEMOG_FIXPER_FROM_END,
         **demographic_gradients(
             p.E,
             p.S,
