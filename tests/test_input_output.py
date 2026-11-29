@@ -42,8 +42,8 @@ def test_overlay_reproduces(built):
         np.testing.assert_allclose(
             np.asarray(built[k], float),
             np.asarray(packaged[k], float),
-            rtol=0,
-            atol=2e-5,
+            rtol=1e-12,
+            atol=0,
             err_msg=k,
         )
 
