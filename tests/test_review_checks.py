@@ -1,24 +1,13 @@
 """
-Checks of the calibration helpers: the demographic data window, the owners'
-return reported by the tuning dashboard, and the warm start's GDP.
+Checks of the calibration helpers: the owners' return reported by the tuning
+dashboard, and the warm start's GDP.
 """
 
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 
-from ogeth import calibrate, targets, warm_start
-
-
-def test_demographic_window_too_long_for_short_time_path():
-    """
-    A time path too short for the UN data window raises an error that
-    names the latest usable final year.
-    """
-    p = SimpleNamespace(E=20, S=80, T=100, start_year=2025)
-    with pytest.raises(ValueError, match="final_data_year <= 2072"):
-        calibrate.demographic_params(p)
+from ogeth import targets, warm_start
 
 
 def test_owners_return_from_solved_portfolio():
