@@ -7,6 +7,7 @@ model's level for everything economy-wide.
     python -m ogeth.input_output          # rewrites the packaged overlay
 
 Steps (docs: calibration/multi_industry.md):
+
 1. read the SAM, whose production structure is the 2010/11 benchmark;
 2. set the electricity cells from utility revenue and the UN energy balance;
 3. rebalance the SAM to the rebased FY2024/25 accounts (cross-entropy);
