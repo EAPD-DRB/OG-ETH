@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-24 12:00:00
+
+### Changed
+* Recalibrated the single-industry baseline to Ethiopia's **rebased national accounts** (Ministry of National Strategy, November 2026: FY2024/25 GDP 24,031 billion birr against 15,094 on the old base; FY2025/26 31,934). Every ratio is to rebased GDP at market prices; published IMF ratios to old-base GDP are converted by old over new GDP of the same year (0.628 for FY2024/25, 0.603 for FY2025/26).
+* Fiscal inputs are the FY2024/25 outturn and the FY2025/26 budget, held (IMF CR 26/174). Public debt is general-government debt, 27.2 percent of GDP, split into market (domestic) debt and debt contracted abroad at its own rate along the IMF DSA path (`alpha_D_ext`, `r_D_ext_annual`). The rate on market debt follows the DSA's real rate on domestic debt, -11.0 percent in FY2024/25 to 4.6 in 2036, then 4.7. `initial_debt_ratio` 0.505 -> 0.121 (market debt) and `debt_ratio_ss` 0.505 -> 0.280; `zeta_D` 0.15 -> 0 and `initial_foreign_debt_ratio` 0.63 -> 0; `r_gov_floor` -0.12.
+* Each revenue instrument is tuned to its FY2024/25 collections (NBE Annual Report 2024/25): personal income tax 0.81 percent of GDP on the statutory schedules (Proclamations 979/2016 and 1395/2025) with compliance graded by lifetime income (ILOSTAT informality 77.65 percent), corporate and capital-income taxes 1.26 (CIT collections factor 0.327 -> 0.375), consumption taxes, fees and sales 3.01 (`tau_c` 0.045), land-use fees 0.18, pension contributions 0.29 and old-age pensions 0.08 (from the schemes' own accounts). The wealth tax is a flat tax carrying the land-use fees (`h_wealth` 1, `m_wealth` 0.001, `p_wealth` 0.00116; was zero), and the payroll tax falls only on the pension-covered groups (was a flat 3 percent).
+* Capital stocks are rebuilt on the rebased investment (total 2.19 times GDP, private 1.66); `gamma` 0.176 from the firms' first-order condition at a 5 percent return; depreciation 0.0482; world rate 4 percent, the African peers' FDI return; `zeta_K` 0.185 for a foreign share of private capital of 10.2 percent. Public capital: `gamma_g` 0.10 -> 0.08, investment leakage 0.50 -> 0.53 (PIMA efficiency gap) and `initial_Kg_ratio` 0.67 -> 0.256. Initial household wealth is anchored to the data (`initial_wealth_ratio` 1.657) with a burn-in for its distribution (`initial_hhwealth_dist`).
+* Preferences: `sigma` 1.5 above a subsistence floor `c_min` 0.1088 (was none); Frisch elasticity 0.25 (was 0.4); one discount factor, 0.94 (`macro_params.BETA_ANNUAL`, no longer tuned): as much patience, and household saving, as keeps the owners' long-run return on capital at the bottom of the return evidence, 6 percent (0.3.0 set one per lifetime-income group to the WID wealth shares, now a check). Capital builds up from the measured stock and the firms' return reaches the 4 percent world rate by about 2035.
+* `chi_n` is tuned to hours per person by age (LFMS 2021, with the decline from 65 fitted to the ESS 2021/22 panel); it reaches OG-Core's cap from about age 68, and older households work more than the surveys show.
+* Transfers and remittances are allocated by programme and by survey, year by year from each year's population (OG-Core #1297): the safety net to the poorest quarter by its design (direct support twice public works per person), the fertilizer subsidy to the bottom 70 percent, survivor and invalidity benefits to the covered groups; remittances 3.5 percent of GDP.
+* Net family transfers (OG-Core `phi_FT`, #1298) by age and lifetime-income group, fitted so that consumption per adult by age follows the default consumption-by-age target from 20 to 85 (`examples/fit_family_transfers.py`, `ogeth/data/family_transfers_ss.csv`): adults 30-59 give, elders receive, netting to zero within each group; 16 percent of output in the long run. The target (`ogeth/data/consumption_by_age.csv`, `targets.consumption_target`) is private consumption by age from a cross-country model of the 70 National Transfer Accounts profiles (on GDP per capita and the old-age dependency ratio), with the consumption of people under 20 carried by the adults who support them (UN fertility and population, DHS cross-country medians), because OG-Core's households have no children; it is within about 0.06 of Ethiopia's ESPS 2021/22 survey built the same way.
+* The initial wealth burn-in leaves ages 80 and over in their shape but continues them from age 79 per person, removing a step that made the household solver fail.
+* The earnings matrix uses pay per hour; the demographics read the UN projection to 2098, and the income gradients in fertility and mortality follow the Demographic-Gradients library's recipe of 16 November 2026, with adult mortality steepening with income.
+* `mean_income_data` is household income per adult in FY2024/25 birr (rebased GDP per adult times the household-income share of GDP in the model): 307,690 birr (was 353,050). `retirement_age` 60 -> 61 (OG-Core counts years of life, so the legal age of 60 is entered as 61). The bottom group's bequest weight `chi_b` 80 -> 0.43, so the poorest elderly do not save their transfers for bequests. `RC_TPI` 0.01 -> 0.003 (only OG-Core's period-120 population switch exceeds 1e-6). The solver settings (`nu` 0.2, Anderson acceleration of the time path) are in the packaged parameters; 0.3.0 set them in the example.
+* Added `ogeth/targets.py`, `examples/tune.py`, a warm-start seed, `scripts/derive_sourced_values.py` (reproduces the values derived from the data files), `scripts/world_bank_values.py` (looks up the latest World Bank value when updating the calibration) and `scripts/ess_credit_saving.py` (the survey tabulations in the households chapter).
+* `macro_params.scenario_params(p, scenario)` is now `macro_params.baseline_params(p)`; `python -m ogeth.update_baseline` regenerates the packaged parameters. `Calibration(p, update_from_api=True)` rebuilds the demographics and the earnings matrix with everything `macro_params.baseline_params` derives from them (the path `update_baseline.py` writes), and the SAM inputs for a multi-industry model.
+* The tests are a short set, chiefly a check that the packaged parameters are what `update_baseline.py` derives.
+* Requires OG-Core with PSLmodels/OG-Core#1279, #1297 and #1298 (pinned to `int/eth-pin-v2` on `marcelolafleur/OG-Core` until they are released).
+
+### Removed
+* The IMF program scenario of 0.3.0 (`examples/run_og_eth.py --scenario program`): IMF reports are a source for the baseline's values, not a scenario. The official example runs the baseline and a corporate-tax reform.
+* The online refresh of `g_y_annual` from the World Bank in `Calibration(update_from_api=True)`, and the unused IMF fetch: every run uses the packaged values.
+* The legacy `chi_n` estimation loop (`python -m ogeth.labor`), `python -m ogeth.income` (it wrote the earnings matrix without its unit scaling), `examples/eth_diesel_tax.py` (it imported a module not in the repository), `examples/eth_imm_change.py` (it could not run), the unused labels in `constants.py`, and unused test fixtures and dependencies.
+
+### Fixed
+* The tuning dashboard's owners' return on capital (`targets.owners_return`) is recovered from each run's solved portfolio return, so a run that changes business taxes or the public-capital share reports its own value; the baseline's is unchanged.
+* The steady-state warm start (`warm_start.solve_ss_from`) passes the root finder's GDP to OG-Core's solver under a balanced budget, where transfers are the residual.
+* The macro chapter takes `tau_c`, the corporate-tax collections factor and the first-year sovereign rate from the packaged parameters.
+* A smoke test loads the packaged calibration into the installed OG-Core.
+
 ## [0.3.0] - 2026-09-10 20:00:00
 
 ### Changed
@@ -132,6 +162,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - This version is a pre-release alpha. The example run script OG-ETH/examples/run_og_eth.py runs, but the model is not currently calibrated to represent the Ethiopian economy and population.
 
 
+[0.4.0]: https://github.com/EAPD-DRB/OG-ETH/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/EAPD-DRB/OG-ETH/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/EAPD-DRB/OG-ETH/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/EAPD-DRB/OG-ETH/compare/v0.0.8...v0.1.0
 [0.0.8]: https://github.com/EAPD-DRB/OG-ETH/compare/v0.0.7...v0.0.8

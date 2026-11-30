@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogeth"
-version = "0.3.0"
+version = "0.4.0"
 authors = [
     {name = "Marcelo LaFleur, Richard W. Evans, and Jason DeBacker"},
 ]
@@ -34,20 +34,12 @@ classifiers = [
 ]
 dependencies = [
     "numpy",
-    "psutil",
     "scipy>=1.7.1",
     "pandas>=1.2.5",
     "matplotlib",
-    "dask>=2.30.0",
     "distributed>=2.30.1",
-    "paramtools>=0.20.0",
     "requests",
-    "xlwt",
-    "openpyxl>=3.1.2",
-    "statsmodels",
-    "linearmodels",
-    "linecheck",
-    "ogcore>=0.20.0",
+    "ogcore>=0.24.5",
 ]
 
 [project.urls]
@@ -58,7 +50,6 @@ Homepage = "https://github.com/EAPD-DRB/OG-ETH/"
 dev = [
     "pytest>=6.0",
     "pytest-cov",
-    "pytest-xdist",
     "coverage",
     "ruff",
     "ipython",
@@ -69,7 +60,6 @@ docs = [
     "jupyter-book>=1.0,<2.0",
     "sphinx>=3.5.4",
     "sphinx-book-theme>=0.1.3",
-    "sphinx-argparse",
     "sphinx-exercise",
     "sphinx-proof",
     "sphinxcontrib-bibtex>=2.0.0",
@@ -112,10 +102,16 @@ members = [
 
 [tool.uv.sources]
 ogeth = { workspace = true, editable = true }
-# OG-Core build carrying initial_wealth_ratio (PSLmodels/OG-Core#1189) and
-# r_gov_floor (PSLmodels/OG-Core#1203): OG-Core master merged into the #1189
-# branch. uv-only; the PyPI metadata above keeps ogcore>=0.20.0.
-ogcore = { git = "https://github.com/marcelolafleur/OG-Core.git", rev = "edaa78ab91f834bcc9d07803422e6d44af3a0204" }
+# Three open pull requests on PSLmodels/OG-Core, on top of master at release
+# 0.25.2 (aa6c0195): #1279 (government debt contracted abroad at its own
+# interest rate, alpha_D_ext and r_D_ext_annual, for Issue #1125), #1297 (eta
+# and eta_RM as paths over time) and #1298 (net family transfers, phi_FT).
+# Branch int/eth-pin-v2 on marcelolafleur/OG-Core, installed as ogcore
+# 0.25.5. uv-only. The PyPI
+# metadata above keeps ogcore>=0.24.5, but no release has these yet: before
+# publishing to PyPI, raise the floor to the release that includes all three
+# and check the packaged parameters load against it.
+ogcore = { git = "https://github.com/marcelolafleur/OG-Core", rev = "e0415472f93d6d4100deb6d67bd3eff0975cf6b5" }
 
 [dependency-groups]
 dev = [

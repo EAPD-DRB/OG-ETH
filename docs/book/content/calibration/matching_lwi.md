@@ -1,14 +1,8 @@
 (Chap_matchingLWI)=
 # Matching Labor, Wealth, and Income Moments
 
-As we note in Chapter {ref}`Chap_LfEarn`, we match the Gini coefficient of the income distribution through our calibration of the lifecyle productivity profile.  With survey data on hours worked by age, we can adjust the $\chi^n_s$ parameter to match the lifecycle profile of labor supply. The $\beta^j$ and $\chi^b_j$ parameters can be used to match the distribution of wealth given survey or administrative data describing its distribution.
+The calibration matches the distributions of income, labor and wealth with these parameters.  The lifetime productivity profiles $e_{j,s}$ match the World Inequality Database's income shares for the seven lifetime-income groups ({ref}`Chap_LfEarn`); the disutility of labor $\chi^n_s$ matches hours worked per person by age (the 2021 Labour Force and Migration Survey, with the decline from 65 from the 2021/22 panel survey) through age 68; and one discount factor for every group sets the long-run return to the world rate, with the WID wealth shares as a check rather than a target ({ref}`Chap_HouseholdCalib`).
 
 (SecLWI_avghhinc)=
 ## Average household income
-We use the average household income parameter (`mean_income_data`) to map the tax functions in country currency to model units. The World Bank reported that Ethiopia had "a per capita gross national income of $1,020" in Fiscal Year 2023/2024.[^wb_avginc] This is equivalent to 157,845 ETB using the Nov. 17, 2025 exchange rate.
-
-(SecLWI_footnotes)=
-## Footnotes
-The following are the footnotes for this section.
-
-[^wb_avginc]: See https://www.worldbank.org/en/country/ethiopia/overview, accessed Nov. 17, 2025.
+We use the average household income parameter (`mean_income_data`) to map the tax functions in country currency to model units.  It is household income per adult in FY2024/25, about 310,000 birr: rebased GDP per adult times the household-income share of GDP in the model. The derivation is in {ref}`Chap_Tax`.

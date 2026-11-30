@@ -1,502 +1,48 @@
 """
-This module uses data from World Bank WDI, World Bank Quarterly Public
-Sector Debt (QPSD) database, the IMF, and UN ILO to find values for
-parameters for the OG-ETH model that rely on macro data for calibration.
+Macroeconomic and fiscal parameters for OG-ETH, from the national accounts,
+fiscal tables and other sources documented in the calibration chapters.
+To look up the latest World Bank values when updating the calibration, see
+scripts/world_bank_values.py.
 """
 
 # imports
-import pandas as pd
-import numpy as np
-import requests
-import datetime
-from io import StringIO
-from pathlib import Path
+from importlib.resources import files
 
-# Solver settings used by the example scripts: the damping of OG-Core's
-# outer loops (nu, the weight on the new iterate) and Anderson acceleration
-# of the time-path outer loop (PSLmodels/OG-Core master; the example applies
-# it only where the installed OG-Core has the parameters). With discount
-# factors that differ by lifetime-income group the plain damped iteration
-# converges slowly, and a smaller step with acceleration is both faster and
-# more robust.
+import numpy as np
+
+# Solver settings written into the packaged parameters: outer-loop damping
+# (nu) and Anderson acceleration of the time-path loop.
 NU = 0.2
 TPI_ANDERSON_M = 5
 TPI_ANDERSON_BETA = 1.0
 
-# Public capital elasticity; see firms.md.
-GAMMA_G_LIC = 0.1
+# Frisch elasticity of labour supply; range 0.15-0.4 (Elminejad et al.
+# 2023, Review of Economic Dynamics 51; households.md).
+FRISCH = 0.25
 
-# Window for the g_y_annual average-growth calculation: the mean of the
-# year-over-year GDP-per-capita growth rates for G_Y_START_YEAR through
-# G_Y_END_YEAR (inclusive). We use the post-2015 decade rather than the
-# full available history: the 2004-2015 state-led investment boom (which
-# lifted the 2006-2024 average to ~6.0%) is explicitly not expected to
-# repeat (IMF Country Report 26/20 DSA assumes long-run growth "slower
-# than historical rates of around 10 percent"), so this window gives a
-# balanced-growth-path productivity rate that averages over the post-boom
-# normalization, the 2020-2022 conflict/COVID dip, and the recent
-# gold-driven recovery. Average annual GDP-per-capita growth for the ten
-# years 2016-2025 = 4.7% (see macro.md). Computing the growth rate for
-# G_Y_START_YEAR requires the previous year's level, so the level filter
-# below keeps data back to G_Y_START_YEAR - 1.
-G_Y_START_YEAR = 2016
-G_Y_END_YEAR = 2025
-
-
-def _fetch_wb_data(indicators, country_iso, start_year, end_year, source):
-    """
-    Fetch a set of World Bank indicators and return a single DataFrame.
-
-    Args:
-        indicators (dict): mapping of human-readable labels to indicator codes
-        country_iso (str): ISO country code
-        start_year (int): first year to request
-        end_year (int): last year to request
-        source (int): World Bank source ID
-
-    Returns:
-        pandas.DataFrame: DataFrame indexed by year/quarter label
-    """
-    if source == 2:
-        date_range = f"{start_year}:{end_year}"
-    elif source == 20:
-        date_range = f"{start_year}Q1:{end_year}Q4"
-    else:
-        raise ValueError(f"Unsupported World Bank source: {source}")
-
-    data_frames = []
-    for label, indicator_code in indicators.items():
-        response = requests.get(
-            (
-                "https://api.worldbank.org/v2/country/"
-                f"{country_iso}/indicator/{indicator_code}"
-            ),
-            params={
-                "date": date_range,
-                "source": source,
-                "format": "json",
-                "per_page": 10000,
-            },
-        )
-        response.raise_for_status()
-        try:
-            payload = response.json()
-        except ValueError as exc:
-            raise ValueError(
-                f"Malformed World Bank response for {indicator_code}"
-            ) from exc
-
-        if (
-            not isinstance(payload, list)
-            or len(payload) < 2
-            or not isinstance(payload[1], list)
-            or not payload[1]
-        ):
-            raise ValueError(
-                f"Empty or malformed World Bank response for {indicator_code}"
-            )
-
-        series_data = {}
-        for row in payload[1]:
-            date = row.get("date")
-            if date is None:
-                continue
-            series_data[date] = row.get("value")
-
-        if not series_data:
-            raise ValueError(
-                "No dated observations in World Bank response "
-                f"for {indicator_code}"
-            )
-
-        series = pd.Series(series_data, name=label)
-        series = pd.to_numeric(series, errors="coerce")
-        data_frames.append(series.to_frame())
-
-    data = pd.concat(data_frames, axis=1)
-    data.index.name = "year"
-    # Preserve descending time order used by the existing pct_change(-1) logic.
-    data = data.sort_index(ascending=False)
-    return data
-
-
-def _get_imf_macro_params(
-    country_iso,
-    target_year,
-    data_path=None,
-):
-    """
-    Fetch IMF GFS data and compute alpha_T and alpha_G.
-
-    Args:
-        country_iso (str): ISO alpha-3 country code
-        target_year (int): preferred calibration year
-        data_path (str | Path | None): optional path to save IMF CSV data
-
-    Returns:
-        dict: IMF-derived macro parameters
-    """
-    required_indicators = {"G2_T", "G24_T", "G27_T", "G271_T"}
-    data_path = Path(data_path) if data_path is not None else None
-    response = requests.get(
-        (
-            "https://api.imf.org/external/sdmx/3.0/data/dataflow/"
-            f"IMF.STA/GFS_SOO/12.0.0/"
-            f"{country_iso}.S1311.G2M.*.POGDP_PT.A"
-        ),
-        timeout=30,
-    )
-    response.raise_for_status()
-    try:
-        payload = response.json()
-        data = payload["data"]
-        structure = data["structures"][0]
-        data_set = data["dataSets"][0]
-        series_dimensions = structure["dimensions"]["series"]
-        observation_years = [
-            value.get("id", value.get("value"))
-            for value in structure["dimensions"]["observation"][0]["values"]
-        ]
-    except (ValueError, KeyError, IndexError, TypeError) as exc:
-        raise ValueError(
-            "Empty or malformed IMF response for GFS_SOO"
-        ) from exc
-
-    records = []
-    for series_key, series in data_set["series"].items():
-        dimension_indexes = [int(idx) for idx in series_key.split(":")]
-        labels = {
-            dim["id"]: dim["values"][idx]["id"]
-            for dim, idx in zip(series_dimensions, dimension_indexes)
-        }
-        indicator = labels.get("INDICATOR")
-        if indicator not in required_indicators:
-            continue
-        for observation_key, observation in series.get(
-            "observations", {}
-        ).items():
-            value = observation[0]
-            if value is None:
-                continue
-            records.append(
-                {
-                    "year": observation_years[int(observation_key)],
-                    "indicator": indicator,
-                    "value": float(value),
-                    "country_iso": country_iso,
-                    "sector": "S1311",
-                    "dataset": "IMF.STA:GFS_SOO(12.0.0)",
-                }
-            )
-
-    imf_data = pd.DataFrame(records)
-    if imf_data.empty:
-        raise ValueError("Empty or malformed IMF response for GFS_SOO")
-
-    if data_path is not None:
-        data_path.parent.mkdir(parents=True, exist_ok=True)
-        imf_data.sort_values(["indicator", "year"]).to_csv(
-            data_path, index=False
-        )
-        print(f"IMF data saved to {data_path}")
-
-    imf_data["year"] = pd.to_numeric(imf_data["year"], errors="coerce")
-    imf_data["value"] = pd.to_numeric(imf_data["value"], errors="coerce")
-    imf_data = imf_data.dropna(subset=["year", "value"])
-
-    available = (
-        imf_data.pivot_table(
-            index="year", columns="indicator", values="value", aggfunc="first"
-        )
-        .sort_index()
-        .dropna(subset=sorted(required_indicators))
-    )
-    available = available.loc[available.index <= int(target_year)]
-
-    if available.empty:
-        raise ValueError(
-            f"No complete IMF data available for {country_iso} "
-            f"up to {target_year}"
-        )
-
-    selected_year = (
-        int(target_year)
-        if int(target_year) in available.index
-        else int(available.index.max())
-    )
-    if selected_year != int(target_year):
-        print(
-            f"Warning: No IMF data for {target_year}. "
-            f"Using last available year: {selected_year}"
-        )
-
-    values = available.loc[selected_year]
-    return {
-        "alpha_T": [(values["G27_T"] - values["G271_T"]) / 100],
-        "alpha_G": [
-            (values["G2_T"] - values["G24_T"] - values["G27_T"]) / 100
-        ],
-    }
-
-
-def get_macro_params(
-    data_start_date=datetime.datetime(1947, 1, 1),
-    data_end_date=datetime.datetime(2025, 12, 31),
-    country_iso="ETH",
-    update_from_api=False,
-    imf_data_year=None,
-    imf_data_path=None,
-):
-    """
-    Compute values of parameters that are derived from macro data
-
-    Args:
-        data_start_date (datetime): start date for data
-        data_end_date (datetime): end date for data
-        country_iso (str): ISO code for country
-        imf_data_year (int | None): IMF target year override. Defaults to
-            data_end_date.year when None.
-        imf_data_path (str | Path | None): optional path to save IMF CSV data
-
-    Returns:
-        macro_parameters (dict): dictionary of parameter values
-    """
-    # initialize a dictionary of parameters
-    macro_parameters = {}
-
-    """
-    Retrieve data from the World Bank World Development Indicators.
-    """
-    # Dictionaries of variables and their corresponding World Bank codes
-    # Annual data
-    wb_a_variable_dict = {
-        "GDP per capita (constant 2015 US$)": "NY.GDP.PCAP.KD",
-        "Real GDP (constant 2015 US$)": "NY.GDP.MKTP.KD",
-        "Nominal GDP (current US$)": "NY.GDP.MKTP.CD",
-        (
-            "General government final consumption expenditure (current US$)"
-        ): "NE.CON.GOVT.CD",
-    }
-    # Quarterly public-sector-debt (QPSD) indicators are intentionally
-    # not fetched for OG-ETH: the World Bank QPSD database has no Ethiopia
-    # data. The debt parameters (initial_debt_ratio,
-    # initial_foreign_debt_ratio, zeta_D) are hand-calibrated from the
-    # Ethiopia MoF Public Sector Debt Bulletin No. 51 (see macro.md).
-    if update_from_api:
-        try:
-            wb_data_a = _fetch_wb_data(
-                wb_a_variable_dict,
-                country_iso,
-                data_start_date.year,
-                data_end_date.year,
-                source=2,
-            )
-            # Compute annual GDP-per-capita growth (g_y_annual) from the
-            # World Bank WDI series, averaging the year-over-year growth
-            # rates over the [G_Y_START_YEAR, G_Y_END_YEAR] window (see
-            # macro.md). Debt parameters are not derived here (see note
-            # above).
-            if "GDP per capita (constant 2015 US$)" in wb_data_a.columns:
-                gdp_pc = wb_data_a["GDP per capita (constant 2015 US$)"]
-                years = gdp_pc.index.astype(int)
-                # Keep one year before G_Y_START_YEAR so the growth rate for
-                # G_Y_START_YEAR itself can be formed; pct_change(-1) on the
-                # descending series then yields the growth rates for
-                # G_Y_START_YEAR..G_Y_END_YEAR (the anchor year becomes NaN
-                # and is dropped by mean()).
-                gdp_pc = gdp_pc[
-                    (years >= G_Y_START_YEAR - 1) & (years <= G_Y_END_YEAR)
-                ]
-                g_y_series = gdp_pc.pct_change(-1)
-
-                # If all values are NaN, return None
-                macro_parameters["g_y_annual"] = (
-                    g_y_series.mean() if not g_y_series.isna().all() else None
-                )
-                print(
-                    "g_y_annual updated from World Bank API: "
-                    f"{macro_parameters['g_y_annual']}"
-                )
-            else:
-                print(
-                    "Warning: Missing GDP per capita data in World "
-                    "Bank data. Skipping update for g_y_annual."
-                )
-        except Exception:
-            print("Failed to retrieve data from World Bank")
-            print("Will not update g_y_annual")
-    else:
-        print("Not updating from World Bank API")
-
-    """
-    Retrieve labour share data from the United Nations ILOSTAT Data API
-    (see https://rshiny.ilo.org/dataexplorer9/?lang=en).
-    The series code is SDG_1041_NOC_RT_A (labour income share as a percent
-    of GDP). Total capital share equals 1 - labour share. We subtract
-    GAMMA_G_LIC, which matches the gamma_g value in
-    'default_parameters.json', to recover the private capital share gamma.
-    If this fails we will not update gamma in 'default_parameters.json'.
-    """
-    if update_from_api:
-        try:
-            target = (
-                "https://rplumber.ilo.org/data/indicator/"
-                + "?id=SDG_1041_NOC_RT_A"
-                + "&ref_area="
-                + str(country_iso)
-                + "&timefrom="
-                + str(data_start_date.year)
-                + "&timeto="
-                + str(data_end_date.year)
-                + "&type=both&format=.csv"
-            )
-            # Add headers
-            headers = {
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/91.0.4472.124 Safari/537.36"
-                )
-            }
-
-            print("Attempting to update gamma from ILOSTAT")
-            response = requests.get(target, headers=headers)
-            if response.status_code != 200:
-                print(f"Error: Received status code {response.status_code}")
-            else:
-                print("Request successful.")
-            csv_content = StringIO(response.text)
-            df_temp = pd.read_csv(csv_content)
-            ilo_data = df_temp[["time", "obs_value"]]
-            # find gamma (private capital share) by subtracting GAMMA_G_LIC
-            # from the ILOSTAT-derived total capital share.
-            labor_share = (
-                ilo_data.loc[
-                    ilo_data["time"] == data_end_date.year, "obs_value"
-                ].squeeze()
-                / 100
-            )
-            macro_parameters["gamma"] = [1 - labor_share - GAMMA_G_LIC]
-            print(
-                f"gamma updated from ILOSTAT API: {macro_parameters['gamma']}"
-            )
-        except Exception:
-            print("Failed to retrieve data from ILOSTAT")
-            print("Will not update gamma")
-    else:
-        print("Not updating from ILOSTAT API")
-
-    # alpha_T and alpha_G are NOT pulled from the IMF API for OG-ETH: the
-    # IMF SDMX endpoint returns only 2002-vintage data for Ethiopia, and
-    # the documented sources differ (alpha_G -> World Bank NE.CON.GOVT.ZS;
-    # alpha_T -> IMF GFS + IMF Country Report 26/20, hand-combined). Both
-    # stay at the committed values in macro.md. _get_imf_macro_params is
-    # retained (tested independently) for reuse if wired to the right data.
-
-    # The government-debt interest-rate parameters (r_gov_scale, r_gov_shift,
-    # r_gov_DY, r_gov_DY2) are NOT returned from the live path. r_gov_scale
-    # and the base r_gov_shift come from inverting the Li, Magud, Werner,
-    # Witte (2021) sovereign-vs-corporate yield relationship (a deterministic
-    # calculation reproduced by estimate_r_gov below), but the committed
-    # r_gov_shift is then re-centered for the debt-elastic premium
-    # (r_gov_DY, r_gov_DY2) so the premium is exactly zero at debt_ratio_ss
-    # (see macro.md). Returning the raw LMW shift here would un-center that
-    # premium and silently move the steady state, so all four stay frozen at
-    # the documented values in ogeth_default_parameters.json.
-    if update_from_api:
-        print(
-            "Not updating r_gov_* (frozen, debt-elastic premium re-centered; "
-            "see macro.md and estimate_r_gov)"
-        )
-    else:
-        print("Not computing r_gov_shift, r_gov_scale")
-
-    return macro_parameters
-
-
-def estimate_r_gov(debt_ratio_ss=0.30, r_gov_DY2=0.04):
-    """
-    Reproduce the frozen government-debt interest-rate parameters.
-
-    The base level shift and scale invert the sovereign-vs-corporate yield
-    relationship estimated by Li, Magud, Werner, Witte (2021),
-    https://www.imf.org/en/Publications/WP/Issues/2021/06/04/The-Long-Run-Impact-of-Sovereign-Yields-on-Corporate-Yields-in-Emerging-Markets-50224
-    (discussion at https://github.com/EAPD-DRB/OG-ZAF/issues/22): generate
-    modelled corporate yields for sovereign yields of 2-12% using Table 8
-    column 2, then OLS-regress the sovereign yield on the fitted corporate
-    yield.
-
-    A convex debt-elastic premium ``r_gov_DY2 * (D/Y - debt_ratio_ss)**2`` is
-    then added and re-centered on ``debt_ratio_ss`` so it is exactly zero at
-    the steady-state debt ratio (leaving the steady state unchanged) and only
-    prices the transition-path debt overshoot. Expanding the square gives
-    ``r_gov_DY = -2 * r_gov_DY2 * debt_ratio_ss`` and shifts the level term by
-    ``r_gov_DY2 * debt_ratio_ss**2`` (OG-Core subtracts ``r_gov_shift``, so the
-    constant is folded into the shift). See macro.md for the full derivation.
-
-    Args:
-        debt_ratio_ss (float): steady-state debt-to-GDP ratio the premium is
-            centered on
-        r_gov_DY2 (float): curvature of the debt-elastic premium
-
-    Returns:
-        dict: {r_gov_scale, r_gov_shift, r_gov_DY, r_gov_DY2}
-    """
-    import statsmodels.api as sm
-
-    sov_y = np.arange(20, 120) / 10
-    corp_yhat = 8.199 - (2.975 * sov_y) + (0.478 * sov_y**2)
-    corp_yhat = sm.add_constant(corp_yhat)
-    res = sm.OLS(sov_y, corp_yhat).fit()
-    # First term is the constant (÷100 for the correct unit); second is slope.
-    r_gov_scale = res.params[1]
-    r_gov_shift_base = -res.params[0] / 100
-    r_gov_shift = r_gov_shift_base - r_gov_DY2 * debt_ratio_ss**2
-    r_gov_DY = -2 * r_gov_DY2 * debt_ratio_ss
-    return {
-        "r_gov_scale": [r_gov_scale],
-        "r_gov_shift": [r_gov_shift],
-        "r_gov_DY": r_gov_DY,
-        "r_gov_DY2": r_gov_DY2,
-    }
-
+# Coefficient of relative risk aversion (1/EIS above subsistence);
+# OG-Core's default (households.md).
+SIGMA = 1.5
+# Subsistence floor (c_min), consumption per adult in model units,
+# growth-adjusted. 80 percent of the cost of an energy-sufficient diet
+# (World Bank/FAO Food Prices for Nutrition, 2021 PPP USD 1.17 a day),
+# so the poorest group clears it at every age (households.md).
+C_MIN = 0.1088
+# Units of effective labor, a normalization: scales the earnings matrix e
+# (mean one) so chi_n stays inside OG-Core's bounds; neutral for every
+# other equilibrium condition (earnings.md).
+EARNINGS_SCALE = 10.0
 
 # ---------------------------------------------------------------------------
-# Remittances
-#
-# Remittances enter OG-Core as an exogenous share of GDP (alpha_RM_1 in the
-# first period, alpha_RM_T in the long run) distributed across households by
-# eta_RM. Two of the shipped values are derived from the packaged
-# demographics rather than hand-set, so they are rebuilt whenever the
-# demographics are (update_baseline.py):
-#
-# * g_RM -- aggregates.get_RM advances detrended remittances by the factor
-#   (1 + g_RM[t]) / (exp(g_y) * (1 + g_n[t-1])) between the first period and
-#   tG1, independently of that period's output, so remittances keep pace with
-#   trend GDP (a constant share on the balanced growth path) only when that
-#   factor is one. g_n moves along the transition, so the growth rate that
-#   does this is a path, not a scalar (flat_share_g_RM). The shipped path
-#   (program_share_g_RM) scales that factor by the ratio of consecutive
-#   program-year shares, so RM/Y follows the IMF projection from 5.6 to 4.1
-#   percent of GDP over the program and then holds; alpha_RM_T is the
-#   program endpoint (remittance_level_params). Along the transition RM/Y
-#   then moves inversely with output's deviation from trend.
-# * eta_RM -- the share of aggregate remittances each household receives,
-#   shaped (S, J). OG-Core's default hands every lifetime-income group
-#   exactly its population share; remittance_eta instead maps a data
-#   distribution of remittance value across income quintiles onto the
-#   model's J groups and spreads it per capita across ages within a group.
+# Remittances: a share of GDP (alpha_RM_1, alpha_RM_T) allocated by eta_RM.
+# g_RM and eta_RM derive from the demographics and are rebuilt with them
+# (update_baseline.py; macro.md, Remittances).
 # ---------------------------------------------------------------------------
 
-# Share of total remittance VALUE received by each household income
-# quintile, poorest to richest. World Bank / Bendixen & Amandi, "Remittances
-# to Ethiopia" (Future of African Remittances national survey, 2010; 2,412
-# adults): recipients' monthly household income was 9% below ETB 1,000, 47%
-# at ETB 1,000-3,500 and 37% above ETB 3,500 (7% no answer). Against 2010
-# GDP per capita of ETB 4,262 (about ETB 1,600 a month for a 4.6-person
-# household) those brackets map to the bottom two, middle two and top
-# quintile; renormalized over respondents and split evenly within each
-# pair. See docs/book/content/calibration/macro.md (Remittances).
+# Share of total remittance value received by each income quintile,
+# poorest to richest: World Bank / Bendixen & Amandi, "Remittances to
+# Ethiopia" (2010 survey; 9, 47 and 37 percent of recipients in the
+# bottom-two, middle-two and top income brackets; macro.md, Remittances).
 RM_QUINTILE_VALUE_SHARES = [
     9 / 93 / 2,
     9 / 93 / 2,
@@ -508,17 +54,14 @@ RM_QUINTILE_VALUE_SHARES = [
 
 def flat_share_g_RM(g_y, g_n):
     """
-    Remittance growth path that keeps aggregate remittances growing with
-    trend GDP, so their share is constant on the balanced growth path.
+    Remittance growth path that keeps remittances a constant share of GDP.
 
     Args:
         g_y (scalar): model-period productivity growth rate
         g_n (array_like): population growth path, length T + S
 
     Returns:
-        g_RM (Numpy array): growth rate of remittances, length T + S, such
-            that ``(1 + g_RM[t]) / (exp(g_y) * (1 + g_n[t - 1])) == 1`` for
-            every t >= 1 (the factor ``get_RM`` applies)
+        g_RM (Numpy array): length T + S; get_RM's growth factor is one
     """
     g_n = np.asarray(g_n, dtype=float)
     g_RM = np.exp(g_y) * (1.0 + np.roll(g_n, 1)) - 1.0
@@ -527,114 +70,31 @@ def flat_share_g_RM(g_y, g_n):
     return g_RM
 
 
-def program_remittance_shares(shares=None):
+def remittance_level_params():
     """
-    Remittance share of GDP in each program year as the model follows it: a
-    geometric glide from the measured first-year share to the program's
-    last-year share.
-
-    The IMF's year-by-year projection (5.6, 6.0, 5.9, 5.3, 4.8, 4.6, 4.1
-    percent of GDP) peaks in FY2025/26 and then falls by up to 0.6 points
-    a year; following it exactly would need remittance growth rates of
-    +16 and -4 percent in consecutive periods, outside the [-2%, 15%]
-    bounds OG-Core places on ``g_RM``. The glide keeps the two values the
-    calibration anchors on -- the measured level and the program endpoint
-    -- and spreads the decline evenly between them.
-
-    Args:
-        shares (array_like): program projection of the remittance share of
-            GDP, percent; defaults to ``IMF_PRIVATE_TRANSFERS``
-
-    Returns:
-        Numpy array: smoothed shares, percent, same length as ``shares``
-    """
-    if shares is None:
-        shares = IMF_PRIVATE_TRANSFERS
-    s = np.asarray(shares, dtype=float)
-    return np.geomspace(s[0], s[-1], s.size)
-
-
-def program_share_g_RM(g_y, g_n, shares=None):
-    """
-    Remittance growth path that moves the remittance share of trend GDP
-    from the measured level to the IMF program's endpoint over the program
-    years and holds it flat afterwards.
-
-    Multiplying the flat-share factor by the ratio of consecutive shares
-    along ``program_remittance_shares`` makes ``get_RM`` carry RM/Y (with
-    output on trend) from ``shares[0]`` in the first period to
-    ``shares[-1]`` in the last program year; from then on the path is
-    ``flat_share_g_RM``, so the share stays where the program leaves it.
-    Pair it with ``alpha_RM_T = shares[-1]`` so that OG-Core's blend
-    toward the long-run share after ``tG1`` is a no-op.
-
-    Args:
-        g_y (scalar): model-period productivity growth rate
-        g_n (array_like): population growth path, length T + S
-        shares (array_like): program projection of the remittance share of
-            GDP, percent; defaults to ``IMF_PRIVATE_TRANSFERS``
-
-    Returns:
-        g_RM (Numpy array): growth rate of remittances, length T + S
-    """
-    s = program_remittance_shares(shares)
-    g_RM = flat_share_g_RM(g_y, g_n)
-    ratio = s[1:] / s[:-1]
-    g_RM[1 : s.size] = (1.0 + g_RM[1 : s.size]) * ratio - 1.0
-    return g_RM
-
-
-def remittance_level_params(shares=None, scenario=None):
-    """
-    The remittance share of GDP in the first period and in the long run.
-
-    Args:
-        shares (array_like): remittance share of GDP in each program year,
-            percent; defaults to ``IMF_PRIVATE_TRANSFERS``
-        scenario (str): ``"history"`` holds the measured FY2024/25 share
-            for the long run; ``"program"`` takes the last program-year
-            share, held like the other program series; defaults to
-            DEFAULT_SCENARIO
+    Remittance share of GDP, FY2024/25 (IMF CR 26/174, Table 4a), held.
 
     Returns:
         dict: ``{"alpha_RM_1", "alpha_RM_T"}``
     """
-    if shares is None:
-        shares = IMF_PRIVATE_TRANSFERS
-    scenario = check_scenario(scenario)
-    long_run = shares[-1] if scenario == "program" else shares[0]
-    return {
-        "alpha_RM_1": round(float(shares[0]) / 100, 6),
-        "alpha_RM_T": round(float(long_run) / 100, 6),
-    }
+    share = round(to_model(float(IMF_PRIVATE_TRANSFERS[0]) / 100), 6)
+    return {"alpha_RM_1": share, "alpha_RM_T": share}
 
 
-def remittance_eta(omega_SS, lambdas, quintile_value_shares=None):
+def remittance_eta(omega_SS, lambdas):
     """
     Allocation matrix distributing aggregate remittances across households.
 
     Args:
-        omega_SS (array_like): steady-state population distribution, (S, J),
-            with ``omega_SS.sum(axis=0) == lambdas``
-        lambdas (array_like): population shares of the J lifetime-income
-            groups, poorest to richest
-        quintile_value_shares (array_like): share of total remittance value
-            received by each population quintile, poorest to richest;
-            defaults to ``RM_QUINTILE_VALUE_SHARES``
+        omega_SS (array_like): steady-state population, (S, J)
+        lambdas (array_like): group population shares, poorest first
 
     Returns:
-        eta_RM (Numpy array): (S, J) matrix summing to one. Each group's
-            column sums to its data share of remittance value (the quintile
-            shares interpolated onto the group boundaries, assuming a
-            uniform density of remittance value within a quintile); within a
-            group, remittances are spread per capita across ages, so every
-            household in the group receives the same amount.
+        eta_RM (Numpy array): (S, J), sums to one; per capita within groups
     """
     omega_SS = np.asarray(omega_SS, dtype=float)
     lambdas = np.asarray(lambdas, dtype=float).flatten()
-    if quintile_value_shares is None:
-        quintile_value_shares = RM_QUINTILE_VALUE_SHARES
-    q = np.asarray(quintile_value_shares, dtype=float)
+    q = np.asarray(RM_QUINTILE_VALUE_SHARES, dtype=float)
     q = q / q.sum()
     # cumulative remittance value at each population percentile, evaluated
     # at the lambdas group boundaries
@@ -647,220 +107,337 @@ def remittance_eta(omega_SS, lambdas, quintile_value_shares=None):
     return within * group_share.reshape(1, -1)
 
 
-def derive_remittance_params(g_y, g_n, omega_SS, lambdas, scenario=None):
+def remittance_params(p):
     """
-    The remittance parameters that depend on a given set of demographics.
+    The remittance growth path and allocation for the demographics in ``p``:
+    g_RM keeps remittances on trend GDP, and eta_RM is built from each
+    year's population (allocation_path).
 
     Args:
-        g_y (scalar): model-period productivity growth rate
-        g_n (array_like): population growth path, length T + S
-        omega_SS (array_like): steady-state population distribution, (S, J)
-        lambdas (array_like): population shares of the J groups
-        scenario (str): ``"history"`` keeps the remittance share of GDP at
-            its measured FY2024/25 value; ``"program"`` moves it along the
-            IMF projection (see SCENARIOS); defaults to DEFAULT_SCENARIO
+        p (Specifications): model parameters
 
     Returns:
-        dict: ``{"g_RM": list, "eta_RM": nested list}`` ready for
-            ``Specifications.update_specifications``
-    """
-    scenario = check_scenario(scenario)
-    if scenario == "program":
-        g_RM = program_share_g_RM(g_y, g_n)
-    else:
-        g_RM = flat_share_g_RM(g_y, g_n)
-    return {
-        "g_RM": g_RM.tolist(),
-        "eta_RM": remittance_eta(omega_SS, lambdas).tolist(),
-    }
-
-
-def derived_remittance_params(p, scenario=None):
-    """
-    The remittance parameters that depend on the demographics in ``p``.
-
-    Args:
-        p (Specifications): parameters carrying ``g_y``, ``g_n``,
-            ``omega_SS`` and ``lambdas``
-        scenario (str): see ``derive_remittance_params``
-
-    Returns:
-        dict: see ``derive_remittance_params``
+        dict: g_RM and eta_RM, as lists
     """
     g_n = np.asarray(p.g_n, dtype=float)[: p.T + p.S]
-    return derive_remittance_params(
-        p.g_y, g_n, p.omega_SS, p.lambdas, scenario
+    g_RM = flat_share_g_RM(p.g_y, g_n)
+    eta_RM = allocation_path(
+        lambda om: remittance_eta(om, p.lambdas), p.omega, p.omega_SS
     )
+    return {"g_RM": g_RM.tolist(), "eta_RM": eta_RM.tolist()}
 
 
 # ---------------------------------------------------------------------------
-# Long-run debt ratio of the program scenario: the IMF program's FY2030/31
-# debt ratio is 28.6 percent of GDP and the authorities' medium-term
-# objective a ratio near 30 percent (macro.md).
-PROGRAM_DEBT_RATIO_SS = 0.30
-
-# Fiscal program path (IMF Country Report 26/174, fifth ECF review, Tables 1,
-# 2b and 4b). Ethiopian fiscal years FY2024/25 (model period 0, start year
-# 2025) through FY2030/31 (period 6); the last value of each series is held
-# for the long run. All figures are percent of GDP, general government.
+# GDP basis: the rebased national accounts (base FY2024/25; Ministry of
+# National Strategy, "High Level Report: 2017 EFY GDP Rebasing", Tables 2
+# and 5; ogeth/data/mons_rebased_gdp_fy2024_25.csv). Nominal GDP, billions
+# of birr. Old base: IMF CR 26/174, Table 1. Every ratio to GDP is to the
+# rebased series. Published fiscal and BoP ratios convert by old over new
+# GDP (rebase_factors); national-accounts components come from the rebased
+# accounts directly (macro.md, GDP basis).
 # ---------------------------------------------------------------------------
-PROGRAM_YEARS = [
-    "FY2024/25",
-    "FY2025/26",
-    "FY2026/27",
-    "FY2027/28",
-    "FY2028/29",
-    "FY2029/30",
-    "FY2030/31",
+NOMINAL_GDP_OLD_BASE_BIRR_BN = {
+    "FY2023/24": 11752.0,
+    "FY2024/25": 15094.0,
+    "FY2025/26": 19268.0,
+}
+NOMINAL_GDP_REBASED_BIRR_BN = {"FY2024/25": 24031.07, "FY2025/26": 31934.0}
+
+# Fiscal years used: FY2024/25 outturn (model period 0) and FY2025/26
+# budget (period 1), the latter held for the long run.
+FISCAL_YEARS = ["FY2024/25", "FY2025/26"]
+# Debt-closure rule starts in model period 7 (FY2031/32); fiscal paths run
+# to it plus the long run.
+TG1 = 7
+FISCAL_PATH_LENGTH = TG1 + 1
+
+
+def rebase_factors(n=len(FISCAL_YEARS)):
+    """
+    Old-base over rebased nominal GDP for each fiscal year.
+
+    Args:
+        n (int): number of years from FY2024/25
+
+    Returns:
+        Numpy array: length n; years past FY2025/26 hold its factor
+    """
+    known = [
+        NOMINAL_GDP_OLD_BASE_BIRR_BN[y] / NOMINAL_GDP_REBASED_BIRR_BN[y]
+        for y in ("FY2024/25", "FY2025/26")
+    ]
+    return np.array(known + [known[-1]] * (n - len(known)))[:n]
+
+
+def rebased(series):
+    """
+    Convert old-base percent of GDP (from FY2024/25) to rebased GDP.
+
+    Args:
+        series (array_like): published values
+
+    Returns:
+        list: rebased values, rounded to 4 decimals
+    """
+    x = np.asarray(series, dtype=float)
+    return [round(float(v), 4) for v in x * rebase_factors(x.size)]
+
+
+# Published, percent of old-base GDP, general government (IMF CR 26/174,
+# Tables 1, 2b and 4a): FY2024/25 outturn, FY2025/26 budget. Public debt:
+# WEO October 2026, GGXWDG_NGDP. The wide debt (program perimeter) adds NBE
+# and Ethio Telecom external debt the budget does not service.
+IMF_PUBLIC_DEBT_PUBLISHED = [43.3, 40.7]
+IMF_PUBLIC_DEBT_WIDE_PUBLISHED = [50.5, 45.3]
+IMF_GRANTS_PUBLISHED = [1.7, 1.3]
+IMF_RECURRENT_PUBLISHED = [7.1, 8.2]
+IMF_INTEREST_PUBLISHED = [0.8, 1.3]
+IMF_CAPITAL_PUBLISHED = [5.0, 5.8]
+IMF_PRIVATE_TRANSFERS_PUBLISHED = [5.6, 6.0]
+IMF_DOMESTIC_DEBT_PUBLISHED = [18.7, 15.4]
+
+# The same series in percent of rebased GDP: what the calibration uses
+IMF_PUBLIC_DEBT = rebased(IMF_PUBLIC_DEBT_PUBLISHED)
+IMF_GRANTS = rebased(IMF_GRANTS_PUBLISHED)
+IMF_RECURRENT = rebased(IMF_RECURRENT_PUBLISHED)
+IMF_INTEREST = rebased(IMF_INTEREST_PUBLISHED)
+IMF_CAPITAL = rebased(IMF_CAPITAL_PUBLISHED)
+IMF_PRIVATE_TRANSFERS = rebased(IMF_PRIVATE_TRANSFERS_PUBLISHED)
+IMF_DOMESTIC_DEBT = rebased(IMF_DOMESTIC_DEBT_PUBLISHED)
+# Foreign-held share of general-government debt, FY2024/25: external debt
+# (31.8, wide perimeter) less the part outside general government, / 43.3
+GG_FOREIGN_DEBT_SHARE = round(
+    (31.8 - (IMF_PUBLIC_DEBT_WIDE_PUBLISHED[0] - IMF_PUBLIC_DEBT_PUBLISHED[0]))
+    / IMF_PUBLIC_DEBT_PUBLISHED[0],
+    4,
+)
+
+# Government debt contracted abroad (alpha_D_ext, r_D_ext_annual): all
+# general-government external debt, mostly concessional (IMF CR 26/174,
+# DSA; macro.md, Debt contracted abroad).
+# Public DSA years (IMF CR 26/174, Table 2), fiscal years ending June.
+DSA_YEARS = [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2036, 2045]
+# Public external debt, percent of old-base GDP; after 2045 it falls to
+# zero at its 2036-2045 pace (external_debt_path).
+DSA_EXTERNAL_DEBT = [31.8, 29.9, 27.2, 24.7, 21.5, 18.8, 16.8, 9.2, 4.1]
+# Average nominal interest rate on external debt, percent, USD terms;
+# concessionality enters as this low rate, not as a grant.
+DSA_EXTERNAL_RATE = [0.7, 1.8, 2.6, 2.1, 1.9, 1.8, 1.6, 1.3, 0.9]
+# US inflation (Fed target), deflates the USD rate; real exchange rate held.
+US_INFLATION = 0.02
+# Average real interest rate on domestic (market) debt, percent; negative
+# under financial repression (IMF CR 26/174, DSA).
+DSA_DOMESTIC_REAL_RATE = [-11.0, -9.8, -5.1, -0.6, 1.0, 2.6, 3.3, 4.6, 6.6]
+# DSA real rates on new domestic borrowing, percent: medium/long-term and
+# short-term (borrowing assumptions table).
+DSA_MARGINAL_DOMESTIC_REAL_RATES = (4.9, 4.5)
+
+# Rebased expenditure-side national accounts, FY2024/25 (rebasing report,
+# Table 4): percent of GDP or billions of birr. The model's G excludes
+# public capital's consumption of fixed capital; targets.py adds
+# delta_g K_g to the moment.
+PRIVATE_CONSUMPTION_REBASED = 64.4
+GROSS_CAPITAL_FORMATION_REBASED = 35.3
+GOVERNMENT_CONSUMPTION_BIRR_BN = 1136.844
+GOVERNMENT_CONSUMPTION_SHARE = round(
+    GOVERNMENT_CONSUMPTION_BIRR_BN / NOMINAL_GDP_REBASED_BIRR_BN["FY2024/25"],
+    5,
+)
+RESOURCE_BALANCE_BIRR_BN = -1065.627
+NET_EXPORTS_SHARE = round(
+    RESOURCE_BALANCE_BIRR_BN / NOMINAL_GDP_REBASED_BIRR_BN["FY2024/25"], 5
+)
+
+# Price basis: OG-Core's Y excludes the consumption tax; market-price GDP
+# is Y plus it. Shares OG-Core applies to Y are data shares times
+# MODEL_PER_MARKET_GDP (macro.md, GDP basis).
+# General-government revenue outturn, FY2024/25, billions of birr (NBE
+# Annual Report 2024/25, Table 6.3). Mapping to model instruments
+# (taxes.md):
+#   personal income tax                         -> income tax (compliance)
+#   business profit tax, other income taxes
+#     (rental, withholding, interest, capital
+#     gains) and government investment income
+#     (NBE residual surplus, SOE dividends)     -> CIT collections factor
+#   indirect taxes, charges and fees, sales of
+#     goods and services                        -> consumption tax tau_c
+#   rural and urban land-use fees               -> flat wealth tax
+#   "other" non-tax (extraordinary items and
+#     pension contributions) and property sales -> not mapped: contributions
+#     are the payroll tax, the rest is one-off
+REVENUE_FY2425_BIRR_BN = {
+    "personal income tax": 194.3,
+    "business profit tax": 229.6,
+    "other income taxes": 52.9,
+    "land-use fees": 44.1,
+    "indirect taxes": 650.9,
+    "charges and fees": 39.4,
+    "government investment income": 20.0,
+    "sales of goods and services": 32.8,
+    "reimbursements and property sales": 4.7,
+    "other non-tax incl. pension contributions": 117.8,
+    "grants": 185.0,
+}
+
+
+def revenue_share(*lines):
+    """
+    Revenue lines as a share of rebased GDP at market prices.
+
+    Args:
+        *lines (str): keys of REVENUE_FY2425_BIRR_BN to add up
+
+    Returns:
+        float: share of GDP
+    """
+    total = sum(REVENUE_FY2425_BIRR_BN[k] for k in lines)
+    return round(total / NOMINAL_GDP_REBASED_BIRR_BN["FY2024/25"], 5)
+
+
+PIT_REVENUE_SHARE = revenue_share("personal income tax")
+CIT_REVENUE_SHARE = revenue_share(
+    "business profit tax", "other income taxes", "government investment income"
+)
+CONS_TAX_SHARE = revenue_share(
+    "indirect taxes", "charges and fees", "sales of goods and services"
+)
+WEALTH_TAX_SHARE = revenue_share("land-use fees")
+MODEL_PER_MARKET_GDP = 1 / (1 - CONS_TAX_SHARE)
+
+
+def to_model(share):
+    """
+    Convert a share of GDP at market prices into the share of OG-Core's Y.
+
+    Args:
+        share (scalar or array_like): share of market-price GDP
+
+    Returns:
+        same type: share of the model's Y
+    """
+    if np.ndim(share):
+        return [float(x) * MODEL_PER_MARKET_GDP for x in share]
+    return float(share) * MODEL_PER_MARKET_GDP
+
+
+# Initial general-government debt, FY2024/25, model units
+INITIAL_DEBT_RATIO = round(to_model(IMF_PUBLIC_DEBT[0] / 100), 4)
+# Its split, model units: external debt (D_ext) and market (domestic) debt
+# (D). Non-residents hold no birr securities, so the foreign share of
+# market debt is zero (IMF CR 26/174).
+EXTERNAL_DEBT_RATIO = round(INITIAL_DEBT_RATIO * GG_FOREIGN_DEBT_SHARE, 4)
+INITIAL_MARKET_DEBT_RATIO = round(INITIAL_DEBT_RATIO - EXTERNAL_DEBT_RATIO, 4)
+MARKET_FOREIGN_DEBT_SHARE = 0.0
+
+# Cash transfers to households, percent of old-base GDP: subsidies, PSNP
+# and pensions (0.5 assumed) inside IMF recurrent spending (IMF CR 26/174,
+# paras. 9, 20-22 and safety-net box).
+CASH_TRANSFERS_PUBLISHED = [2.0, 1.8]
+# Public pension benefits replace the 0.5 assumption: PSSSA paid 22.2
+# billion birr to 750,812 recipients; POESSA's 43,347 at PSSSA's average
+# (ILO Social Security Inquiry, 2024 data); over FY2023/24 old-base GDP.
+# Old-age share about 60 percent; survivors' and invalidity pensions are
+# the rest (taxes.md, Public pensions).
+PENSION_BENEFITS_BIRR_BN = 22.2 + 43_347 * 22.2 / 750_812
+PENSION_BENEFITS_PUBLISHED = round(
+    100 * PENSION_BENEFITS_BIRR_BN / NOMINAL_GDP_OLD_BASE_BIRR_BN["FY2023/24"],
+    3,
+)
+OLD_AGE_PENSION_SHARE = 0.60
+PUBLISHED_PENSION_ASSUMPTION = 0.5
+CASH_TRANSFERS = rebased(
+    [
+        x - PUBLISHED_PENSION_ASSUMPTION + PENSION_BENEFITS_PUBLISHED
+        for x in CASH_TRANSFERS_PUBLISHED
+    ]
+)
+
+# Real return on foreign direct investment (world_int_rate_annual): pooled
+# FDI income over FDI liabilities for 14 African peers, 2015-2024, 6.1
+# percent nominal USD, less US inflation (IMF BOP and IIP;
+# ogeth/data/imf_fdi_income_africa_peers.csv; macro.md, World interest rate).
+WORLD_INT_RATE_ANNUAL = 0.04
+# Discount factor, one for every group (households.md). Patience sets
+# household saving; the national accounts call for more saving than the
+# model produces, so patience is as high as the return evidence allows: the
+# owners' long-run return on capital (public-capital rent included,
+# government debt excluded) stays at or above the bottom of the 6-10 percent
+# evidence range (firms.md); at 0.94 it is 6.1 percent.
+BETA_ANNUAL = 0.94
+OWNERS_RETURN_FLOOR = 0.06
+
+# Long-run real rate on market debt: mean of the DSA's rates on new
+# domestic borrowing, 4.7 percent (macro.md, Interest rates).
+LONG_RUN_R_GOV = round(sum(DSA_MARGINAL_DOMESTIC_REAL_RATES) / 200, 4)
+# Floor on r_gov (r_gov_floor), below the -11.0 percent FY2024/25 rate.
+R_GOV_FLOOR = -0.12
+# Steady-state return at which r_gov_shift is evaluated: the solved
+# baseline of examples/run_og_eth.py.
+R_SS_FOR_R_GOV = 0.027362
+
+# Informal share of employment (ILOSTAT SDG 8.3.1, LFMS 2021). The formal
+# share is the richest lifetime-income groups (taxes.md, Informality).
+INFORMAL_EMPLOYMENT_SHARE = 0.7765
+LAMBDAS = [0.25, 0.25, 0.2, 0.1, 0.1, 0.09, 0.01]
+
+
+def formal_share_by_group(informal_share, lambdas=LAMBDAS):
+    """
+    Formal share of each group, with formality at the top of the ranking.
+
+    Args:
+        informal_share (scalar): informal share of the employed
+        lambdas (array_like): group population shares, poorest first
+
+    Returns:
+        list: formal share of each group, between 0 and 1
+    """
+    lam = np.asarray(lambdas, dtype=float)
+    top = np.cumsum(lam[::-1])[::-1]  # share at or above each group's floor
+    formal = 1.0 - float(informal_share)
+    above = top - lam  # share strictly above each group
+    share = np.clip((formal - above) / lam, 0.0, 1.0)
+    return [round(float(x), 4) for x in share]
+
+
+# Non-compliance by group, held: one minus the formal share.
+NONCOMPLIANCE = [
+    round(1 - x, 4) for x in formal_share_by_group(INFORMAL_EMPLOYMENT_SHARE)
 ]
-IMF_PUBLIC_DEBT = [50.5, 45.3, 40.8, 37.2, 34.0, 31.2, 28.6]
-IMF_REVENUE = [9.2, 10.8, 11.4, 11.8, 12.1, 12.2, 12.3]  # excl. grants
-IMF_TAX_REVENUE = [
-    7.8,
-    9.5,
-    10.1,
-    10.5,
-    10.8,
-    10.9,
-    11.0,
-]  # model has no nontax
-IMF_GRANTS = [1.7, 1.3, 0.9, 0.3, 0.3, 0.3, 0.1]
-IMF_EXPENDITURE = [12.0, 14.1, 13.5, 13.5, 14.0, 14.0, 14.0]
-IMF_RECURRENT = [7.1, 8.2, 8.0, 8.5, 8.6, 8.8, 8.9]
-IMF_INTEREST = [0.8, 1.3, 1.3, 1.3, 1.3, 1.4, 1.5]
-IMF_CAPITAL = [5.0, 5.8, 5.5, 5.0, 5.4, 5.2, 5.1]
-IMF_REAL_GDP_GROWTH = [9.2, 9.2, 7.8, 8.2, 8.2, 8.0, 7.7]
-IMF_TRADE_BALANCE = [
-    -8.3,
-    -9.9,
-    -8.6,
-    -8.4,
-    -8.5,
-    -8.3,
-    -8.3,
-]  # goods+services
-IMF_PRIVATE_TRANSFERS = [5.6, 6.0, 5.9, 5.3, 4.8, 4.6, 4.1]
-IMF_CURRENT_ACCOUNT = [-1.1, -2.5, -1.3, -1.5, -2.0, -2.0, -2.7]
-IMF_GROSS_INVESTMENT = [20.1, 28.7, 27.5, 27.2, 27.2, 27.4, 26.5]
-IMF_DOMESTIC_DEBT = [18.7, 15.4, 13.7, 12.6, 12.6, 12.5, 11.9]
+# Scale on compliance so PIT collects PIT_REVENUE_SHARE of GDP in
+# FY2024/25 (examples/tune.py; taxes.md).
+COMPLIANCE_SCALE = 0.056221
 
-# Cash transfers to households as a share of GDP. The IMF recurrent line
-# bundles the wage bill, goods and services, interest, and transfers; the
-# household-transfer part is the fuel and fertilizer subsidies (about 1
-# percent of GDP in FY2024/25, fuel subsidies eliminated by March 2026 and a
-# capped envelope in FY2026/27, fertilizer about 1 percent of GDP), the
-# Productive Safety Net Program (budget contribution about 0.4 percent of
-# GDP), and public pension payouts (about 0.5 percent of GDP). IMF CR
-# 26/174 paragraphs 9, 20-22 and Box on social safety nets.
-CASH_TRANSFERS = [2.0, 1.8, 1.5, 1.5, 1.5, 1.5, 1.5]
-
-# Long-run grants (percent of GDP) once the program's donor surge fades.
-LONG_RUN_GRANTS = 0.3
-
-# Required real return of foreign investors in Ethiopian capital (OG-Core's
-# world_int_rate_annual). The 4 percent risk-free benchmark understates it for
-# a frontier market: UNCTAD's World Investment Report 2018 puts the rate of
-# return on inward FDI in Africa at 6.3 percent (2017), down from 12.3 percent
-# in 2012. With OG-Core's capital split K_f = zeta_K (K_open - K_d), where
-# K_open is capital demand at the world rate, this is the lever that sets the
-# foreign-owned capital stock against the ~0.24 of GDP FDI stock (UNCTAD).
-WORLD_INT_RATE_ANNUAL = 0.063
-
-# Long-run real effective interest rate on public debt. Ethiopia's public
-# debt is mostly concessional external debt (average interest on new
-# FY2024/25 commitments 0.77 percent, MoF Bulletin 56) and domestic paper
-# whose real return has been deeply negative; the program's FY2030/31
-# interest bill (1.5 percent of GDP on 28.6 percent debt, a 5.2 percent
-# nominal effective rate) against a GDP deflator of 8.6 percent still implies
-# a negative real rate. We take 2 percent as the long-run real effective
-# rate once inflation settles at the authorities' single-digit objective and
-# domestic financing moves to market terms.
-LONG_RUN_R_GOV = 0.02
-# Periods after the program horizon over which r_gov converges to the
-# long-run rate above
-R_GOV_CONVERGENCE_PERIODS = 4
-# OG-Core clips the sovereign rate at ``r_gov_floor`` (a parameter since
-# PSLmodels/OG-Core#1203; the hard-coded 0.0 before that). The shipped shift
-# path targets the program-implied negative real rates, and the example
-# lowers the floor to R_GOV_FLOOR where the installed ogcore has the
-# parameter so they can bind; on an older ogcore the rate sits at zero
-# through the program years instead (documented in macro.md).
-R_GOV_FLOOR = -0.10
-# Steady-state return on capital the r_gov_shift path is evaluated at: the
-# solved baseline steady state of examples/run_og_eth.py.
-R_SS_FOR_R_GOV = 0.0901
-
-# Formalization along the program. The informality calibration (taxes.md)
-# grades income-tax compliance by lifetime-income group: the bottom five
-# groups pay none of the tax owed, group 6 half, the top group all. The
-# program's revenue gains are direct-tax heavy -- in the first nine months of
-# FY2025/26 federal direct taxes grew 78 percent against 41 percent for
-# domestic VAT and 5 percent for import taxes (IMF CR 26/174, p. 15) -- so
-# part of the gain is modelled as the tax base broadening: group 6 moves
-# from half to full compliance and group 5 from none to a fifth over the
-# seven program years, linearly, and stays there. Lifetime income proxies
-# formality, so this is the margin of the formal sector moving down the
-# income distribution.
-NONCOMPLIANCE_START = [1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.0]
-NONCOMPLIANCE_END = [1.0, 1.0, 1.0, 1.0, 0.8, 0.0, 0.0]
-# Personal-income-tax revenue the formalization adds by the end of the
-# program, percent of GDP, read off the solved transition of the packaged
-# calibration (personal income tax 1.4 -> 2.6 percent of GDP by FY2030/31;
-# a first estimate from steady-state incidence, 0.7, undershot it).
-PIT_FORMALIZATION_GAIN = 0.012
-# With the statutory schedule as the tax function, the compliance vectors
-# above give the *shape* of the formal tax boundary and this scale its
-# level: even the top percent remits only part of the tax the schedule
-# implies, because much of its income is business and self-employment income
-# outside Schedule A. The scale is calibrated so that personal income tax
-# collects PIT_REVENUE_TARGET of GDP in FY2024/25
-# (ogeth.calibrate.match_steady_state).
-COMPLIANCE_SCALE = 0.198381
-PIT_REVENUE_TARGET = 0.014
-# The matching sees only the steady state; the first-period collections it
-# infers from the steady-state incidence came out 5 percent above the solved
-# transition's FY2024/25 value, so the steady-state target is raised by this
-# factor (measured on the solved transition of the packaged calibration).
-PIT_START_CORRECTION = 1.053
-
-# Pension coverage by lifetime-income group. Ethiopia's two schemes (PSSSA for
-# public servants, POESSA for private formal employees) cover only formal
-# employment, a small share of the labour force; the same formality proxy is
-# used, so the informal groups draw no public pension.
+# Pension coverage by group: PSSSA and POESSA cover formal employment only.
 PENSION_COVERAGE = [0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 1.0]
-# The public pension is a defined-benefit scheme (Proclamations 1267/2022 for
-# public servants and 1268/2022 for private employees): retirement at 60
-# after at least ten years of service, a benefit of 30 percent of the average
-# salary of the last three years plus 1.25 percent for every year of service
-# beyond ten, capped at 70 percent. A full career from 20 to 60 gives 67.5
-# percent. OG-Core's defined-benefit formula is yr_contrib * alpha_db times
-# average earnings over avg_earn_num_years, so alpha_db is the replacement
+# Defined-benefit scheme (Proclamations 1267/2022 and 1268/2022): pension
+# at 60 after 10 years, 30 percent of the last 3 years' salary plus 1.25
+# percent per year beyond 10, capped at 70. alpha_db is the replacement
 # rate per year of contribution.
-PENSIONS_ON = True
-PENSION_RETIREMENT_AGE = 60
+LEGAL_RETIREMENT_AGE = 60
+# OG-Core counts years of life, so legal age 60 is entered as 61.
+PENSION_RETIREMENT_AGE = LEGAL_RETIREMENT_AGE + 1
 PENSION_MIN_YEARS = 10
 PENSION_BASE_REPLACEMENT = 0.30
 PENSION_REPLACEMENT_PER_YEAR = 0.0125
 PENSION_MAX_REPLACEMENT = 0.70
 PENSION_AVERAGING_YEARS = 3
 PENSION_CAREER_YEARS = 40
-# The coverage vector above says which groups draw a pension; the scale
-# multiplies it so that pension outlays match PENSIONS_SHARE_OF_GDP. The
-# formal groups hold 10 percent of households but 40 percent of labor income,
-# far more than the scheme's 800,000 pensioners and two percent of the
-# working-age population, so the scale is well below one. Calibrated by
-# ogeth.calibrate.match_steady_state.
-PENSION_COVERAGE_SCALE = 0.876028
-# Pension outlays relative to GDP rise along the transition as the population
-# ages: in the solved transition they are 1.6 times higher in the steady state
-# than in FY2024/25. The data anchor is today's 0.5 percent of GDP, so the
-# steady-state target the matching uses is that much higher.
-PENSION_OUTLAYS_SS_TO_START = 1.6
+# Scale on coverage so pension outlays match PENSIONS_SHARE_OF_GDP
+# (examples/tune.py).
+PENSION_COVERAGE_SCALE = 0.093803
+# Contributions: 7 percent employee plus 11 employer (Proclamations
+# 1267/1268 of 2022), on the covered groups times a scale tuned to about
+# 69 billion birr in FY2024/25 (POESSA ~29, Reporter 2025; PSSSA ~40,
+# Addis Fortune). Least certain fiscal anchor (taxes.md, Public pensions).
+PAYROLL_STATUTORY_RATE = 0.18
+PAYROLL_REVENUE_SHARE = round(
+    69.0 / NOMINAL_GDP_REBASED_BIRR_BN["FY2024/25"], 5
+)
+PAYROLL_COVERAGE_SCALE = 0.099215
 
-# Personal income tax: the statutory employment-income schedule (Schedule A)
-# in birr per month, as (upper bound, marginal rate) with an open last
-# bracket. Proclamation 979/2016 applies in FY2024/25 (model period 0) and
-# Proclamation 1395/2025, in force from July 2025, from FY2025/26 on.
+# PIT Schedule A, birr per month, (upper bound, marginal rate): Proclamation
+# 979/2016 in FY2024/25, Proclamation 1395/2025 from FY2025/26.
 PIT_SCHEDULE_2016 = [
     (600, 0.0),
     (1650, 0.10),
@@ -878,148 +455,104 @@ PIT_SCHEDULE_2025 = [
     (14000, 0.30),
     (None, 0.35),
 ]
-# Capital income is taxed under Schedule D at flat rates, 10 percent on
-# dividends and 5 percent on interest; the model uses the dividend rate.
+# Schedule D dividend rate, applied to all capital income.
 CAPITAL_INCOME_TAX_RATE = 0.10
-# The model's birr are FY2025/26 birr: mean_income_data is GDP per adult of
-# that year (IMF CR 26/174, Table 1, nominal GDP in billions of birr; World
-# Bank population and age structure, 2024, grown one year), and the FY2024/25
-# schedule's thresholds are scaled up by nominal income growth per head
-# between the two years so that they bite at the same real incomes.
-NOMINAL_GDP_BIRR_BN = {"FY2024/25": 19268.0, "FY2025/26": 23851.0}
+# Model birr are FY2024/25 birr. Population (UN, as the demographics) and
+# adult share, 2024, give GDP per adult; the 2025 schedule is deflated by
+# nominal GDP growth per head (taxes.md, Personal income taxes).
 POPULATION_2024 = 132.06e6
 ADULT_SHARE_2024 = (
     0.4986  # aged 20 and over: 1 - 0.3906 (0-14) - 0.1108 (15-19)
 )
 POPULATION_GROWTH = 0.026
-# income grid, birr per year, on which the Gouveia-Strauss form is fitted to
-# the schedule: from the old exemption threshold to well past the top decile
-# of wage earners (55,000 birr a month)
+# Income grid for the Gouveia-Strauss fit, birr per year
 TAX_FIT_INCOME_RANGE = (12_000.0, 5_000_000.0)
-# OG-Core caps the third Gouveia-Strauss parameter; a flat rate is the limit
-# of a very large one
+# Large third GS parameter (within OG-Core's cap) for a flat rate
 GS_FLAT_PHI2 = 2.0e4
 
-# Allocation of the program's revenue gains net of formalization across the
-# other instruments: 60 percent to consumption taxes (VAT reform, excises,
-# customs) and 40 percent to corporate income tax collections (tax
-# administration), following the outturn composition above. FY2024/25 model
-# collections these are scaled against: consumption taxes 3.85 and CIT 1.71
-# percent of GDP.
-INDIRECT_SHARE_OF_REVENUE_GAIN = 0.6
-BASE_CONS_TAX_REVENUE = 0.0385
-BASE_CIT_REVENUE = 0.0171
+
+def _held(values):
+    """The FY2024/25 and FY2025/26 values, the second held to the long run."""
+    values = list(values)
+    return values + [values[-1]] * (FISCAL_PATH_LENGTH - len(values))
 
 
-def program_spending_paths():
+def spending_paths():
     """
-    Government spending ratios along the IMF program, mapped onto the model's
-    three spending instruments.
-
-    Government consumption is recurrent spending net of interest (which the
-    model pays through r_gov) and of cash transfers; transfers are the cash
-    items in CASH_TRANSFERS; public investment is capital expenditure. The
-    sum reproduces the IMF's primary expenditure to within a tenth of a
-    percent of GDP in every program year.
+    Spending ratios, FY2024/25 outturn and FY2025/26 budget, held (macro.md).
 
     Returns:
-        dict: alpha_G, alpha_T, alpha_I, alpha_FA as lists (length 7 plus
-            the long-run value; OG-Core holds the last value thereafter)
+        dict: alpha_G, alpha_T, alpha_I, alpha_FA, length FISCAL_PATH_LENGTH
     """
     rec = np.array(IMF_RECURRENT) / 100
     interest = np.array(IMF_INTEREST) / 100
     tr = np.array(CASH_TRANSFERS) / 100
     g = rec - interest - tr
-    if PENSIONS_ON:
-        # pension payouts are paid by the pension system, not as transfers
-        tr = tr - PENSIONS_SHARE_OF_GDP / 100
+    # old-age pensions are paid by the pension system, not as transfers;
+    # survivor and invalidity benefits stay in the cash transfers
+    tr = tr - PENSIONS_SHARE_OF_GDP / 100
     ig = np.array(IMF_CAPITAL) / 100
     fa = np.array(IMF_GRANTS) / 100
+    # shares of market-price GDP -> shares of the model's Y
     return {
-        "alpha_G": (list(g) + [g[-1]]),
-        "alpha_T": (list(tr) + [tr[-1]]),
-        "alpha_I": (list(ig) + [ig[-1]]),
-        "alpha_FA": (list(fa) + [LONG_RUN_GRANTS / 100]),
+        "alpha_G": to_model(_held(g)),
+        "alpha_T": to_model(_held(tr)),
+        "alpha_I": to_model(_held(ig)),
+        "alpha_FA": to_model(_held(fa)),
     }
 
 
-def program_revenue_paths(tau_c_0, cit_factor_0):
+def revenue_paths(tau_c_0, cit_factor_0):
     """
-    Consumption-tax and CIT-collection paths that raise the model's tax
-    revenue by the same percentage points of GDP as the IMF revenue path net
-    of what the formalization path delivers, with the remainder allocated per
-    INDIRECT_SHARE_OF_REVENUE_GAIN.
+    Consumption-tax rate and CIT collections factor, held at FY2024/25.
 
     Args:
         tau_c_0 (scalar): FY2024/25 effective consumption-tax rate
-        cit_factor_0 (scalar): FY2024/25 CIT collections adjustment factor
+        cit_factor_0 (scalar): FY2024/25 CIT collections factor
 
     Returns:
-        dict: tau_c (list of [rate] per period, I = 1) and
-            adjustment_factor_for_cit_receipts (list), each length 7 plus
-            the long-run value
+        dict: tau_c and adjustment_factor_for_cit_receipts paths
     """
-    gain = (np.array(IMF_REVENUE) - IMF_REVENUE[0]) / 100
-    # the part of the gain the formalization path delivers, phased in with it
-    n = len(PROGRAM_YEARS)
-    gain = gain - PIT_FORMALIZATION_GAIN * np.arange(n) / (n - 1)
-    tau_c = tau_c_0 * (
-        1 + INDIRECT_SHARE_OF_REVENUE_GAIN * gain / BASE_CONS_TAX_REVENUE
-    )
-    cit = cit_factor_0 * (
-        1 + (1 - INDIRECT_SHARE_OF_REVENUE_GAIN) * gain / BASE_CIT_REVENUE
-    )
+    n = FISCAL_PATH_LENGTH
     return {
-        "tau_c": [[float(x)] for x in list(tau_c) + [tau_c[-1]]],
-        "adjustment_factor_for_cit_receipts": [
-            float(x) for x in list(cit) + [cit[-1]]
-        ],
+        "tau_c": [[float(tau_c_0)]] * n,
+        "adjustment_factor_for_cit_receipts": [float(cit_factor_0)] * n,
     }
 
 
-def program_compliance_paths(
-    compliance_scale=None, pension_coverage_scale=None
-):
+def compliance_paths(compliance_scale=None, pension_coverage_scale=None):
     """
-    Income-tax non-compliance paths (labor and capital, identical) that move
-    linearly from NONCOMPLIANCE_START to NONCOMPLIANCE_END over the program
-    years and stay there, and the pension-coverage matrix.
+    Income-tax non-compliance paths (held) and pension coverage.
 
     Args:
-        compliance_scale (scalar): multiplies the compliance (one minus
-            non-compliance) of every group at every date; defaults to
-            COMPLIANCE_SCALE
-        pension_coverage_scale (scalar): multiplies PENSION_COVERAGE;
-            defaults to PENSION_COVERAGE_SCALE
+        compliance_scale (scalar): defaults to COMPLIANCE_SCALE
+        pension_coverage_scale (scalar): defaults to PENSION_COVERAGE_SCALE
 
     Returns:
-        dict: labor_income_tax_noncompliance_rate,
-            capital_income_tax_noncompliance_rate (lists of J-vectors, one
-            per program year plus the long run) and replacement_rate_adjust
+        dict: labor/capital non-compliance paths, replacement_rate_adjust
     """
     if compliance_scale is None:
         compliance_scale = COMPLIANCE_SCALE
     if pension_coverage_scale is None:
         pension_coverage_scale = PENSION_COVERAGE_SCALE
-    n = len(PROGRAM_YEARS)
-    start = 1 - compliance_scale * (1 - np.array(NONCOMPLIANCE_START))
-    end = 1 - compliance_scale * (1 - np.array(NONCOMPLIANCE_END))
-    path = [
-        list(np.round(start + (end - start) * t / (n - 1), 6))
-        for t in range(n)
-    ] + [list(end)]
+    rate = list(
+        np.round(1 - compliance_scale * (1 - np.array(NONCOMPLIANCE)), 6)
+    )
     coverage = [float(c * pension_coverage_scale) for c in PENSION_COVERAGE]
     return {
-        "labor_income_tax_noncompliance_rate": path,
-        "capital_income_tax_noncompliance_rate": [list(r) for r in path],
+        "labor_income_tax_noncompliance_rate": [
+            list(rate) for _ in range(FISCAL_PATH_LENGTH)
+        ],
+        "capital_income_tax_noncompliance_rate": [
+            list(rate) for _ in range(FISCAL_PATH_LENGTH)
+        ],
         "replacement_rate_adjust": [coverage],
     }
 
 
 def schedule_tax_rates(annual_income, schedule, scale=1.0):
     """
-    Effective and marginal rates of a monthly bracket schedule at given
-    annual incomes.
+    Effective and marginal rates of a monthly schedule at annual incomes.
 
     Args:
         annual_income (array_like): income in birr per year
@@ -1068,9 +601,7 @@ def gs_rates(income, phi, rate_type):
 
 def fit_gs_parameters(schedule, scale=1.0):
     """
-    Fit OG-Core's Gouveia-Strauss form to a statutory bracket schedule by
-    least squares on the effective and marginal rates over a log-spaced
-    income grid.
+    Least-squares fit of the Gouveia-Strauss form to a bracket schedule.
 
     Args:
         schedule (list): (monthly upper bound or None, marginal rate) pairs
@@ -1125,39 +656,82 @@ def flat_gs_parameters(rate):
 
 def mean_income_per_adult():
     """
-    GDP per adult in FY2025/26 birr, the mean_income_data that converts the
-    model's income units into the birr the tax schedule is written in.
+    Rebased GDP per adult, FY2024/25 birr.
 
     Returns:
         float: birr per year
     """
-    adults = POPULATION_2024 * (1 + POPULATION_GROWTH) * ADULT_SHARE_2024
-    return NOMINAL_GDP_BIRR_BN["FY2025/26"] * 1e9 / adults
+    adults = POPULATION_2024 * (1 + POPULATION_GROWTH / 2) * ADULT_SHARE_2024
+    return NOMINAL_GDP_REBASED_BIRR_BN["FY2024/25"] * 1e9 / adults
+
+
+# Model household income (r_p b + w e n) over market-price GDP in the
+# solved steady state (examples/tune.py); scales GDP per adult into
+# mean_income_data.
+MODEL_INCOME_SHARE_OF_GDP = 0.85403
+
+
+def model_income_share(ss, p):
+    """
+    Mean household income over market-price GDP in a solved steady state.
+
+    Args:
+        ss (dict): steady-state output (SS_vars.pkl)
+        p (Specifications): its parameters
+
+    Returns:
+        float: household income over market-price GDP
+    """
+    e = np.asarray(p.e)[-1, :, :]
+    income = (
+        (
+            float(np.squeeze(ss["r_p"])) * np.asarray(ss["b_s"])
+            + float(np.squeeze(ss["w"])) * e * np.asarray(ss["n"])
+        )
+        * np.asarray(p.omega_SS)
+    ).sum()
+    gdp = float(np.sum(ss["Y"])) + float(np.sum(ss["cons_tax_revenue"]))
+    return float(income / gdp)
+
+
+def mean_income_data(share=None):
+    """
+    OG-Core's mean_income_data: household income per adult, FY2024/25 birr.
+
+    Args:
+        share (float): defaults to MODEL_INCOME_SHARE_OF_GDP
+
+    Returns:
+        float: birr per year
+    """
+    if share is None:
+        share = MODEL_INCOME_SHARE_OF_GDP
+    return float(mean_income_per_adult() * share)
 
 
 def statutory_tax_params():
     """
-    Income-tax function parameters from the statutory schedules: the
-    FY2024/25 schedule (in FY2025/26 birr) in the first period and the
-    2025 schedule thereafter for effective and labor marginal rates, a flat
-    dividend rate on capital income, and the birr-per-model-unit anchor.
+    Income-tax function parameters from the statutory schedules.
 
     Returns:
         dict: tax_func_type, etr_params, mtrx_params, mtry_params,
             mean_income_data
     """
     nominal_growth_per_head = (
-        NOMINAL_GDP_BIRR_BN["FY2025/26"] / NOMINAL_GDP_BIRR_BN["FY2024/25"]
+        NOMINAL_GDP_REBASED_BIRR_BN["FY2025/26"]
+        / NOMINAL_GDP_REBASED_BIRR_BN["FY2024/25"]
     ) / (1 + POPULATION_GROWTH)
-    phi_2016 = fit_gs_parameters(PIT_SCHEDULE_2016, nominal_growth_per_head)
-    phi_2025 = fit_gs_parameters(PIT_SCHEDULE_2025)
+    phi_2016 = fit_gs_parameters(PIT_SCHEDULE_2016)
+    phi_2025 = fit_gs_parameters(
+        PIT_SCHEDULE_2025, 1 / nominal_growth_per_head
+    )
     labor = [[phi_2016], [phi_2025]]
     return {
         "tax_func_type": "GS",
         "etr_params": labor,
         "mtrx_params": [[list(p) for p in row] for row in labor],
         "mtry_params": [[flat_gs_parameters(CAPITAL_INCOME_TAX_RATE)]],
-        "mean_income_data": float(mean_income_per_adult()),
+        "mean_income_data": mean_income_data(),
     }
 
 
@@ -1180,52 +754,63 @@ def defined_benefit_params():
         "retirement_age": [PENSION_RETIREMENT_AGE],
         "yr_contrib": PENSION_CAREER_YEARS,
         "avg_earn_num_years": PENSION_AVERAGING_YEARS,
-        "alpha_db": replacement / PENSION_CAREER_YEARS,
+        # OG-Core >= 0.21 takes alpha_db by year and lifetime-income group
+        "alpha_db": [[replacement / PENSION_CAREER_YEARS]],
     }
 
 
-# Foreign share of net new government borrowing along the program. With debt
-# falling, zeta_D is the share of the decline borne by external creditors; the
-# IMF path has external debt falling from 31.8 to 16.7 percent of GDP while
-# domestic debt falls from 18.7 to 11.9, i.e. amortization to external
-# creditors carries most of the adjustment (CR 26/174, Table 1). The long-run
-# value is the calibrated 0.15 (macro.md).
-LONG_RUN_ZETA_D = 0.15
+def payroll_tax_params(payroll_coverage_scale=None):
+    """
+    Effective payroll tax by lifetime-income group.
 
-# Cash transfers by programme, percent of GDP, long run (see CASH_TRANSFERS):
-# the Productive Safety Net Program goes to the poorest households, public
-# pensions to retired formal-sector workers, the fertilizer subsidy to farming
-# households. OG-Core's eta matrix allocates aggregate transfers across ages
-# and lifetime-income groups; the default is population-proportional.
-PSNP_SHARE_OF_GDP = 0.4
-PENSIONS_SHARE_OF_GDP = 0.5
-FERTILIZER_SUBSIDY_SHARE_OF_GDP = 0.6
+    Args:
+        payroll_coverage_scale (scalar): defaults to PAYROLL_COVERAGE_SCALE
+
+    Returns:
+        dict: tau_payroll as a (1, J) nested list
+    """
+    if payroll_coverage_scale is None:
+        payroll_coverage_scale = PAYROLL_COVERAGE_SCALE
+    return {
+        "tau_payroll": [
+            [
+                round(PAYROLL_STATUTORY_RATE * c * payroll_coverage_scale, 6)
+                for c in PENSION_COVERAGE
+            ]
+        ]
+    }
+
+
+# Cash transfers by programme, percent of rebased GDP, allocated by eta
+# (macro.md, Aggregate transfers). PSNP: the whole programme incl. the urban
+# net, 0.4 percent of old-base GDP (World Bank PAD P172479, 2020).
+PSNP_SHARE_OF_GDP = rebased([0.4])[0]
+# PSNP direct support (12 months a year) vs public works (6), same monthly
+# rate (PSNP IV PIM, 2014, s. 3.5); direct support proxied by age 60+.
+PSNP_DIRECT_SUPPORT_AGE = 60
+PSNP_DIRECT_SUPPORT_MONTHS = 12
+PSNP_PUBLIC_WORKS_MONTHS = 6
+# Old-age pensions (pension system) and survivor and invalidity benefits
+# (cash transfers to the covered groups)
+PENSIONS_SHARE_OF_GDP = rebased(
+    [PENSION_BENEFITS_PUBLISHED * OLD_AGE_PENSION_SHARE]
+)[0]
+SURVIVOR_INVALIDITY_SHARE_OF_GDP = rebased(
+    [PENSION_BENEFITS_PUBLISHED * (1 - OLD_AGE_PENSION_SHARE)]
+)[0]
+FERTILIZER_SUBSIDY_SHARE_OF_GDP = rebased([0.6])[0]
 PSNP_GROUPS = [0]  # poorest quarter of households
 FARM_GROUPS = [0, 1, 2]  # bottom 70 percent: smallholder agriculture
 PENSION_GROUPS = [5, 6]  # the formal groups, as in PENSION_COVERAGE
 
 
-def program_zeta_D_path():
+def transfer_eta(omega_SS, first_age=20):
     """
-    zeta_D path: the external creditors' share of each program year's change
-    in the debt ratio, clipped to [0, 1], then LONG_RUN_ZETA_D.
+    Allocation matrix eta of aggregate transfers, by programme, (S, J).
 
-    Returns:
-        list: length 7 plus the long-run value (period 0 uses period 1's)
-    """
-    tot = np.array(IMF_PUBLIC_DEBT)
-    ext = tot - np.array(IMF_DOMESTIC_DEBT)
-    share = np.clip(np.diff(ext) / np.diff(tot), 0.0, 1.0)
-    return [float(share[0])] + [float(x) for x in share] + [LONG_RUN_ZETA_D]
-
-
-def transfer_eta(omega_SS, lambdas, retire_age_index):
-    """
-    Allocation matrix eta distributing aggregate transfers across households,
-    shaped (S, J): the safety net per capita within PSNP_GROUPS, the
-    fertilizer subsidy per capita within FARM_GROUPS, and pensions per
-    capita among the retired (age index >= retire_age_index) in
-    PENSION_GROUPS, each programme weighted by its share of GDP.
+    Args:
+        omega_SS (array_like): population distribution, (S, J)
+        first_age (int): age of the first model age (OG-Core's E)
 
     Returns:
         Numpy array: (S, J), sums to one
@@ -1234,421 +819,394 @@ def transfer_eta(omega_SS, lambdas, retire_age_index):
     S, J = omega_SS.shape
     eta = np.zeros((S, J))
 
-    def spread(groups, ages, weight):
+    def spread(groups, ages, weight, per_person=None):
+        # per capita within the cells, or in proportion to per_person (by
+        # age) times the population
+        pp = np.ones(S) if per_person is None else np.asarray(per_person)
         mask = np.zeros((S, J))
-        mask[np.ix_(ages, groups)] = omega_SS[np.ix_(ages, groups)]
+        mask[np.ix_(ages, groups)] = (omega_SS * pp[:, np.newaxis])[
+            np.ix_(ages, groups)
+        ]
         return weight * mask / mask.sum()
 
-    eta += spread(PSNP_GROUPS, range(S), PSNP_SHARE_OF_GDP)
+    # PSNP: direct support (from PSNP_DIRECT_SUPPORT_AGE) pays twice the
+    # public works amount per person a year
+    age = np.arange(S) + first_age
+    psnp_per_person = np.where(
+        age >= PSNP_DIRECT_SUPPORT_AGE,
+        PSNP_DIRECT_SUPPORT_MONTHS / PSNP_PUBLIC_WORKS_MONTHS,
+        1.0,
+    )
+    eta += spread(PSNP_GROUPS, range(S), PSNP_SHARE_OF_GDP, psnp_per_person)
     eta += spread(FARM_GROUPS, range(S), FERTILIZER_SUBSIDY_SHARE_OF_GDP)
-    if not PENSIONS_ON:
-        # pensions inside the cash-transfer ratio, to the retired formal
-        # groups; with the pension system on they are paid as benefits
-        eta += spread(
-            PENSION_GROUPS, range(retire_age_index, S), PENSIONS_SHARE_OF_GDP
-        )
+    # survivor and invalidity benefits to the households of the covered
+    # groups, at all ages (widows, orphans and invalidity pensioners)
+    eta += spread(PENSION_GROUPS, range(S), SURVIVOR_INVALIDITY_SHARE_OF_GDP)
     return eta / eta.sum()
 
 
-def derived_transfer_eta(p):
-    """The transfer allocation matrix for the demographics in ``p``."""
-    retire_idx = int(np.asarray(p.retirement_age).flatten()[0]) - int(p.E)
-    return {"eta": transfer_eta(p.omega_SS, p.lambdas, retire_idx).tolist()}
-
-
-def implied_real_rate_on_debt(g_y, g_n):
+def allocation_path(allocation, omega, omega_SS, tol=1e-12):
     """
-    Real effective interest rate on public debt that reproduces the IMF
-    debt path given the program's primary balances and the model's growth.
-
-    In the model's detrended units debt evolves as
-    d_t = ((1 + r_t) d_{t-1} - pb_{t-1}) / (exp(g_y) (1 + g_n[t])), so the
-    rate that carries the ratio from one program year to the next is
-    r_t = (d_t growth_t + pb_{t-1}) / d_{t-1} - 1. The program's debt
-    decline works through inflation and nominal growth eroding a stock that
-    carries concessional and administered rates; in a real model that is a
-    negative real effective rate on the legacy debt.
+    Allocation matrix for each transition year, from that year's population.
 
     Args:
-        g_y (scalar): model-period productivity growth rate
-        g_n (array_like): population growth path
+        allocation (callable): population (S, J) -> matrix summing to one
+        omega (array_like): population by year, (T+S, S, J)
+        omega_SS (array_like): steady-state population, (S, J)
+        tol (scalar): trailing years within tol of steady state are dropped
 
     Returns:
-        Numpy array: r_gov for periods 1..6 (period 0 has no predecessor)
+        Numpy array: (n + 1, S, J), ending with the steady-state matrix
     """
-    d = np.array(IMF_PUBLIC_DEBT) / 100
-    rev = np.array(IMF_REVENUE) / 100
-    sp = program_spending_paths()
-    pb = (
-        rev
-        + np.array(sp["alpha_FA"][:7])
-        - np.array(sp["alpha_G"][:7])
-        - np.array(sp["alpha_T"][:7])
-        - np.array(sp["alpha_I"][:7])
-    )
-    if PENSIONS_ON:
-        # pension benefits are primary spending too, paid by the scheme
-        pb = pb - PENSIONS_SHARE_OF_GDP / 100
-    growth = np.exp(g_y) * (1 + np.asarray(g_n, dtype=float)[:7])
-    return np.array(
-        [(d[t] * growth[t] + pb[t - 1]) / d[t - 1] - 1 for t in range(1, 7)]
-    )
+    omega = np.asarray(omega, dtype=float)
+    eta_SS = allocation(np.asarray(omega_SS, dtype=float))
+    path = np.array([allocation(omega_t) for omega_t in omega])
+    n = path.shape[0]
+    while n > 0 and np.abs(path[n - 1] - eta_SS).max() < tol:
+        n -= 1
+    return np.concatenate([path[:n], eta_SS[np.newaxis]])
 
 
-def r_gov_shift_path(g_y, g_n, r_gov_scale, r_gov_DY2, debt_ratio_ss, r_ss):
+def transfer_eta_path(p):
     """
-    Level-shift path for the sovereign rate, r_gov = r_gov_scale r - shift +
-    premium, that puts the real effective rate on debt on the program-implied
-    path, converges it linearly to LONG_RUN_R_GOV over
-    R_GOV_CONVERGENCE_PERIODS, and keeps the debt-elastic premium centered on
-    debt_ratio_ss (see macro.md). The market return r is approximated by its
-    steady-state value; along the transition r moves by at most a percentage
-    point, which the 0.24 scale turns into a few basis points of r_gov.
+    ``transfer_eta`` for each transition year of the demographics in ``p``
+    (``allocation_path``).
 
     Returns:
-        list: r_gov_shift path, length 7 + R_GOV_CONVERGENCE_PERIODS + 1
+        Numpy array: (n + 1, S, J), each year summing to one
     """
-    d = np.array(IMF_PUBLIC_DEBT) / 100
-    r_prog = implied_real_rate_on_debt(g_y, g_n)
-    targets = np.concatenate(
-        [
-            [r_prog[0]],  # period 0: no program-implied value; use period 1
-            r_prog,
-            np.linspace(
-                r_prog[-1], LONG_RUN_R_GOV, R_GOV_CONVERGENCE_PERIODS + 2
-            )[1:],
-        ]
+    return allocation_path(
+        lambda om: transfer_eta(om, int(p.E)), p.omega, p.omega_SS
     )
-    debt = np.concatenate(
-        [d, np.full(R_GOV_CONVERGENCE_PERIODS + 1, debt_ratio_ss)]
+
+
+# Net family transfers (phi_FT): shares of the model's output Y received
+# (positive) or given (negative) by each age and lifetime-income group,
+# summing to zero within each group. The steady-state matrix
+# (data/family_transfers_ss.csv) is fitted so that each group's consumption
+# by age follows the consumption target (targets.consumption_target)
+# (examples/fit_family_transfers.py; households.md, Net family transfers).
+FAMILY_TRANSFERS_FILE = "family_transfers_ss.csv"
+
+
+def family_transfers_ss():
+    """
+    Steady-state net family transfers, shares of the model's output Y.
+
+    Returns:
+        Numpy array: (S, J), each column summing to zero
+    """
+    text = (
+        files("ogeth")
+        .joinpath("data", FAMILY_TRANSFERS_FILE)
+        .read_text(encoding="utf-8")
     )
-    # OG-Core adds r_gov_DY d + r_gov_DY2 d^2 with r_gov_DY = -2 r_gov_DY2 D,
-    # which equals r_gov_DY2 (d - D)^2 - r_gov_DY2 D^2; the shift absorbs the
-    # constant so the premium is exactly zero at the target.
+    rows = [r for r in text.splitlines() if r and not r.startswith("#")]
+    return np.loadtxt(rows[1:], delimiter=",")[:, 1:]
+
+
+def family_transfer_path(p, phi_ss=None, tol=1e-12):
+    """
+    Net family transfer shares for each transition year of the population
+    in ``p``: each receiving cell keeps its transfer per person relative to
+    output per person, and the givers of each group pay the group's total
+    in their steady-state proportions per person, so every year sums to
+    zero within each group.
+
+    Args:
+        p (Specifications): model parameters
+        phi_ss (array_like): steady-state matrix, (S, J); default
+            family_transfers_ss()
+        tol (scalar): trailing years within tol of steady state are dropped
+
+    Returns:
+        Numpy array: (n + 1, S, J)
+    """
+    phi_SS = family_transfers_ss() if phi_ss is None else np.asarray(phi_ss)
+    omega = np.asarray(p.omega, dtype=float)
+    per_person = phi_SS / np.asarray(p.omega_SS, dtype=float)
+    path = np.zeros(omega.shape)
+    for t in range(omega.shape[0]):
+        x = per_person * omega[t]
+        for j in range(x.shape[1]):
+            give, recv = x[:, j] < 0, x[:, j] > 0
+            if give.any():
+                x[give, j] *= x[recv, j].sum() / -x[give, j].sum()
+        path[t] = x
+    n = path.shape[0]
+    while n > 0 and np.abs(path[n - 1] - phi_SS).max() < tol:
+        n -= 1
+    return np.concatenate([path[:n], phi_SS[np.newaxis]])
+
+
+def dsa_annual(values, last_year=None):
+    """
+    Annual path from FY2024/25 of a DSA series, linearly interpolated.
+
+    Args:
+        values (array_like): the series at DSA_YEARS
+        last_year (int): last fiscal year; defaults to the last DSA year
+
+    Returns:
+        Numpy array: one value per year from FY2024/25 to last_year
+    """
+    last_year = DSA_YEARS[-1] if last_year is None else last_year
+    years = np.arange(DSA_YEARS[0], last_year + 1)
+    return np.interp(years, DSA_YEARS, values)
+
+
+def external_debt_path():
+    """
+    External debt over Y (alpha_D_ext) by year: DSA path, then to zero.
+
+    Returns:
+        list: alpha_D_ext path
+    """
+    ext = dsa_annual(DSA_EXTERNAL_DEBT)
+    pace = (DSA_EXTERNAL_DEBT[-2] - DSA_EXTERNAL_DEBT[-1]) / (
+        DSA_YEARS[-1] - DSA_YEARS[-2]
+    )
+    tail = []
+    level = ext[-1] - pace
+    while level > 0:
+        tail.append(level)
+        level -= pace
+    path = np.concatenate([ext, tail, [0.0]]) / DSA_EXTERNAL_DEBT[0]
+    return [round(float(x) * EXTERNAL_DEBT_RATIO, 6) for x in path]
+
+
+def external_rate_path():
+    """
+    Real rate on external debt (r_D_ext_annual): DSA rate less US inflation.
+
+    Returns:
+        list: r_D_ext_annual path
+    """
+    return [
+        round(float(x) / 100 - US_INFLATION, 6)
+        for x in dsa_annual(DSA_EXTERNAL_RATE)
+    ]
+
+
+def external_debt_params():
+    """
+    External-debt parameters and the initial market debt.
+
+    Returns:
+        dict: alpha_D_ext, r_D_ext_annual, initial_debt_ratio,
+            initial_foreign_debt_ratio
+    """
+    return {
+        "alpha_D_ext": external_debt_path(),
+        "r_D_ext_annual": external_rate_path(),
+        "initial_debt_ratio": INITIAL_MARKET_DEBT_RATIO,
+        "initial_foreign_debt_ratio": MARKET_FOREIGN_DEBT_SHARE,
+    }
+
+
+def market_rate_targets():
+    """
+    Target real rate on market debt: DSA to 2036, then LONG_RUN_R_GOV.
+
+    Returns:
+        Numpy array: targets, FY2024/25 to 2036 plus the long-run value
+    """
+    path = dsa_annual(DSA_DOMESTIC_REAL_RATE, last_year=2036) / 100
+    return np.append(path, LONG_RUN_R_GOV)
+
+
+def market_r_gov_shift_path(r_gov_scale, r_gov_DY2, debt_ratio_ss, r_ss):
+    """
+    r_gov_shift path putting r_gov on market_rate_targets (macro.md).
+
+    The debt premium is centred on debt_ratio_ss; r is held at r_ss.
+
+    Args:
+        r_gov_scale (scalar): pass-through of the market return
+        r_gov_DY2 (scalar): curvature of the debt-elastic premium
+        debt_ratio_ss (scalar): long-run debt anchor (model units)
+        r_ss (scalar): steady-state market return
+
+    Returns:
+        list: r_gov_shift path, one value per year to 2036 plus the long run
+    """
+    targets = market_rate_targets()
     centering = r_gov_DY2 * debt_ratio_ss**2
-    shift = (
-        r_gov_scale * r_ss
-        + r_gov_DY2 * (debt - debt_ratio_ss) ** 2
-        - centering
-        - targets
-    )
+    shift = r_gov_scale * r_ss - centering - targets
     return [float(x) for x in shift]
 
 
-def fiscal_program_params(p, r_ss=None):
+def zeta_D_path():
     """
-    All fiscal parameters that follow the IMF program path, derived from the
-    Specifications object's growth and premium settings.
-
-    Args:
-        p (Specifications): parameters carrying g_y, g_n, r_gov_scale,
-            r_gov_DY2, debt_ratio_ss, tau_c, adjustment_factor_for_cit_receipts
-        r_ss (scalar): steady-state market return used in r_gov_shift_path;
-            defaults to R_SS_FOR_R_GOV
+    Foreign share of new market debt (zero; borrowing abroad: alpha_D_ext).
 
     Returns:
-        dict: ready for Specifications.update_specifications
+        list: length FISCAL_PATH_LENGTH
     """
-    if r_ss is None:
-        r_ss = R_SS_FOR_R_GOV
-    out = {}
-    out.update(program_spending_paths())
-    out.update(program_compliance_paths())
-    out["zeta_D"] = program_zeta_D_path()
-    out.update(derived_transfer_eta(p))
-    out.update(
-        program_revenue_paths(
-            float(np.asarray(p.tau_c).flatten()[0]),
-            float(
-                np.asarray(p.adjustment_factor_for_cit_receipts).flatten()[0]
-            ),
-        )
-    )
-    out["r_gov_shift"] = r_gov_shift_path(
-        p.g_y,
-        p.g_n,
-        float(np.asarray(p.r_gov_scale).flatten()[0]),
-        float(p.r_gov_DY2),
-        PROGRAM_DEBT_RATIO_SS,
-        r_ss,
-    )
-    out["initial_debt_ratio"] = IMF_PUBLIC_DEBT[0] / 100
-    out["debt_ratio_ss"] = PROGRAM_DEBT_RATIO_SS
-    out["r_gov_DY"] = -2 * float(p.r_gov_DY2) * PROGRAM_DEBT_RATIO_SS
-    out["tG1"] = len(PROGRAM_YEARS)
-    out.update(remittance_level_params(scenario="program"))
-    out.update(statutory_tax_params())
-    if PENSIONS_ON:
-        out.update(defined_benefit_params())
-    return out
+    return [MARKET_FOREIGN_DEBT_SHARE] * FISCAL_PATH_LENGTH
 
 
 # ---------------------------------------------------------------------------
-# Initial household wealth
+# Capital stocks, depreciation and initial household wealth
 #
-# OG-Core (from PSLmodels/OG-Core#1189) can anchor aggregate household wealth
-# in the first period of the transition to a multiple of steady-state GDP,
-# B(0) = initial_wealth_ratio x Y_ss. Household wealth in the model is
-# domestically owned capital plus domestically held government debt, so the
-# data counterpart is K/Y less the foreign-owned capital stock plus the
-# domestically held debt: the Penn World Table capital-output ratio of about
-# 2.2, less inward FDI stock of about 0.24 of GDP (UNCTAD), plus domestic
-# public debt of 18.7 percent of GDP (IMF CR 26/174, Table 2: 50.5 total less
-# 31.8 external). Until the ogcore release that carries #1189, the example
-# script applies the value only when the installed ogcore supports it.
-# ---------------------------------------------------------------------------
-PWT_CAPITAL_OUTPUT_RATIO = 2.2
-FDI_STOCK_TO_GDP = 0.24
-DOMESTIC_DEBT_TO_GDP = 0.187
+# Total capital over rebased GDP: PWT 11.0 net stock over GDP at current
+# national prices, 2023 (ogeth/data/pwt110_eth_capital_detail.csv), scaled
+# by a perpetual inventory that adds the investment the old accounts missed
+# (36.1 points of old-base GDP in FY2024/25, phased in from FY2015/16;
+# ogeth/data/pwt110_eth_capital.csv; scripts/derive_sourced_values.py).
+# Range 1.39-2.94 (macro.md, GDP basis). Replace with official stocks.
+PWT_CAPITAL_OUTPUT_RATIO = 2.3655
+REBASING_INVESTMENT_GAP = 0.361
+TOTAL_CAPITAL_OUTPUT_RATIO = 2.186
+# Public capital: IMF ICSD general-government stock over GDP, current
+# prices, 2019 (CAPSTCK_S13_V_XDC / B1GQ_V_XDC, billions of birr), held;
+# a birr stock, so rebased like fiscal stocks.
+PUBLIC_CAPITAL_OUTPUT_RATIO_OLD_BASE = round(2265.27 / 2696.22, 3)
+PUBLIC_CAPITAL_OUTPUT_RATIO = round(
+    PUBLIC_CAPITAL_OUTPUT_RATIO_OLD_BASE * rebase_factors()[0], 3
+)
+# The private stock is the total less public capital.
+PRIVATE_CAPITAL_OUTPUT_RATIO = round(
+    TOTAL_CAPITAL_OUTPUT_RATIO - PUBLIC_CAPITAL_OUTPUT_RATIO, 3
+)
+# Private depreciation: PWT 11.0 total rate (2023) net of public capital
+# at delta_g (OG-Core default), so delta_p K_p + delta_g K_g = 0.0414 K.
+PWT_DEPRECIATION_RATE = 0.0414
+DELTA_G_ANNUAL = 0.02
+DELTA_ANNUAL = round(
+    (
+        PWT_DEPRECIATION_RATE
+        - PUBLIC_CAPITAL_OUTPUT_RATIO
+        / TOTAL_CAPITAL_OUTPUT_RATIO
+        * DELTA_G_ANNUAL
+    )
+    / (1 - PUBLIC_CAPITAL_OUTPUT_RATIO / TOTAL_CAPITAL_OUTPUT_RATIO),
+    4,
+)
+# Foreign-owned capital, USD billions, mid-FY2024/25: IMF BoP FDI inflows
+# 1990-2024 by perpetual inventory at the private depreciation rate,
+# revalued 2.5 percent a year (ogeth/data/imf_fdi_inflows_eth.csv;
+# scripts/derive_sourced_values.py; macro.md). Biased down (no reinvested
+# earnings recorded).
+FDI_STOCK_USD_BN = 33.98
+REBASED_GDP_USD_BN = 201.42
+FDI_STOCK_TO_GDP = round(FDI_STOCK_USD_BN / REBASED_GDP_USD_BN, 4)
+# foreign-owned share of private capital in FY2024/25, the zeta_K target
+FOREIGN_CAPITAL_SHARE = round(
+    FDI_STOCK_TO_GDP / PRIVATE_CAPITAL_OUTPUT_RATIO, 4
+)
+# Domestically held general-government debt, FY2024/25
+DOMESTIC_DEBT_TO_GDP = round(IMF_DOMESTIC_DEBT[0] / 100, 4)
+# Initial household wealth over Y: domestically owned private capital plus
+# domestic debt, model units (OG-Core >= 0.22).
 INITIAL_WEALTH_RATIO = round(
-    PWT_CAPITAL_OUTPUT_RATIO - FDI_STOCK_TO_GDP + DOMESTIC_DEBT_TO_GDP, 3
+    to_model(
+        PRIVATE_CAPITAL_OUTPUT_RATIO - FDI_STOCK_TO_GDP + DOMESTIC_DEBT_TO_GDP
+    ),
+    3,
+)
+# Public investment efficiency gap (IMF-World Bank PIMA, June 2025, s. II):
+# the leakage of new public investment and the unproductive share of the
+# initial stock.
+PUBLIC_INVESTMENT_EFFICIENCY_GAP = 0.53
+INITIAL_KG_RATIO = round(
+    to_model(
+        PUBLIC_CAPITAL_OUTPUT_RATIO * (1 - PUBLIC_INVESTMENT_EFFICIENCY_GAP)
+    ),
+    3,
+)
+
+# Output elasticity of public capital, gamma_g: low end of Bom and
+# Ligthart (2014, Journal of Economic Surveys 28(5)), 0.083-0.122 (firms.md).
+GAMMA_G = 0.08
+# Private capital share gamma, from the firms' first-order condition at
+# the measured capital stock and a 5 percent target return, r = (1 - tau_b)
+# gamma Y/K - delta + tau_b delta_tau (Caselli and Feyrer 2007; firms.md).
+FIRM_RETURN_TARGET = 0.05
+# Effective business tax rate, FY2024/25: CIT rate x corporate share of
+# assets x the tuned CIT collections factor (examples/tune.py); fold the
+# factor here after each retune (tests check it matches the JSON).
+CIT_RATE = 0.30
+C_CORP_SHARE_OF_ASSETS = 0.55
+CIT_COLLECTIONS_FACTOR = 0.3749
+BUSINESS_TAX_WEDGE = round(
+    CIT_RATE * C_CORP_SHARE_OF_ASSETS * CIT_COLLECTIONS_FACTOR, 4
+)
+DELTA_TAU_ANNUAL = 0.027
+GAMMA = round(
+    (FIRM_RETURN_TARGET + DELTA_ANNUAL - BUSINESS_TAX_WEDGE * DELTA_TAU_ANNUAL)
+    / (1 - BUSINESS_TAX_WEDGE)
+    * to_model(PRIVATE_CAPITAL_OUTPUT_RATIO),
+    3,
 )
 
 
 # ---------------------------------------------------------------------------
-# Baseline scenarios
-#
-# The packaged baseline is history-anchored: every fiscal and external input
-# takes its measured FY2024/25 value or the enacted FY2025/26 budget and is
-# held there, legislated tax changes included, and debt, growth and the
-# external balance are model outcomes. The IMF program path is kept as a
-# scenario (fiscal_program_params) that the example can overlay; the two are
-# compared in macro.md.
+# The baseline: fiscal and external inputs at FY2024/25 values or the
+# FY2025/26 budget, held. Long-run debt ratio: the FY2024/25 ratio of all
+# general-government debt (all market debt once external debt is repaid).
 # ---------------------------------------------------------------------------
-SCENARIOS = ("history", "program")
-DEFAULT_SCENARIO = "history"
-# Fiscal years whose ratios are known when the baseline is built: the
-# FY2024/25 outturn (model period 0) and the enacted FY2025/26 budget
-# (period 1); the budget-year values are held for the long run.
-HISTORY_KNOWN_YEARS = 2
-# History-anchored long-run debt ratio: the measured FY2024/25 ratio, so the
-# closure rule stabilizes debt where it starts rather than at a plan.
-HISTORY_DEBT_RATIO_SS = IMF_PUBLIC_DEBT[0] / 100
+DEBT_RATIO_SS = INITIAL_DEBT_RATIO
 
 
-def check_scenario(scenario):
+def baseline_params(p):
     """
-    Validate a scenario name, defaulting to DEFAULT_SCENARIO.
+    The parameters update_baseline.py writes into the packaged JSON.
 
     Args:
-        scenario (str or None): one of SCENARIOS
-
-    Returns:
-        str: the scenario
-    """
-    if scenario is None:
-        return DEFAULT_SCENARIO
-    if scenario not in SCENARIOS:
-        raise ValueError(f"scenario must be one of {SCENARIOS}: {scenario}")
-    return scenario
-
-
-def _held(path, known=HISTORY_KNOWN_YEARS):
-    """First ``known`` values of ``path``, then the last known value held."""
-    path = list(path)
-    return path[:known] + [path[known - 1]] * (len(path) - known)
-
-
-def history_spending_paths():
-    """
-    Spending ratios of the history-anchored baseline: the FY2024/25 outturn
-    and the enacted FY2025/26 budget (the first two program-table columns),
-    the budget-year values held thereafter.
-
-    Returns:
-        dict: alpha_G, alpha_T, alpha_I, alpha_FA, same lengths as
-            program_spending_paths
-    """
-    return {k: _held(v) for k, v in program_spending_paths().items()}
-
-
-def history_revenue_paths(tau_c_0, cit_factor_0):
-    """
-    Effective consumption-tax rate and CIT collections factor held at their
-    FY2024/25 values (no program revenue measures).
-
-    Args:
-        tau_c_0 (scalar): FY2024/25 effective consumption-tax rate
-        cit_factor_0 (scalar): FY2024/25 CIT collections adjustment factor
-
-    Returns:
-        dict: tau_c and adjustment_factor_for_cit_receipts, same lengths as
-            program_revenue_paths
-    """
-    n = len(PROGRAM_YEARS) + 1
-    return {
-        "tau_c": [[float(tau_c_0)]] * n,
-        "adjustment_factor_for_cit_receipts": [float(cit_factor_0)] * n,
-    }
-
-
-def history_compliance_paths(
-    compliance_scale=None, pension_coverage_scale=None
-):
-    """
-    Income-tax non-compliance held at its FY2024/25 calibration (no
-    formalization along the program); the pension-coverage matrix is the
-    same as in the program scenario.
-
-    Args:
-        compliance_scale, pension_coverage_scale: see
-            program_compliance_paths
-
-    Returns:
-        dict: see program_compliance_paths
-    """
-    d = program_compliance_paths(compliance_scale, pension_coverage_scale)
-    n = len(d["labor_income_tax_noncompliance_rate"])
-    start = list(d["labor_income_tax_noncompliance_rate"][0])
-    d["labor_income_tax_noncompliance_rate"] = [list(start) for _ in range(n)]
-    d["capital_income_tax_noncompliance_rate"] = [
-        list(start) for _ in range(n)
-    ]
-    return d
-
-
-def compliance_paths(
-    scenario=None, compliance_scale=None, pension_coverage_scale=None
-):
-    """Compliance paths of a scenario (see program_compliance_paths)."""
-    if check_scenario(scenario) == "program":
-        return program_compliance_paths(
-            compliance_scale, pension_coverage_scale
-        )
-    return history_compliance_paths(compliance_scale, pension_coverage_scale)
-
-
-def history_zeta_D_path():
-    """
-    Foreign share of new government borrowing held at LONG_RUN_ZETA_D. The
-    FY2024/25 realized flow is a restructuring-year outlier and the stock
-    share (0.63) is a poor guide to new borrowing while external debt is
-    being restructured, so the medium-term flow share the debt sustainability
-    analysis projects is the one forward-looking input this baseline keeps
-    (macro.md).
-
-    Returns:
-        list: same length as program_zeta_D_path
-    """
-    return [LONG_RUN_ZETA_D] * (len(PROGRAM_YEARS) + 1)
-
-
-def history_real_rate_on_debt(g_y, g_n):
-    """
-    Real effective rate on public debt for the history-anchored baseline:
-    the rate the FY2024/25 outturn and the FY2025/26 budget imply for the
-    stock (the first program-implied value), held through the program
-    horizon before converging to LONG_RUN_R_GOV.
-
-    Args:
-        g_y (scalar): model-period productivity growth rate
-        g_n (array_like): population growth path
-
-    Returns:
-        float: real effective rate
-    """
-    return float(implied_real_rate_on_debt(g_y, g_n)[0])
-
-
-def history_r_gov_shift_path(
-    g_y, g_n, r_gov_scale, r_gov_DY2, debt_ratio_ss, r_ss
-):
-    """
-    Level-shift path for the sovereign rate in the history-anchored
-    baseline: the budget-implied real effective rate held for the program
-    horizon, then a linear convergence to LONG_RUN_R_GOV over
-    R_GOV_CONVERGENCE_PERIODS. The debt path is a model outcome here, so
-    the shift is evaluated at the debt anchor (premium exactly zero there,
-    as in r_gov_shift_path) and the premium prices deviations from it as
-    they occur.
-
-    Args:
-        g_y (scalar): model-period productivity growth rate
-        g_n (array_like): population growth path
-        r_gov_scale (scalar): pass-through of the market return
-        r_gov_DY2 (scalar): curvature of the debt-elastic premium
-        debt_ratio_ss (scalar): debt anchor the premium is centered on
-        r_ss (scalar): steady-state market return
-
-    Returns:
-        list: r_gov_shift path, same length as r_gov_shift_path
-    """
-    n = len(PROGRAM_YEARS)
-    r0 = history_real_rate_on_debt(g_y, g_n)
-    targets = np.concatenate(
-        [
-            np.full(n, r0),
-            np.linspace(r0, LONG_RUN_R_GOV, R_GOV_CONVERGENCE_PERIODS + 2)[1:],
-        ]
-    )
-    centering = r_gov_DY2 * debt_ratio_ss**2
-    return [float(x) for x in r_gov_scale * r_ss - centering - targets]
-
-
-def history_anchored_params(p, r_ss=None):
-    """
-    All fiscal and external parameters of the history-anchored baseline,
-    derived from the Specifications object's growth and premium settings.
-
-    Args:
-        p (Specifications): parameters carrying g_y, g_n, r_gov_scale,
-            r_gov_DY2, tau_c, adjustment_factor_for_cit_receipts
-        r_ss (scalar): steady-state market return used in the shift path;
-            defaults to R_SS_FOR_R_GOV
+        p (Specifications): model parameters with the packaged demographics
 
     Returns:
         dict: ready for Specifications.update_specifications
     """
-    if r_ss is None:
-        r_ss = R_SS_FOR_R_GOV
     out = {}
-    out.update(history_spending_paths())
-    out.update(history_compliance_paths())
-    out["zeta_D"] = history_zeta_D_path()
-    out.update(derived_transfer_eta(p))
+    out.update(spending_paths())
+    out.update(compliance_paths())
+    out["zeta_D"] = zeta_D_path()
+    out["eta"] = transfer_eta_path(p).tolist()
+    out["phi_FT"] = family_transfer_path(p).tolist()
+    out["beta_annual"] = [BETA_ANNUAL] * len(LAMBDAS)
+    out.update(remittance_params(p))
+    out.update(remittance_level_params())
     out.update(
-        history_revenue_paths(
+        revenue_paths(
             float(np.asarray(p.tau_c).flatten()[0]),
             float(
                 np.asarray(p.adjustment_factor_for_cit_receipts).flatten()[0]
             ),
         )
     )
-    out["r_gov_shift"] = history_r_gov_shift_path(
-        p.g_y,
-        p.g_n,
+    out["r_gov_shift"] = market_r_gov_shift_path(
         float(np.asarray(p.r_gov_scale).flatten()[0]),
         float(p.r_gov_DY2),
-        HISTORY_DEBT_RATIO_SS,
-        r_ss,
+        DEBT_RATIO_SS,
+        R_SS_FOR_R_GOV,
     )
-    out["initial_debt_ratio"] = IMF_PUBLIC_DEBT[0] / 100
-    out["debt_ratio_ss"] = HISTORY_DEBT_RATIO_SS
-    out["r_gov_DY"] = -2 * float(p.r_gov_DY2) * HISTORY_DEBT_RATIO_SS
-    out["tG1"] = len(PROGRAM_YEARS)
-    out.update(remittance_level_params(scenario="history"))
+    out.update(external_debt_params())
+    out["debt_ratio_ss"] = DEBT_RATIO_SS
+    out["r_gov_DY"] = -2 * float(p.r_gov_DY2) * DEBT_RATIO_SS
+    out["tG1"] = TG1
     out.update(statutory_tax_params())
-    if PENSIONS_ON:
-        out.update(defined_benefit_params())
-    return out
-
-
-def scenario_params(p, scenario=None, r_ss=None):
-    """
-    The fiscal, external and remittance parameters of a baseline scenario.
-
-    Args:
-        p (Specifications): see history_anchored_params
-        scenario (str): one of SCENARIOS; defaults to DEFAULT_SCENARIO
-        r_ss (scalar): see history_anchored_params
-
-    Returns:
-        dict: ready for Specifications.update_specifications
-    """
-    scenario = check_scenario(scenario)
-    if scenario == "program":
-        out = fiscal_program_params(p, r_ss)
-    else:
-        out = history_anchored_params(p, r_ss)
-    out.update(derived_remittance_params(p, scenario))
+    out.update(defined_benefit_params())
+    out.update(payroll_tax_params())
+    out.update(
+        {
+            "world_int_rate_annual": [WORLD_INT_RATE_ANNUAL],
+            "gamma": [float(GAMMA)],
+            "gamma_g": [GAMMA_G],
+            "infra_investment_leakage_rate": PUBLIC_INVESTMENT_EFFICIENCY_GAP,
+            "delta_annual": DELTA_ANNUAL,
+            "delta_g_annual": DELTA_G_ANNUAL,
+            "initial_Kg_ratio": INITIAL_KG_RATIO,
+            "initial_wealth_ratio": INITIAL_WEALTH_RATIO,
+            "r_gov_floor": R_GOV_FLOOR,
+            "frisch": FRISCH,
+            "sigma": SIGMA,
+            "c_min": [C_MIN],
+            "nu": NU,
+            "TPI_outer_method": "anderson",
+            "TPI_anderson_m": TPI_ANDERSON_M,
+            "TPI_anderson_beta": TPI_ANDERSON_BETA,
+        }
+    )
     return out

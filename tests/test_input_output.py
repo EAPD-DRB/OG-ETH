@@ -2,8 +2,6 @@
 Tests of input_output.py module
 """
 
-from unittest.mock import patch
-
 import pandas as pd
 import pytest
 
@@ -61,13 +59,29 @@ def test_get_io_matrix(sam_df):
     assert test_df.loc["Non-food", "Secondary"] == pytest.approx(3 / 4)
 
 
-@patch("ogeth.input_output.read_SAM", return_value=None)
-def test_get_alpha_c_raises_on_none_sam(mock_read_sam):
-    with pytest.raises(RuntimeError, match="Cannot compute alpha_c"):
-        io.get_alpha_c()
+def test_multi_industry_parameters_load():
+    """The packaged parameters, the multi-industry overlay and the SAM's
+    consumption shares and input-output matrix load together (the setup of
+    examples/run_og_eth_multi_industry.py)."""
+    import json
+    from importlib.resources import files
 
+    from ogcore.parameters import Specifications
 
-@patch("ogeth.input_output.read_SAM", return_value=None)
-def test_get_io_matrix_raises_on_none_sam(mock_read_sam):
-    with pytest.raises(RuntimeError, match="Cannot compute io_matrix"):
-        io.get_io_matrix()
+    p = Specifications()
+    for name in (
+        "ogeth_default_parameters.json",
+        "ogeth_multi_industry_parameters.json",
+    ):
+        p.update_specifications(
+            json.loads(files("ogeth").joinpath(name).read_text())
+        )
+    alpha_c, io_matrix = io.get_alpha_c(), io.get_io_matrix()
+    p.update_specifications(
+        {
+            "alpha_c": list(alpha_c.values()),
+            "io_matrix": io_matrix.values.tolist(),
+        }
+    )
+    assert not p.errors
+    assert p.io_matrix.shape == (p.I, p.M)

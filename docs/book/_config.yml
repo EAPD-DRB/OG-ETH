@@ -10,6 +10,11 @@ logo                     : '..//OG-ETH_logo.png'
 execute:
   execute_notebooks      : force
 
+# Tutorial materials linked from the book on GitHub rather than built into it
+exclude_patterns:
+  - content/UNtutorial/materials/*
+  - content/UNtutorial/solutions/*
+
 ###############################################################################
 # Parse and render settings
 parse:
@@ -80,7 +85,6 @@ sphinx:
     pygments_style: default
   extra_extensions:
     - "sphinx.ext.autodoc"
-    - "sphinxarg.ext"
     - "sphinx.ext.viewcode"
     - "sphinx.ext.napoleon"
     - "sphinx.ext.mathjax"
