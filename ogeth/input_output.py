@@ -1,5 +1,5 @@
 """
-The multi-industry overlay (ogeth_multi_industry_parameters.json): 8
+The multi-industry overlay (ogeth_multi_industry_parameters.json): 7
 industries and 7 consumption goods from the IFPRI 2022 SAM for Ethiopia,
 brought to the rebased FY2024/25 national accounts, with the single-industry
 model's level for everything economy-wide.
@@ -145,7 +145,7 @@ GAMMA_FLOOR = 0.03
 # (single gamma / capital share at the solved mix) until they agree
 # (og-analysis eth-multi-industry, scripts/gamma_level.py; docs,
 # multi_industry.md).
-GAMMA_LEVEL_SCALE = 0.859
+GAMMA_LEVEL_SCALE = 0.884
 # Value added share of the electricity industry's output (an assumption,
 # range 0.4 to 0.8, for a hydro-based utility).
 ELEC_VA_SHARE = 0.60
