@@ -32,4 +32,5 @@ OG-ETH is an Ethiopia country calibration of the OG-Core overlapping-generations
 
 - `pyproject.toml` is the source of truth for dependencies. `uv.lock` pins exact versions across machines and is checked in.
 - The packaged JSON default parameters are the standard baseline input for offline/default runs.
+- Releases: set the version in `pyproject.toml` and `ogeth/__init__.py` and date the CHANGELOG section, then push a tag `vX.Y.Z`. The tag publishes to PyPI after a pip install check; merges to main do not publish, so main can pin unreleased OG-Core commits.
 - Calibration or data-source changes (macro parameters, demographics, earnings, industry I/O) should be validated with targeted tests and, where feasible, the relevant example flow.
