@@ -1515,7 +1515,7 @@ wheels = [
 [[package]]
 name = "ogcore"
 version = "0.25.5"
-source = { git = "https://github.com/marcelolafleur/OG-Core?rev=bc5ebbc3b403d7abf4dc9b3df4decd397dbb3880#bc5ebbc3b403d7abf4dc9b3df4decd397dbb3880" }
+source = { git = "https://github.com/marcelolafleur/OG-Core?rev=d8cb1b346b6899168ea4caf1b26b0163fc2573ad#d8cb1b346b6899168ea4caf1b26b0163fc2573ad" }
 dependencies = [
     { name = "dask" },
     { name = "distributed" },
@@ -1576,7 +1576,7 @@ requires-dist = [
     { name = "jupyter-book", marker = "extra == 'docs'", specifier = ">=1.0,<2.0" },
     { name = "matplotlib" },
     { name = "numpy" },
-    { name = "ogcore", git = "https://github.com/marcelolafleur/OG-Core?rev=bc5ebbc3b403d7abf4dc9b3df4decd397dbb3880" },
+    { name = "ogcore", git = "https://github.com/marcelolafleur/OG-Core?rev=d8cb1b346b6899168ea4caf1b26b0163fc2573ad" },
     { name = "pandas", specifier = ">=1.2.5" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=6.0" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
