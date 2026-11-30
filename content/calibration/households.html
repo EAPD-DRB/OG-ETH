@@ -70,7 +70,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Calibration of Firm Parameters" href="firms.html" />
-    <link rel="prev" title="Calibration Utilities" href="../api/utils.html" />
+    <link rel="prev" title="Utilities" href="../api/utils.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -231,11 +231,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -315,6 +315,37 @@
 
 
 
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://colab.research.google.com/github/EAPD-DRB/OG-ETH/blob/main/docs/book/content/calibration/households.md" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on Colab"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="Colab logo" src="../../_static/images/logo_colab.png">
+  </span>
+<span class="btn__text-container">Colab</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
 <div class="dropdown dropdown-source-buttons">
   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
     <i class="fab fa-github"></i>
@@ -367,6 +398,23 @@
     <i class="fas fa-download"></i>
   </button>
   <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/content/calibration/households.ipynb" target="_blank"
+   class="btn btn-sm btn-download-notebook-button dropdown-item"
+   title="Download notebook file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-code"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
       
       
       
@@ -459,9 +507,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#behavioral-assumptions">Behavioral Assumptions</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#elasticity-of-labor-supply">Elasticity of labor supply</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#disutility-of-labor-by-age">Disutility of labor by age</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#intertemporal-elasticity-of-substitution">Intertemporal elasticity of substitution</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discount-factors-by-lifetime-income-group-and-the-distribution-of-wealth">Discount factors by lifetime-income group and the distribution of wealth</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rate-of-time-preference">Rate of time preference</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#intertemporal-elasticity-of-substitution-and-the-subsistence-floor">Intertemporal elasticity of substitution and the subsistence floor</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#net-family-transfers">Net family transfers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discount-factor">Discount factor</a></li>
 </ul>
 </li>
 </ul>
@@ -481,24 +529,25 @@
 <h2>Behavioral Assumptions<a class="headerlink" href="#behavioral-assumptions" title="Link to this heading">#</a></h2>
 <section id="elasticity-of-labor-supply">
 <h3>Elasticity of labor supply<a class="headerlink" href="#elasticity-of-labor-supply" title="Link to this heading">#</a></h3>
-<p>As discussed in the <a class="reference external" href="https://pslmodels.github.io/OG-Core/content/theory/households.html">OG-Core household theory documentation</a>, we use the elliptical disutility of labor function developed by <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../OGETH_references.html#id32" title="Richard W. Evans and Kerk L. Phillips. Advantages of an ellipse when modeling leisure utility. Computational Economics, 2017.">Evans and Phillips, 2017</a>]</span>.  We then fit the parameters of the elliptical utility function to match the marginal disutility from a constant Frisch elasticity function.  <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> users enter the constant Frisch elasticity as a parameter.  <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../OGETH_references.html#id61" title="William B. Peterman. Reconciling micro and macro estimates of the frisch labor supply elasticity. Economic Inquiry, 54(1):100-120, January 2016.">Peterman, 2016</a>]</span> finds a range of Frisch elasticities estimated from microeconomic and macroeconomic data.  These range from 0 to 4.  Peterman makes the case that in lifecycle models without an extensive margin for employment the  Frisch elasticity should be higher. For <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> we take a default value of 0.4 from <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../OGETH_references.html#id10" title="Joseph G Altonji. Intertemporal Substitution in Labor Supply: Evidence from Micro Data. Journal of Political Economy, 94(3):176-215, June 1986. URL: https://ideas.repec.org/a/ucp/jpolec/v94y1986i3ps176-s215.html, doi:.">Altonji, 1986</a>]</span>.</p>
+<p>As discussed in the <a class="reference external" href="https://pslmodels.github.io/OG-Core/content/theory/households.html">OG-Core household theory documentation</a>, we use the elliptical disutility of labor function developed by <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../OGETH_references.html#id32" title="Richard W. Evans and Kerk L. Phillips. Advantages of an ellipse when modeling leisure utility. Computational Economics, 2017.">Evans and Phillips, 2017</a>]</span>, whose parameters OG-Core fits to the marginal disutility of a constant Frisch elasticity.  <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> sets that elasticity to <span class="pasted-text">0.25</span> (<code class="docutils literal notranslate"><span class="pre">FRISCH</span></code> in <code class="docutils literal notranslate"><span class="pre">ogeth/macro_params.py</span></code>).  OG-Core’s households choose hours per person over the life cycle, so the relevant value is the micro Frisch elasticity of total hours.  Corrected for publication bias, a meta-analysis of more than 700 estimates on each margin puts the intensive margin at about 0.2 and total hours at about 0.25 (<span class="bibtex-citation" id="id2">[<a class="reference internal" href="../OGETH_references.html#id90" title="Ali Elminejad, Tomáš Havránek, Roman Horváth, and Zuzana Iršová. Intertemporal Substitution in Labor Supply: A Meta-Analysis. Review of Economic Dynamics, 51:1095–1113, 2023. doi:10.1016/j.red.2023.10.001.">Elminejad <em>et al.</em>, 2023</a>]</span>); <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../OGETH_references.html#id91" title="Raj Chetty, Adam Guren, Day Manoli, and Andrea Weber. Does Indivisible Labor Explain the Difference between Micro and Macro Elasticities? A Meta-Analysis of Extensive Margin Elasticities. NBER Macroeconomics Annual, 27:1–56, 2013.">Chetty <em>et al.</em>, 2013</a>]</span> bound the intensive margin below 0.47.  In a setting close to Ethiopia’s, randomly offered daily wages in rural Malawi give 0.15 to 0.16 (<span class="bibtex-citation" id="id4">[<a class="reference internal" href="../OGETH_references.html#id92" title="Jessica Goldberg. Kwacha Gonna Do? Experimental Evidence about Labor Supply in Rural Malawi. American Economic Journal: Applied Economics, 8(1):129–149, 2016.">Goldberg, 2016</a>]</span>), and off-farm hours in western Ethiopia respond with elasticities of 0.13 to 0.22.  Participation in Ethiopia is near universal and does not vary with education, so the extensive margin adds little, and scarce credit and rationed lean-season work lower the substitution response further.  The range for sensitivity analysis is 0.15 to 0.4.</p>
 </section>
 <section id="disutility-of-labor-by-age">
 <h3>Disutility of labor by age<a class="headerlink" href="#disutility-of-labor-by-age" title="Link to this heading">#</a></h3>
-<p>The age profile of the disutility of labor, <span class="math notranslate nohighlight">\(\chi^n_s\)</span>, sets how much labor households of each age supply in equilibrium. Every OG-Core country model has so far shipped the eighty values estimated for the United States in OG-USA unchanged, <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> included, and none has documented that fact; the estimation code inherited with them did not run (issue #71). <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> now calibrates <span class="math notranslate nohighlight">\(\chi^n_s\)</span> to Ethiopian hours.</p>
-<p>The target is hours worked per week per person by age from the 2021 Labour Force and Migration Survey of the Ethiopian Statistics Service <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../OGETH_references.html#id83" title="Ethiopian Statistics Service. Statistical report on the 2021 labour force and migration survey. Technical Report, Ethiopian Statistics Service, August 2021. URL: https://ess.gov.et/wp-content/uploads/2024/09/THE-2021-LABOUR-FORCE-AND-MIGRATION-SURVEY-STATISTICAL-REPORT-1.pdf.">Ethiopian Statistics Service, 2021</a>]</span>: the employment-to-population ratio (Table 5.1) times the mean weekly hours of the employed (Table 5.16a), in five-year age bands. Per person rather than per worker because the model has no extensive margin — every household of an age supplies some labor — so the model’s average labor supply by age corresponds to hours per person in the data, with the non-employed counted at zero. Following OG-USA, labor supply is measured as a share of a 16-hour waking day, seven days a week, so a target of 25 hours a week is <span class="math notranslate nohighlight">\(n \approx 0.22\)</span>. Ethiopian hours per person rise from 18 a week at ages 20–24 to about 25 at 30–44, fall to 20 in the fifties and 16 at 60–64, and are still 10.6 at 65 and over: participation stays high into old age because most work is self-employed farming, but hours per worker are low (32 a week at their peak against 40 in the United States) and participation among the young is held down by schooling and underemployment. The survey’s last band is open (65+), so beyond age 67 the target tapers with the National Transfer Accounts labor-income profile used in <a class="reference internal" href="earnings.html#chap-lfearn"><span class="std std-ref">Lifetime Earnings Profiles</span></a>, which falls faster than hours alone, and it never goes below two percent of the time endowment.</p>
-<p>The calibration solves the steady state repeatedly. Between solves each <span class="math notranslate nohighlight">\(\chi^n_s\)</span> is rescaled by the ratio of the marginal disutility of labor at the model’s average labor supply to that at the target, which is the exact adjustment to the household’s labor first-order condition when consumption and prices are held fixed; the steady state then re-solves with the new profile, and the loop stops when every age between 20 and 79 is within two percent of its target. Starting from the OG-USA profile it converges in six solves, and from a previous calibrated profile in one or two, the last within 1 percent at every age below 78; from 78 on <span class="math notranslate nohighlight">\(\chi^n_s\)</span> sits at OG-Core’s cap of 10,000, those ages are left out of the fit, and the oldest households work about two hours a week more than the extrapolated target (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">ogeth.labor</span></code> runs it and writes the result into the packaged parameters).</p>
+<p>The age profile of the disutility of labor, <span class="math notranslate nohighlight">\(\chi^n_s\)</span>, sets how much labor households of each age supply in equilibrium, and it is calibrated to Ethiopian hours by age (below).</p>
+<p>The target is hours worked per week per person by age from the 2021 Labour Force and Migration Survey of the Ethiopian Statistics Service <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../OGETH_references.html#id83" title="Ethiopian Statistics Service. Statistical report on the 2021 labour force and migration survey. Technical Report, Ethiopian Statistics Service, August 2021. URL: https://ess.gov.et/wp-content/uploads/2024/09/THE-2021-LABOUR-FORCE-AND-MIGRATION-SURVEY-STATISTICAL-REPORT-1.pdf.">Ethiopian Statistics Service, 2021</a>]</span>: the employment-to-population ratio (Table 5.1) times the mean weekly hours of the employed (Table 5.16a), in five-year age bands. Per person rather than per worker because the model has no extensive margin — every household of an age supplies some labor — so the model’s average labor supply by age corresponds to hours per person in the data, with the non-employed counted at zero. Following OG-USA, labor supply is measured as a share of a 16-hour waking day, seven days a week, so a target of 25 hours a week is <span class="math notranslate nohighlight">\(n \approx 0.22\)</span>. Ethiopian hours per person rise from 18 a week at ages 20–24 to about 25 at 30–44, fall to 20 in the fifties and 17 at 60–64, and are still 10.6 at 65 and over: participation stays high into old age because most work is self-employed farming, but hours per worker are low (32 a week at their peak) and participation among the young is held down by schooling and underemployment.</p>
+<p>The survey’s last band is open (65 and over), so the shape within it comes from the 2021/22 Ethiopia Socioeconomic Panel Survey (<span class="bibtex-citation" id="id6">[<a class="reference internal" href="../OGETH_references.html#id96" title="Ethiopian Statistical Service and World Bank. Ethiopia socioeconomic panel survey 2021-2022, wave 5 (eth_2021_esps-w5_v03_m). World Bank Microdata Library, catalog 6161, 2024. URL: https://microdata.worldbank.org/index.php/catalog/6161.">Ethiopian Statistical Service and World Bank, 2024</a>]</span>): hours in the last seven days on the household’s farm, in its own or household business, and in casual and paid work, with non-workers at zero, household weights, 815 people aged 65 and over.  Hours per person are 14.0 at 65–69, 9.6 at 70–79 and 4.4 at 80 and over, at mean ages of 66.6, 73.0 and 86.1.  From 65 the target is an exponential decline fitted to those three bands (weighted least squares of log hours on each band’s mean age, weights its sample size) at the labour-force survey’s level, so that survey sets the level and the panel survey only the decline with age: 16.4 hours a week at 65, falling 5.9 percent a year of age, within half a percent of each band, and 2.2 hours at 100 (<code class="docutils literal notranslate"><span class="pre">ogeth.labor.older_hours_decline</span></code>).  Between the 60–64 band’s midpoint and 65 the target is linear, and it never goes below two percent of the time endowment.</p>
+<p><code class="docutils literal notranslate"><span class="pre">examples/tune.py</span></code> sets <span class="math notranslate nohighlight">\(\chi^n_s\)</span> with the other dials.  Between steady-state solves each <span class="math notranslate nohighlight">\(\chi^n_s\)</span> is rescaled by the ratio of the marginal disutility of labor at the model’s average labor supply to that at the target, which is the exact adjustment to the household’s labor first-order condition when consumption and prices are held fixed.  The fit is on target through the late sixties.  From about 68 <span class="math notranslate nohighlight">\(\chi^n_s\)</span> sits at OG-Core’s cap of 10,000, and older households work more than the target (table below).  The excess is concentrated in the poorest group: its consumption is close to the subsistence floor, where the marginal utility of consumption is high, so as pay falls with age it works more rather than less, and its hours barely respond to the disutility weight (with a cap ten times higher, people over 90 still worked 11.8 hours a week against a target of 2.8 in steady-state probes).  The Frisch elasticity is not moved to close the gap, since its value is set by the evidence above.  Net family transfers (<a class="reference internal" href="#sechh-familytransfers"><span class="std std-ref">Net family transfers</span></a>) narrow it by about half in the seventies and eighties; the remainder is documented here rather than fitted.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Age</p></th>
-<th class="head"><p>LFMS 2021, hours per person per week</p></th>
+<th class="head"><p>Target: hours per person per week (LFMS 2021; ESS 2021/22 shape from 65)</p></th>
 <th class="head"><p>Model steady state</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>20–24</p></td>
 <td><p>18.6</p></td>
-<td><p>18.6</p></td>
+<td><p>18.7</p></td>
 </tr>
 <tr class="row-odd"><td><p>25–29</p></td>
 <td><p>23.2</p></td>
@@ -529,20 +578,24 @@
 <td><p>19.1</p></td>
 </tr>
 <tr class="row-even"><td><p>60–64</p></td>
-<td><p>15.9</p></td>
-<td><p>15.9</p></td>
+<td><p>16.9</p></td>
+<td><p>16.9</p></td>
 </tr>
 <tr class="row-odd"><td><p>65–69</p></td>
-<td><p>10.2</p></td>
+<td><p>14.2</p></td>
+<td><p>14.3</p></td>
+</tr>
+<tr class="row-even"><td><p>70–79 (<span class="math notranslate nohighlight">\(\chi^n\)</span> at its cap)</p></td>
+<td><p>9.2</p></td>
+<td><p>12.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>80–89 (<span class="math notranslate nohighlight">\(\chi^n\)</span> at its cap)</p></td>
+<td><p>5.1</p></td>
+<td><p>11.5</p></td>
+</tr>
+<tr class="row-even"><td><p>90–99 (<span class="math notranslate nohighlight">\(\chi^n\)</span> at its cap)</p></td>
+<td><p>2.8</p></td>
 <td><p>10.3</p></td>
-</tr>
-<tr class="row-even"><td><p>70–79 (NTA taper)</p></td>
-<td><p>6.6</p></td>
-<td><p>7.0</p></td>
-</tr>
-<tr class="row-odd"><td><p>80–99 (NTA taper, <span class="math notranslate nohighlight">\(\chi^n\)</span> at its cap)</p></td>
-<td><p>3.2</p></td>
-<td><p>5.3</p></td>
 </tr>
 </tbody>
 </table>
@@ -551,33 +604,110 @@
 <a class="reference internal image-reference" href="../../_images/labor_supply_vs_data.png"><img alt="../../_images/labor_supply_vs_data.png" src="../../_images/labor_supply_vs_data.png" style="height: 350px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 1 </span><span class="caption-text">Steady-state average labor supply by age against LFMS 2021 hours per person, and the calibrated <span class="math notranslate nohighlight">\(\chi^n_s\)</span> against the OG-USA profile.</span><a class="headerlink" href="#figlaborvsdata" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 1 </span><span class="caption-text">Steady-state average labor supply by age against LFMS 2021 hours per person, and the calibrated <span class="math notranslate nohighlight">\(\chi^n_s\)</span> with OG-Core’s upper bound.</span><a class="headerlink" href="#figlaborvsdata" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The calibrated profile is far from the US one, in level and in shape. With the US values Ethiopian households in the model worked about 46 percent of their time endowment at every age from 20 to 64, twice the survey’s hours; the disutility weights that bring them to the data are 300–500 in the prime ages against 20–25 in OG-USA, about 2,200 at age 20, and they climb steeply after 60 to OG-Core’s upper bound of 10,000 around age 80, where the target is an extrapolation and little labor is supplied in any case. The level of labor supply halves, which the model absorbs through the <code class="docutils literal notranslate"><span class="pre">factor</span></code> that converts model units to birr; the calibrated ratios in <a class="reference internal" href="macro.html#chap-macrocalib"><span class="std std-ref">Calibration of Macroeconomic Parameters</span></a> are not affected by it, and the steady-state return on capital is unchanged to the third decimal.</p>
-<p>Two limits. Hours per person mix the decision to work with hours conditional on working, and the elliptical disutility function governs both through one intensive margin, so the Frisch elasticity of 0.4 above should be read as applying to total hours per person. And <span class="math notranslate nohighlight">\(\chi^n_s\)</span> has no lifetime-income dimension in OG-Core, so differences in hours between the formal and informal groups (OG-ZAF’s #95 looks at the same limit) cannot be represented; the model’s groups differ in hours only through their wealth and productivity.</p>
+<p>The calibrated weights are lowest in the thirties (about 1,300 at their minimum, near 40), where Ethiopians work most, and rise with age to OG-Core’s upper bound of 10,000 from about 68; at 20 the weight is also at the bound.  The level of labor supply is absorbed by the <code class="docutils literal notranslate"><span class="pre">factor</span></code> that converts model units to birr, so the calibrated ratios in <a class="reference internal" href="macro.html#chap-macrocalib"><span class="std std-ref">Calibration of Macroeconomic Parameters</span></a> do not depend on it.</p>
+<p>Two limits. Hours per person mix the decision to work with hours conditional on working, and the elliptical disutility function governs both through one intensive margin, so the Frisch elasticity above should be read as applying to total hours per person. And <span class="math notranslate nohighlight">\(\chi^n_s\)</span> has no lifetime-income dimension in OG-Core, so differences in hours between the formal and informal groups (OG-ZAF’s #95 looks at the same limit) cannot be represented; the model’s groups differ in hours only through their wealth and productivity.</p>
 </section>
-<section id="intertemporal-elasticity-of-substitution">
-<h3>Intertemporal elasticity of substitution<a class="headerlink" href="#intertemporal-elasticity-of-substitution" title="Link to this heading">#</a></h3>
-<p>The default value for the intertemporal elasticity of substitution, <span class="math notranslate nohighlight">\(\sigma\)</span>, is taken from <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../OGETH_references.html#id17" title="Orazio P. Attanasio, James Banks, Costas Meghir, and and Guglielmo Weber. Humps and Bumps in Lifetime Consumption. Journal of Business &amp; Economic Statistics, 17(1):22-35, January 1999. URL: https://ideas.repec.org/a/bes/jnlbes/v17y1999i1p22-35.html, doi:.">Attanasio <em>et al.</em>, 1999</a>]</span>.  We set <span class="math notranslate nohighlight">\(\sigma=1.5\)</span>.</p>
+<section id="intertemporal-elasticity-of-substitution-and-the-subsistence-floor">
+<h3>Intertemporal elasticity of substitution and the subsistence floor<a class="headerlink" href="#intertemporal-elasticity-of-substitution-and-the-subsistence-floor" title="Link to this heading">#</a></h3>
+<p>OG-Core’s households face no income risk, so the curvature of utility <span class="math notranslate nohighlight">\(\sigma\)</span> acts as the inverse of the intertemporal elasticity of substitution (EIS).  OG-Core also lets households buy a subsistence quantity <span class="math notranslate nohighlight">\(c_{min}\)</span> before the rest of their consumption enters utility (Stone–Geary preferences).  With that floor the EIS of total consumption is <span class="math notranslate nohighlight">\((1/\sigma)(1 - c_{min}/c)\)</span> (<span class="bibtex-citation" id="id7">[<a class="reference internal" href="../OGETH_references.html#id94" title="Masao Ogaki, Jonathan D. Ostry, and Carmen M. Reinhart. Saving behavior in low- and middle-income developing countries: a comparison. IMF Staff Papers, 43(1):38–71, 1996.">Ogaki <em>et al.</em>, 1996</a>]</span>): low near subsistence, rising toward <span class="math notranslate nohighlight">\(1/\sigma\)</span> as households get richer.  <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> uses both: <span class="math notranslate nohighlight">\(\sigma =\)</span> <span class="pasted-text">1.5</span>, OG-Core’s default (an EIS of 0.67, below the 0.8 above which <span class="bibtex-citation" id="id8">[<a class="reference internal" href="../OGETH_references.html#id93" title="Tomas Havranek. Measuring intertemporal substitution: the importance of method choices and selective reporting. Journal of the European Economic Association, 13(6):1180–1204, 2015. doi:10.1111/jeea.12133.">Havranek, 2015</a>]</span> finds calibrations inconsistent with the evidence), and a floor at the cost of an energy-sufficient diet.</p>
+<p>The floor comes from the World Bank and FAO’s Food Prices for Nutrition data, USD 1.17 a day at 2021 PPP in Ethiopia (<span class="bibtex-citation" id="id9">[<a class="reference internal" href="../OGETH_references.html#id95" title="World Bank. Food prices for nutrition datahub: cost of an energy sufficient diet, 2021. World Bank and FAO, 2023. URL: https://www.worldbank.org/en/programs/icp/brief/foodpricesfornutrition.">World Bank, 2023</a>]</span>), 12.2 percent of mean consumption per person on the rebased accounts.  Applied as that share of private consumption per adult, it would be 0.136 in model units in FY2024/25.  The value used, <span class="math notranslate nohighlight">\(c_{min} =\)</span> <span class="pasted-text">0.1088</span>, is 80 percent of it: the floor is the same for every age and lifetime-income group, and the poorest group, a quarter of the population, has to clear it at every age: in the steady state its consumption above the floor is at least 0.11, at the oldest ages.  In the data about 6 percent of people consume less than the diet costs.  OG-Core states <span class="math notranslate nohighlight">\(c_{min}\)</span> in growth-adjusted units, so the floor rises with labor productivity, a constant share of average income.  In the solved steady state the floor is 33 percent of the poorest group’s consumption and 1 percent of the top percent’s, so the effective <span class="math notranslate nohighlight">\(\sigma\)</span> is 2.2 for the poorest group, 1.64 at mean consumption and 1.5 for the richest.</p>
+<p>A single high curvature for every household, the low EIS measured near subsistence applied to everyone, would make the richer households, who hold most of the capital, want to consume now against their higher future income as labor productivity grows 4.7 percent a year.  Ethiopian households do not behave that way.  In the 2021/22 Ethiopia Socioeconomic Panel Survey (<span class="bibtex-citation" id="id10">[<a class="reference internal" href="../OGETH_references.html#id96" title="Ethiopian Statistical Service and World Bank. Ethiopia socioeconomic panel survey 2021-2022, wave 5 (eth_2021_esps-w5_v03_m). World Bank Microdata Library, catalog 6161, 2024. URL: https://microdata.worldbank.org/index.php/catalog/6161.">Ethiopian Statistical Service and World Bank, 2024</a>]</span>), 26 percent of households borrowed in the past year, three-quarters of the loans from relatives (51 percent) and neighbours (23 percent) and 0.1 percent from commercial banks; the main purposes were food and other everyday spending (29 percent of loans), inputs for food crops (24 percent) and health and education (9 percent).  A third of adults saved, rising from 19 percent in the poorest consumption quintile to 52 percent in the richest, and 80 percent of savers named emergencies as the main reason, 0.9 percent old age.  Credit is informal and smooths shocks; saving is precautionary and rises with income, which is the pattern the subsistence floor produces.  The tabulations are reproduced by <code class="docutils literal notranslate"><span class="pre">scripts/ess_credit_saving.py</span></code> from the public-use microdata.</p>
 </section>
-<section id="discount-factors-by-lifetime-income-group-and-the-distribution-of-wealth">
-<h3>Discount factors by lifetime-income group and the distribution of wealth<a class="headerlink" href="#discount-factors-by-lifetime-income-group-and-the-distribution-of-wealth" title="Link to this heading">#</a></h3>
-<p>Households in OG-Core save for retirement and to leave bequests, and the strength of those motives by lifetime-income group is what shapes the distribution of wealth beyond what the earnings profiles imply.  OG-USA matches the US wealth distribution with <strong>heterogeneous discount factors</strong> <span class="math notranslate nohighlight">\(\beta_j\)</span> — richer groups discount the future less and so save a larger share of their income — and <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> follows that convention.  The bequest weight <span class="math notranslate nohighlight">\(\chi^b_j\)</span> stays at OG-USA’s 80 for every group.</p>
-<p>The targets are the World Inequality Database’s net personal wealth shares for Ethiopia <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../OGETH_references.html#id85" title="World Inequality Lab. World inequality database: pre-tax national income shares and gini coefficients, equal-split adults. 2024. Series sptincj992 and gptincj992, Ethiopia and United States, 2021. URL: https://wid.world/.">World Inequality Lab, 2024</a>]</span> (equal-split adults, 2021): the bottom half of adults hold 4.8 percent of wealth, the middle 40 percent 37.1, the top decile 58.1 and the top percent 23.6; the wealth Gini is 0.735.  The seven groups’ targets are read off the cumulative shares at the 25th, 50th, 70th, 80th, 90th and 99th percentiles, as for the income shares in <a class="reference internal" href="earnings.html#chap-lfearn"><span class="std std-ref">Lifetime Earnings Profiles</span></a>.  The bottom quarter’s share is negative in the data (−0.5 percent; they are net debtors), which the model’s households, who cannot borrow, cannot reproduce, so that group is given a floor of half a percent and left out of the fit.  The <em>level</em> of the discount factors is set at the same time so that steady-state household wealth is 2.15 times GDP, the anchor built from the Penn World Table capital stock, the FDI stock and domestically held debt in <a class="reference internal" href="macro.html#chap-macrocalib"><span class="std std-ref">Calibration of Macroeconomic Parameters</span></a> — the same anchor that fixed the single <span class="math notranslate nohighlight">\(\beta = 0.88\)</span> before.</p>
-<p>The calibration is part of the joint steady-state matching in <code class="docutils literal notranslate"><span class="pre">ogeth.calibrate.match_steady_state</span></code> (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">ogeth.calibrate</span></code>), which solves the steady state repeatedly and after each solve moves every group’s <span class="math notranslate nohighlight">\(\beta_j\)</span> by the ratio of its target to its model wealth share, and all of them together by the ratio of the wealth anchor to the model’s wealth-to-GDP ratio, alongside the updates of <span class="math notranslate nohighlight">\(\chi^n_s\)</span>, the pension coverage scale and the compliance scale described in <a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a>.  A group’s steady-state wealth is very elastic to its discount factor, so those updates are heavily damped (an exponent of 0.3, and no more than three percent a solve), and a solve that fails is retried from halfway back.</p>
-<figure class="align-default" id="figwealthvsdata">
-<a class="reference internal image-reference" href="../../_images/wealth_vs_data.png"><img alt="../../_images/wealth_vs_data.png" src="../../_images/wealth_vs_data.png" style="height: 350px;" />
-</a>
+<section id="net-family-transfers">
+<span id="sechh-familytransfers"></span><h3>Net family transfers<a class="headerlink" href="#net-family-transfers" title="Link to this heading">#</a></h3>
+<p>In Ethiopia older people live mostly on support from their children and relatives, usually in the same household, rather than on savings or public programmes: the public pension schemes cover a small formal workforce, and only 0.9 percent of savers in the panel survey above save for old age.  In OG-Core each household lives off its own budget, and nothing moves resources between households except bequests, so without that support people over 65 in the model consumed 40 to 55 percent of what prime-age adults consume (0.45 at ages 70–79), against 84 percent in Ethiopia’s National Transfer Accounts, and worked long past what the surveys show.</p>
+<p>OG-Core’s net family transfers (<code class="docutils literal notranslate"><span class="pre">phi_FT</span></code>, PSLmodels/OG-Core#1298) add that channel: a share of output received by each age and lifetime-income group, positive for those who receive support and negative for those who give it.  The shares sum to zero in every year, so the transfers only move resources between households and leave aggregate resources and the government budget unchanged.  No Ethiopian source measures private transfers by age, so they are calibrated to consumption by age.</p>
+<p><strong>The target.</strong>  OG-Core’s households start at age 20 (<code class="docutils literal notranslate"><span class="pre">E</span></code>) and have no children, while the national accounts’ private consumption includes children’s.  The target is therefore consumption per adult by age with each adult also carrying the consumption of the people under 20 they support (<code class="docutils literal notranslate"><span class="pre">ogeth/data/consumption_by_age.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">targets.consumption_target</span></code>), relative to ages 30–49.  It is the default consumption-by-age target for OG-Core countries, one method from public data:</p>
+<ul class="simple">
+<li><p>own private consumption per person by age from a cross-country model of the 70 National Transfer Accounts profiles: an eight-knot piecewise-linear shape whose knots are regressed on log GDP per capita at purchasing-power parity and the old-age dependency ratio (World Bank, 2024: 2,892 and 5.60 for Ethiopia); its average error on countries left out of the fit is about 0.07;</p></li>
+<li><p>the consumption of each age under 20 carried by its parents, with the mother’s age drawn from UN fertility by age times the population and the father’s from the DHS cross-country median distribution of husband–wife age gaps, and by the grandparents’ generation for the 12.6 percent of children who live with neither parent (DHS cross-country median), weighted by survival; the 85+ group is held at the age-84 value.</p></li>
+</ul>
+<p>The target is low for young adults, peaks in the forties, where parents carry their children, and declines gently in old age.  Against Ethiopia’s own survey, ESPS wave 5 (2021/22), built the same way from its household roster, it is off by about 0.06 on average, lower than the survey in the twenties and higher at 80 and over.</p>
+<p><strong>The fit.</strong>  <code class="docutils literal notranslate"><span class="pre">examples/fit_family_transfers.py</span></code> takes a solved steady state and moves the transfer to each age of a group by the gap between the group’s consumption and the target (scaled to the group’s total consumption) times the group’s population at that age, so each step only reshuffles resources within the group; repeated with <code class="docutils literal notranslate"><span class="pre">examples/tune.py</span></code>, it settles in about ten steady-state rounds together with the other dials.  The fitted matrix is <code class="docutils literal notranslate"><span class="pre">ogeth/data/family_transfers_ss.csv</span></code> (<code class="docutils literal notranslate"><span class="pre">macro_params.family_transfers_ss</span></code>).</p>
+<ul class="simple">
+<li><p>each lifetime-income group’s transfers net to zero within the group, and every age from 20 is fitted, so there is no imposed boundary between givers and receivers;</p></li>
+<li><p>adults aged 30–59 are net givers and elders net receivers, while young adults roughly balance (table below);</p></li>
+<li><p>over the transition each receiving age keeps its transfer per person relative to output per person, and the givers of each group pay the group’s total in their steady-state proportions (<code class="docutils literal notranslate"><span class="pre">macro_params.family_transfer_path</span></code>), so the total follows the population: <span class="pasted-text">4.8</span> percent of output in 2025 and <span class="pasted-text">16.1</span> percent in the steady state.</p></li>
+</ul>
+<p>With the fitted transfers, steady-state consumption per adult follows the target closely (relative to ages 30–49, the floor included):</p>
+<figure class="align-default" id="figconsumptiontarget">
+<img alt="../../_images/consumption_vs_target.png" src="../../_images/consumption_vs_target.png" />
 <figcaption>
-<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Left: the steady-state share of household wealth held by each lifetime-income group against the WID target (with the bottom quarter floored) and the raw WID shares. Right: the calibrated annual discount factors <span class="math notranslate nohighlight">\(\beta_j\)</span> against the single 0.88 used before.</span><a class="headerlink" href="#figwealthvsdata" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Steady-state consumption per adult by age (the floor included) against the target, both relative to ages 30–49.  The target is the consumption by age that the National Transfer Accounts of 70 countries predict for a country at Ethiopia’s income and age structure, with children’s consumption counted with the adults who support them (<code class="docutils literal notranslate"><span class="pre">docs/create_doc_figures.py</span></code>).</span><a class="headerlink" href="#figconsumptiontarget" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The calibrated discount factors are 0.525 for the two groups in the bottom half, 0.775, 0.852 and 0.882 for the 50th–90th percentiles, 0.909 for the 90th–99th and 0.967 for the top percent (matched on the history-anchored baseline’s steady state, <a class="reference internal" href="macro.html#sec-scenarios"><span class="std std-ref">Two baselines: history-anchored and program</span></a>); steady-state household wealth is 2.16 times GDP against the 2.15 anchor.  The resulting wealth shares are within 3.5 percent of WID’s for every fitted group (5.3, 10.6, 9.6, 15.7, 33.7 and 22.6 percent against 5.3, 11.0, 9.8, 16.0, 34.2 and 23.4), while the floored bottom quarter holds 2.5 percent — the model’s poorest households still save something for old age.  The spread is wide, and the low end has independent support: a 0.525 annual discount factor is a discount rate of about 90 percent, and the one experimental measurement of time preference in Ethiopia, among 262 farm households in the highlands, found median annual rates of 43 to 105 percent depending on the horizon, rising with poverty (<span class="bibtex-citation" id="id7">[<a class="reference internal" href="../OGETH_references.html#id86" title="Mahmud Yesuf and Randall Bluffstone. Wealth and time preference in rural ethiopia. EfD Discussion Paper 08-16, Environment for Development / Resources for the Future, 2008. URL: https://media.rff.org/documents/EfD-DP-08-16.pdf.">Yesuf and Bluffstone, 2008</a>]</span>).  The 0.978 at the top is in the range OG-USA estimates for the richest US groups.  Two cautions: the wealth shares WID reports rest on the same consumption surveys as its income shares and a borrowed top correction, and with heterogeneous patience the model’s response to a reform is no longer that of a representative saver — the top percent, which holds a quarter of the wealth, reacts much more to the return on capital than the bottom half does.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Age</p></th>
+<th class="head"><p>Consumption per adult, model</p></th>
+<th class="head"><p>Target</p></th>
+<th class="head"><p>Net family transfers received, percent of output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>20–24</p></td>
+<td><p>0.56</p></td>
+<td><p>0.57</p></td>
+<td><p>+0.4</p></td>
+</tr>
+<tr class="row-odd"><td><p>25–29</p></td>
+<td><p>0.69</p></td>
+<td><p>0.70</p></td>
+<td><p>−1.0</p></td>
+</tr>
+<tr class="row-even"><td><p>30–39</p></td>
+<td><p>0.93</p></td>
+<td><p>0.93</p></td>
+<td><p>−4.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>40–49</p></td>
+<td><p>1.07</p></td>
+<td><p>1.07</p></td>
+<td><p>−5.3</p></td>
+</tr>
+<tr class="row-even"><td><p>50–59</p></td>
+<td><p>0.92</p></td>
+<td><p>0.91</p></td>
+<td><p>−5.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>60–64</p></td>
+<td><p>0.82</p></td>
+<td><p>0.81</p></td>
+<td><p>−0.3</p></td>
+</tr>
+<tr class="row-even"><td><p>65–69</p></td>
+<td><p>0.83</p></td>
+<td><p>0.82</p></td>
+<td><p>+2.3</p></td>
+</tr>
+<tr class="row-odd"><td><p>70–79</p></td>
+<td><p>0.84</p></td>
+<td><p>0.82</p></td>
+<td><p>+6.0</p></td>
+</tr>
+<tr class="row-even"><td><p>80+ (consumption to 85)</p></td>
+<td><p>0.87</p></td>
+<td><p>0.84</p></td>
+<td><p>+6.9</p></td>
+</tr>
+<tr class="row-odd"><td><p>Mean absolute gap, ages 20–85</p></td>
+<td><p>0.009</p></td>
+<td><p></p></td>
+<td><p>total received 16.1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The transfers also lower old-age hours, since elders do not have to work for all of their own consumption, though hours after 70 remain above the targets (table above).  The fit treats all differences between the model’s consumption profile and the target as family support: shared consumption within households, which is what the transfers stand in for, but also anything else that shapes consumption by age and the model lacks.</p>
 </section>
-<section id="rate-of-time-preference">
-<h3>Rate of time preference<a class="headerlink" href="#rate-of-time-preference" title="Link to this heading">#</a></h3>
-<p>The rate of time preference, <span class="math notranslate nohighlight">\(\beta\)</span>, is calibrated to Ethiopia’s capital-output ratio rather than borrowed from the US literature.  With the US value of <span class="math notranslate nohighlight">\(\beta = 0.96\)</span> (<span class="bibtex-citation" id="id8">[<a class="reference internal" href="../OGETH_references.html#id16" title="Christopher Carroll. Precautionary saving and the marginal propensity to consume out of permanent income. Journal of Monetary Economics, 56(6):780-790, 2009. URL: https://EconPapers.repec.org/RePEc:eee:moneco:v:56:y:2009:i:6:p:780-790.">Carroll, 2009</a>]</span>), which the OG-Core country models inherit by default, the OG-ETH steady state has a capital-output ratio near 2.9 and gross investment above 40 percent of GDP, against a Penn World Table capital-output ratio of about 2.2 and investment of 20–28 percent of GDP in the IMF program (<span class="bibtex-citation" id="id9">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 1).  In a closed economy the steady-state return on capital is close to <span class="math notranslate nohighlight">\(1/\beta - 1\)</span> and the capital-output ratio is <span class="math notranslate nohighlight">\(K/Y = \gamma/(r + \delta)\)</span>, so matching <span class="math notranslate nohighlight">\(K/Y \approx 2.2\)</span> with the calibrated capital share <span class="math notranslate nohighlight">\(\gamma = 0.30\)</span> and depreciation of 5 percent would require <span class="math notranslate nohighlight">\(r \approx 8.6\)</span> percent and hence <span class="math notranslate nohighlight">\(\beta \approx 0.92\)</span>.  In the open economy the adjustment through patience alone is partial, because foreign capital enters as domestic saving falls: at <span class="math notranslate nohighlight">\(\beta = 0.92\)</span> with the 4 percent world rate the return settled near 5.8 percent, the capital-output ratio at 2.6, gross investment at 36 percent of GDP and the foreign-owned capital stock at 0.37 of GDP, half again the FDI stock in the data.  The capital block therefore has two levers, and both are set to data: a <strong>world rate of 6.3 percent</strong>, the measured return on inward FDI in Africa, which brings the foreign-owned capital stock to the FDI stock, and <strong><span class="math notranslate nohighlight">\(\beta = 0.88\)</span></strong> (annual, then a single value for all lifetime-income groups; the section above now lets it differ by group around that level).  The patience value follows from counting public capital: the Penn World Table’s 2.2 is <em>total</em> capital, and with public capital at 0.29 of GDP in the model (5.1 percent of GDP of public investment at 2 percent depreciation) the private capital-output ratio consistent with it is about 1.9, which at a 30 percent capital share and 5 percent depreciation — Ethiopia’s Penn World Table depreciation rate — means a return on capital near 9 percent.  At <span class="math notranslate nohighlight">\(\beta = 0.90\)</span> private capital had settled at 2.4 times GDP (2.65 in total) and investment at 33 percent of GDP against the program’s 27; <span class="math notranslate nohighlight">\(\beta = 0.88\)</span> puts household wealth near the 2.15 initial-wealth anchor built from the same sources in <a class="reference internal" href="macro.html#chap-macrocalib"><span class="std std-ref">Calibration of Macroeconomic Parameters</span></a>.  A high return on capital is the flip side of Ethiopia’s scarce capital, and <span class="math notranslate nohighlight">\(\beta = 0.88\)</span> is at the low end of the range used in low-income-country OLG calibrations; the steady-state validation table in <a class="reference internal" href="macro.html#chap-macrocalib"><span class="std std-ref">Calibration of Macroeconomic Parameters</span></a> reports what the solved model delivers.</p>
+<section id="discount-factor">
+<h3>Discount factor<a class="headerlink" href="#discount-factor" title="Link to this heading">#</a></h3>
+<p>Every household has the same discount factor, and it sets household saving: today’s returns are fixed by technology and the measured capital stock, not by patience.  The national accounts show more saving than the model’s households produce at any patience the return evidence allows, so the discount factor is as high as that evidence allows: the owners’ long-run return on capital (the firms’ return plus the rent on public capital that OG-Core passes to them, government debt excluded) stays at or above 6 percent, the bottom of the 6–10 percent range (<a class="reference internal" href="firms.html#chap-firmcalib"><span class="std std-ref">Calibration of Firm Parameters</span></a>).  The value is <span class="pasted-text">0.940</span> (<code class="docutils literal notranslate"><span class="pre">macro_params.BETA_ANNUAL</span></code>, a constant of the calibration rather than a tuned dial), an annual discount rate of about <span class="pasted-text">6</span> percent, and the owners’ long-run return is 6.1 percent.  The floor applies present-day evidence to the long run, which is a choice; along the path owners earn about 8 percent until mid-century.  From the measured stock, private capital builds up faster than output for a decade, and the firms’ return falls from 5 percent to the 4 percent world rate by about 2035 and stays there through mid-century.  The steady state, much later, describes an old economy with a shrinking population (the UN projection): the firms’ return is 2.7 percent, below the world rate, and foreign-owned capital is under 1 percent of capital (<a class="reference internal" href="macro.html#sec-validation"><span class="std std-ref">Validation</span></a>).  It stays positive because OG-Core sets the capital demanded at the world rate without its public capital, so that demand exceeds the actual stock.  More patience would put the owners’ long-run return below the evidence and, from about 0.96, make the long-run economy a net exporter of capital; patience set so that the steady-state firms’ return equals the world rate instead would be about 0.89, with households saving far less than the national accounts show.  OG-Core’s households save only for retirement and bequests, motives the survey above shows Ethiopian savers rarely report; the missing precautionary motive is the main thing this parameter stands in for.</p>
+<p>The World Inequality Database’s wealth shares for Ethiopia (<span class="bibtex-citation" id="id11">[<a class="reference internal" href="../OGETH_references.html#id85" title="World Inequality Lab. World inequality database: pre-tax national income shares and gini coefficients, equal-split adults. 2024. Series sptincj992 and gptincj992, Ethiopia and United States, 2021. URL: https://wid.world/.">World Inequality Lab, 2024</a>]</span>) are a check rather than a target: matching them with one discount factor per lifetime-income group would require patience above one for the top group and at the lower bound of 0.5 for the bottom, and the shares themselves are imputed from consumption surveys with a borrowed top correction.  The bottom quarter’s bequest weight <span class="math notranslate nohighlight">\(\chi^b_1\)</span> is <span class="pasted-text">0.43</span> (80 for the other groups): with 80, the poorest elderly, whose transfers and remittances are several times their consumption, saved nearly all of them for bequests and left the first-year household problem too badly conditioned for a reform’s transition to solve.</p>
+<p>The one experimental measurement of time preference in Ethiopia, among 262 farm households in the highlands, found median annual discount rates of 43 to 106 percent, rising with poverty (<span class="bibtex-citation" id="id12">[<a class="reference internal" href="../OGETH_references.html#id88" title="Mahmud Yesuf and Randall Bluffstone. Wealth and Time Preference in Rural Ethiopia. Journal of African Economies, 2019.">Yesuf and Bluffstone, 2019</a>]</span>); a meta-analysis of 927 experimental estimates finds that publication bias roughly doubles reported rates, with a corrected mean of about 33 percent a year (<span class="bibtex-citation" id="id13">[<a class="reference internal" href="../OGETH_references.html#id89" title="Jindřich Matoušek, Tomáš Havránek, and Zuzana Iršová. Individual Discount Rates: A Meta-Analysis of Experimental Evidence. Experimental Economics, 25:318–358, 2022.">Matoušek <em>et al.</em>, 2022</a>]</span>), and the literature reads the high rates measured in poor households largely as credit constraints and cash shortages rather than preference.  The model’s rate is well below those measurements; its households face no risk and no cash shortages, so their patience is a calibration device for saving and the long-run return rather than an estimate of preference.  The capital-output ratio is an outcome, not a target (<a class="reference internal" href="macro.html#sec-validation"><span class="std std-ref">Validation</span></a>): on the rebased accounts the capital stock is provisional (<a class="reference internal" href="macro.html#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>).</p>
 </section>
 </section>
 </section>
@@ -618,7 +748,7 @@
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Calibration Utilities</p>
+        <p class="prev-next-title">Utilities</p>
       </div>
     </a>
     <a class="right-next"
@@ -651,9 +781,9 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#behavioral-assumptions">Behavioral Assumptions</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#elasticity-of-labor-supply">Elasticity of labor supply</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#disutility-of-labor-by-age">Disutility of labor by age</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#intertemporal-elasticity-of-substitution">Intertemporal elasticity of substitution</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discount-factors-by-lifetime-income-group-and-the-distribution-of-wealth">Discount factors by lifetime-income group and the distribution of wealth</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rate-of-time-preference">Rate of time preference</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#intertemporal-elasticity-of-substitution-and-the-subsistence-floor">Intertemporal elasticity of substitution and the subsistence floor</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#net-family-transfers">Net family transfers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discount-factor">Discount factor</a></li>
 </ul>
 </li>
 </ul>

@@ -58,9 +58,27 @@ We discuss the approach to estimating fertility rates $f_{s,t}$, mortality rates
   {numref}`Figure %s <FigFertRatesETH>` was created using the [`ogcore.demographics.get_fert()`](https://github.com/PSLmodels/OG-Core/blob/master/ogcore/demographics.py#L146) function, which downloaded the data from the United National Data Portal API and plotted it in Python.[^un_data_portal]
 
   ```{code-cell} ipython3
-  :tags: ["hide-input", "remove-output"]
+  :tags: ["hide-input", "remove-output", "skip-execution"]
+  # These cells show how docs/create_doc_figures.py draws the figures on this
+  # page; the book does not re-run them (they download UN data).
+  import json
   import os
+  from importlib.resources import files
+  import matplotlib.pyplot as plt
+  import numpy as np
   import ogcore.demographics as demog
+  from ogcore import parameter_plots as pp
+  from ogcore.parameters import Specifications
+
+  p = Specifications()
+  p.update_specifications(
+      json.loads(
+          files("ogeth")
+          .joinpath("ogeth_default_parameters.json")
+          .read_text(encoding="utf-8")
+      )
+  )
+  YEAR_TO_PLOT = int(p.start_year)
   plot_path = os.path.join(os.path.abspath(''), 'images')
 
   fert_rates, fig = demog.get_fert(
@@ -83,7 +101,7 @@ We discuss the approach to estimating fertility rates $f_{s,t}$, mortality rates
   height: 400px
   name: FigFertRatesETH
   ---
-  Ethiopia fertility rates by age $\left(f_s\right)$ for $E+S=100$: year 2023
+  Ethiopia fertility rates by age $\left(f_s\right)$ for $E+S=100$: year 2025
   ```
 
   The fertility rates in the UN data are births per 1,000 women of age-$s$. We adjust the units of those rates to represent the number of births per total population of both men and women of age-$s$.
@@ -92,12 +110,12 @@ We discuss the approach to estimating fertility rates $f_{s,t}$, mortality rates
 (SecDemogMort)=
 ## Mortality rates
 
-  The mortality rates in our model $\rho_{s,t}$ are a one-period hazard rate and represent the probability of dying within one year, given that an household is alive at the beginning of the period in which they are age-$s$. These data come from the United Nations Population Data Portal API for UN population data (see https://population.un.org/dataportal/about/dataapi). The model uses neonatal mortality rates (deaths per 1,000 live births, divided by 1,000) for the infant mortality rate from World Bank World Development Indicators, available at https://data.worldbank.org/indicator/SH.DYN.NMRT
+  The mortality rates in our model $\rho_{s,t}$ are a one-period hazard rate and represent the probability of dying within one year, given that an household is alive at the beginning of the period in which they are age-$s$. These data come from the United Nations Population Data Portal API for UN population data (see https://population.un.org/dataportal/about/dataapi). The infant mortality rate is the UN age-0 death rate.
 
   The mortality rates are a population-weighted average of the male and female mortality rates by one-year age increments reported by United Nations. The maximum age in years in our model is truncated to 100-years old. In addition, we constrain the mortality rate to be 1.0 or 100 percent at the maximum age of 100.
 
   ```{code-cell} ipython3
-  :tags: ["hide-input", "remove-output"]
+  :tags: ["hide-input", "remove-output", "skip-execution"]
 
   import matplotlib.pyplot as plt
   import os
@@ -126,7 +144,7 @@ We discuss the approach to estimating fertility rates $f_{s,t}$, mortality rates
   height: 400px
   name: FigMortRatesETH
   ---
-  Ethiopia mortality rates by age $\left(\rho_{s,t}\right)$ for $E+S=100$: year 2023
+  Ethiopia mortality rates by age $\left(\rho_{s,t}\right)$ for $E+S=100$: year 2025
   ```
 
 
@@ -142,7 +160,7 @@ We discuss the approach to estimating fertility rates $f_{s,t}$, mortality rates
   ```
 
   ```{code-cell} ipython3
-  :tags: ["hide-input", "remove-output"]
+  :tags: ["hide-input", "remove-output", "skip-execution"]
   import os
   import matplotlib.pyplot as plt
   import ogcore.demographics as demog
@@ -172,10 +190,10 @@ We discuss the approach to estimating fertility rates $f_{s,t}$, mortality rates
   height: 400px
   name: FigImmRatesETH
   ---
-  Ethiopia immigration rates by age $\left(i_s\right)$ for $E+S=100$: year 2023
+  Ethiopia immigration rates by age $\left(i_s\right)$ for $E+S=100$: year 2025
   ```
 
-  We calculate our immigration rates for the consecutive-year-periods of population distribution data 2022 and 2023. The immigration rates $i_{s,t}$ that we use in our model are the the residuals described in {eq}`EqPopImmRates` implied by these two consecutive periods. {numref}`Figure %s <FigImmRatesETH>` shows the estimated immigration rates for $E+S=100$ and given the fertility rates from Section {ref}`SecDemogFert` and the mortality rates from Section {ref}`SecDemogMort`.
+  The immigration rates $i_{s,t}$ are the residuals described in {eq}`EqPopImmRates` between consecutive years of the UN population data, a path by year over the data window (2024 to 2098). {numref}`Figure %s <FigImmRatesETH>` shows the estimated immigration rates for $E+S=100$ and given the fertility rates from Section {ref}`SecDemogFert` and the mortality rates from Section {ref}`SecDemogMort`.
 
   At the end of Section {ref}`SecDemogPopSSTP`, we describe a small adjustment that we make to the immigration rates after a certain number of periods in order to make computation of the transition path equilibrium of the model compute more robustly.
 
@@ -184,12 +202,12 @@ We discuss the approach to estimating fertility rates $f_{s,t}$, mortality rates
 
 Since OG-Core 0.18 the fertility, mortality and immigration rates, and therefore the population distribution, can differ across the $J$ lifetime-income groups; the $\lambda_j$ then give the share of each cohort *born* into a group rather than its share of the population at every age. OG-Core takes an income *gradient* for each rate — the slope of the log-odds of the rate per percentile of the lifetime-income distribution — and re-solves the level of each rate at every age so that the UN aggregate rate is preserved exactly. The `OG-ZAF`, `OG-PHL` and `OG-IDN` migrations to that version pass no gradient, so their groups share one demographic profile. `OG-ETH` sets the gradients from Ethiopian measurements.
 
-The measurements come from the [EAPD-DRB/Demographic-Gradients](https://github.com/EAPD-DRB/Demographic-Gradients) library, which collects wealth gradients in demographic rates for the OG-Core country models; its Ethiopian rows ship with this package in `ogeth/data/demographic_gradients_ETH.csv` and are read by `ogeth.calibrate.demographic_gradients`. A gradient in the library is the OLS slope of the log rate on wealth rank from 0 to 1, so it is the change in the log rate from the poorest to the richest household; OG-Core's gradient is per centered percentile point, so the library value is divided by 100. Negative means the poor have the higher rate.
+The measurements come from the [EAPD-DRB/Demographic-Gradients](https://github.com/EAPD-DRB/Demographic-Gradients) library (commit `ccf53a0`, 16 November 2026), which collects wealth gradients in demographic rates for the OG-Core country models and gives a recipe for passing them to OG-Core. Its Ethiopian rows, its pooled fertility offsets by age and its general-gradient file ship with this package in `ogeth/data/` (`demographic_gradients_ETH.csv`, `demographic_fertility_age_offsets.csv`, `demographic_general_gradient.csv`) and are read by `ogeth.calibrate.demographic_gradients`. A gradient in the library is the OLS slope of the log rate on wealth rank from 0 to 1; negative means the poor have the higher rate. OG-Core reads a slope in the log-odds of the rate per centered percentile point, so each value is passed as gradient / (100 (1 − p)), where p is OG-Core's own rate at that age and year, read from the same UN data the demographics use (`ogeth.calibrate.demographic_rates`). The (1 − p) term matters most for fertility and infant mortality, whose rates are highest.
 
-- **Fertility.** From the 2024 Ethiopia Demographic and Health Survey, the total fertility rate by wealth quintile is 5.7, 4.4, 4.2, 3.9 and 2.9 children, a tilt of −0.74: the poorest quintile bears almost twice as many children as the richest. The same tilt is applied at every age of the fertility schedule.
-- **Infant mortality.** From the same survey, 48, 36, 51, 33 and 26 deaths per thousand births by quintile, a tilt of −0.66 (the library's under-five tilt, −0.70, is used for ages 1–4).
-- **Adult mortality.** Ethiopia has its own census measurement — the household deaths module of the 2007 census, with households ranked by an asset index. The gradient is steep among the young, −0.87 at ages 15–29, and flat at 30–44 (+0.08). At 45 and above the census measures *higher* mortality in wealthier households (+0.58 at 45–59, +0.44 at 60–74); the library flags this reversal, common to the poorest countries in its set, as at least partly a reporting artefact — a frail elderly relative moves into a better-off household before dying — and Ethiopia's summary tilt for ages 15–59 is essentially flat (+0.09). We therefore apply the measured tilts through age 44 and none from 45 on at the census year; ages 5–14, for which there is no measurement, also carry none.
-- **The adult gradient steepens over time.** The census is from 2007, when Ethiopia's GNI per head was $210; it is $1,100 today, and the library finds that the adult-mortality gradient tracks national income closely across its 17 censuses (r = −0.88): $\text{tilt}(45q15) = 1.291 - 0.244\,\ln(\text{GNI per capita})$, so doubling income per head steepens the gradient by about 0.17. Ethiopia's flat 2007 measurement sits on that line. We therefore shift the measured tilts at ages 15–59 by the rule's change since 2007 — about −0.41 in 2025 — and let them keep steepening along the model's own 4.7 percent per-capita growth, stopping at $10,000 per head (about 2070), where the rule's fit ends. OG-Core accepts the gradient as a path over the full transition, so no change to the model was needed. The poorest quarter's mortality at age 30 is 1.35 times the richest percent's in 2025, 1.8 times by 2055 and 2.1 times in the long run; the probability of surviving from 20 to 65 is 70 percent for the poorest and 77 percent for the richest today, and 67 against 80 percent in the long run.
+- **Fertility.** From the 2024 Ethiopia Demographic and Health Survey, the total fertility rate by wealth quintile is 5.7, 4.4, 4.2, 3.9 and 2.9 children, a gradient of −0.74. The library's pooled offsets by age of mother are added, so that poorer women have their children earlier as well as having more of them: −1.51 at 15–19, −0.84 at 20–24, −0.53, −0.41, −0.64, −1.13 and −1.72 at 45–49 (ages below 15 take the 15–19 value, ages 50 and above the 45–49 value).
+- **Infant and child mortality.** From the same survey, infant deaths per thousand births by quintile are 48, 36, 51, 33 and 26, a gradient of −0.66; at ages 1–4 the survey's own child-mortality gradient, −0.82, is used.
+- **Adult mortality.** Ethiopia has its own census measurement: the household deaths module of the 2007 census (IPUMS International), with households ranked by an asset index into four groups. Its summary gradient in the probability of dying between 15 and 60 (45q15) is +0.07, essentially flat. Following the library's recipe, the gradient at each age is the 45q15 value plus the library's offsets by age band: ages 5–29 −0.41, 30–44 −0.18, 45–59 +0.21; from 60 the 45–59 value falls in a straight line to zero at 75, and it is zero from 75 on. The measured bands themselves are not used: the census records higher death rates in wealthier households from age 45, which the library treats as at least partly a reporting artefact.
+- **The adult gradient steepens with income.** Across countries the adult-mortality gradient is steeper the richer the country: the library's rule is gradient(45q15) = 2.975 − 0.432 ln(GDP per capita, PPP, constant 2021 international dollars), fitted on 19 censuses and surveys between about $1,100 and $18,000 (the slope's standard error is 0.091). Ethiopia's measurement is from 2007, at $1,109; GDP per capita is $3,095 in 2025. The 45q15 gradient is therefore shifted by the rule's change since 2007, about −0.44 in 2025, and keeps shifting along the model's 4.7 percent per-capita growth until income reaches the top of the rule's range (about 2063), where it is held. In 2025 the gradient is −0.78 at ages 5–29, −0.55 at 30–44 and −0.16 at 45–59. The library also allows holding the measured gradient fixed; its ruling on the choice is pending, and the two bracket the treatment. OG-Core accepts the gradients as paths by year and age, so no change to the model was needed.
 
 Two properties of the mechanics are worth keeping in mind. Because OG-Core preserves the UN aggregate at every age, the gradients redistribute births and deaths across groups without changing the total population path, so $g_n$ and the aggregate age distribution are unchanged; what changes is the joint distribution $\omega_{s,j}$ and the survival probabilities each group faces. And because the model's groups are defined by *lifetime income* while the surveys rank households by current *wealth*, the gradients are a proxy: a household's wealth rank and its lifetime-income rank are correlated but not the same thing.
 
@@ -201,10 +219,13 @@ name: FigDemogIncome
 Top: the measurements behind the gradients — DHS 2024 fertility and infant mortality by wealth quintile, and the 2007 census death rates by asset group and age band (dashed: the older bands that are not applied). Bottom: the tilts passed to OG-Core by age, and the survival curves by lifetime-income group they produce in the packaged steady state, with each group's share of the adult population against its share of births.
 ```
 
-The effects on the packaged demographics are modest, for two reasons. The fertility gradient does not change how many households are born into each group — that is fixed by $\lambda_j$, and OG-Core's households have no children to raise — so its footprint is confined to the ages at which each group's births occur. And the adult-mortality gradient is applied only through age 44, where Ethiopia's census measures a gradient of the expected sign, while the deaths that shape the age distribution happen later. In the steady state the poorest quarter of births make up 24.5 percent of the adult population and the richest percent 1.02, against 25 and 1 without gradients; the probability of surviving from 20 to 65 is 73.1 percent in the poorest group and 74.2 in the richest. The remittance and transfer allocation matrices, which are per capita within groups, are rebuilt on the new distribution (`python -m ogeth.update_baseline --demographics-only` regenerates all of it from the UN data, without touching the rest of the file).
+The effects on the packaged demographics are modest, for two reasons. The fertility gradient does not change how many households are born into each group — that is fixed by $\lambda_j$, and OG-Core's households have no children to raise — so its footprint is confined to the ages at which each group's births occur. And the adult-mortality gradient fades to zero by age 75, while most of the deaths that shape the age distribution happen later. In the steady state the poorest quarter of births make up 24.2 percent of the adult population and the richest percent 1.03, against 25 and 1 without gradients; the probability of surviving from 20 to 65 is 70.7 percent in the poorest group and 75.8 in the richest in the first model year, and 85.4 against 93.5 in the steady state, as mortality falls at every age along the UN projection and the gradient steepens with income. The remittance and transfer allocation matrices, which are per capita within groups, are rebuilt on the new distribution (`python -m ogeth.update_baseline` regenerates all of it from the UN data, together with the parameters derived from it).
 
 (SecDemogPopSSTP)=
 ## Population steady-state and transition path
+
+**The data window.**  OG-Core holds fertility, mortality and immigration constant from `final_data_year` on, so the window decides the long-run population growth rate.  The demographics read the UN World Population Prospects 2024 projection to **2098** (`calibrate.DEMOG_FINAL_DATA_YEAR`): OG-Core reads `final_data_year + 1`, and the Population-Data archive it falls back to without a UN API token ends in 2099.  Population growth then falls as the projection says, from 3.5 percent in the first model years to 2.3 percent after 25 years, 1.4 percent after 50 and 0.7 percent after 75, and the steady-state growth rate is the projection's end-of-century rate, about −0.1 percent.  The steady state is therefore an old, slowly shrinking population, and the transition carries Ethiopia's demographic dividend explicitly.
+
 
   This model requires information about mortality rates $\rho_{s,t}$ in order to solve for the household's problem each period. It also requires the steady-state stationary population distribution $\bar{\omega}_{s}$ and population growth rate $\bar{g}_n$ as well as the full transition path of the stationary population distribution $\hat{\omega}_{s,t}$ and population grow rate $\tilde{g}_{n,t}$ from the current state to the steady-state. To solve for the steady-state and the transition path of the stationary population distribution, we write the stationary population dynamic equations {eq}`EqPopLawofmotionStat` and their matrix representation {eq}`EqPopLOMstatmat`.
 
@@ -317,7 +338,7 @@ The effects on the packaged demographics are modest, for two reasons. The fertil
   Theoretical steady-state population distribution vs. population distribution at period $t=120$
   ```
 
-  Further, we find that the maximum absolute difference between the population levels $\hat{\omega}_{s,t}$ and $\hat{\omega}_{s,t+1}$ was less than $1\times 10^{-4}$ after 160 periods. That is to say, that after 160 periods, given the estimated mortality, fertility, and immigration rates, the population has not achieved its steady state. For convergence in our solution method over a reasonable time horizon, we want the population to reach a stationary distribution after $T$ periods. To do this, we artificially impose that the population distribution in period $t=120$ is the steady-state. As can be seen from {numref}`Figure %s <FigOrigVsFixSSpop>`, this assumption is not very restrictive. {numref}`Figure %s <FigImmRateChg>` shows the change in immigration rates that would make the period $t=120$ population distribution equal be the steady-state. The maximum absolute difference between any two corresponding immigration rates in {numref}`Figure %s <FigImmRateChg>` is very small.
+  Further, given the estimated mortality, fertility and immigration rates, the population distribution is still changing slowly after 160 periods and has not reached its steady state. For convergence in our solution method over a reasonable time horizon, we want the population to reach a stationary distribution after $T$ periods. To do this, we artificially impose that the population distribution in period $t=120$ is the steady-state. As can be seen from {numref}`Figure %s <FigOrigVsFixSSpop>`, this assumption is not very restrictive. {numref}`Figure %s <FigImmRateChg>` shows the change in immigration rates that would make the period $t=120$ population distribution equal be the steady-state. The maximum absolute difference between any two corresponding immigration rates in {numref}`Figure %s <FigImmRateChg>` is very small.
 
   ```{figure} ./images/OrigVsAdjImm.png
   ---
@@ -327,7 +348,7 @@ The effects on the packaged demographics are modest, for two reasons. The fertil
   Original immigration rates vs. adjusted immigration rates to make fixed steady-state population distribution
   ```
 
-  We begin with 2023 population data and use the population transition matrix {eq}`EqPopLOMstatmat2` to age it to the start year of the model (e.g., 2024 or 2025). We then use {eq}`EqPopLOMstatmat2` to generate the transition path of the population distribution over the time period of the model. {numref}`Figure %s <FigPopDistPath>` shows the progression from the 2023 population data to the fixed steady-state at period $t=120$. The time path of the growth rate of the economically active population $\tilde{g}_{n,t}$ is shown in {numref}`Figure %s <FigPopDistPath>`.
+  We begin with 2024 population data and use the population transition matrix {eq}`EqPopLOMstatmat2` to age it to the start year of the model (e.g., 2024 or 2025). We then use {eq}`EqPopLOMstatmat2` to generate the transition path of the population distribution over the time period of the model. {numref}`Figure %s <FigPopDistPath>` shows the progression from the 2024 population data to the fixed steady-state at period $t=120$. The time path of the growth rate of the economically active population $\tilde{g}_{n,t}$ is shown in {numref}`Figure %s <FigPopDistPath>`.
 
   ```{figure} ./images/pop_distribution.png
   ---
@@ -338,11 +359,10 @@ The effects on the packaged demographics are modest, for two reasons. The fertil
   ```
 
   ```{code-cell} ipython3
-  :tags: ["hide-input", "remove-output"]
+  :tags: ["hide-input", "remove-output", "skip-execution"]
   import os
   import ogcore.demographics as demog
   import matplotlib.pyplot as plt
-  YEAR_TO_PLOT = 2023
   plot_path = os.path.join(os.path.abspath(''), 'images')
   fig = pp.plot_pop_growth(
       p,

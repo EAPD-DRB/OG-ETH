@@ -1,14 +1,11 @@
 .. _calibrate:
 
-Main Calibration Functions
+Demographics, Earnings and the Calibration Class
 =================================================
-
-**calibrate.py classes, methods, and modules**
 
 ogeth.calibrate
 ------------------------------------------
 
-.. currentmodule:: ogeth.calibrate
-
-.. autoclass:: Calibration
-  :members: get_dict
+.. automodule:: ogeth.calibrate
+  :members: Calibration, demographic_params, demographic_gradients,
+    demographic_rates

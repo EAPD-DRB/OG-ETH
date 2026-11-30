@@ -68,7 +68,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Output-Consumption Bridge" href="input_output.html" />
-    <link rel="prev" title="Main Calibration Functions" href="calibrate.html" />
+    <link rel="prev" title="Demographics, Earnings and the Calibration Class" href="calibrate.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -229,11 +229,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="public_api.html">API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -455,7 +455,18 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.income">ogeth.income</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.earnings_age_factor"><code class="docutils literal notranslate"><span class="pre">earnings_age_factor()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.employment_ratio"><code class="docutils literal notranslate"><span class="pre">employment_ratio()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.get_e_interp"><code class="docutils literal notranslate"><span class="pre">get_e_interp()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.hours_employed"><code class="docutils literal notranslate"><span class="pre">hours_employed()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.implied_group_shares"><code class="docutils literal notranslate"><span class="pre">implied_group_shares()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.interpolate_usa_e"><code class="docutils literal notranslate"><span class="pre">interpolate_usa_e()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.load_ogusa_e"><code class="docutils literal notranslate"><span class="pre">load_ogusa_e()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.nta_labor_income"><code class="docutils literal notranslate"><span class="pre">nta_labor_income()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.per_hour_earnings"><code class="docutils literal notranslate"><span class="pre">per_hour_earnings()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.scale_groups_to_shares"><code class="docutils literal notranslate"><span class="pre">scale_groups_to_shares()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.wealth_share_targets"><code class="docutils literal notranslate"><span class="pre">wealth_share_targets()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.wid_group_shares"><code class="docutils literal notranslate"><span class="pre">wid_group_shares()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -474,26 +485,52 @@
 <p><strong>income.py modules</strong></p>
 <section id="module-ogeth.income">
 <span id="ogeth-income"></span><h2>ogeth.income<a class="headerlink" href="#module-ogeth.income" title="Link to this heading">#</a></h2>
-<p>Lifetime earnings profiles for OG-ETH.</p>
-<p>The ability matrix e starts from the OG-USA profiles, which are estimated
-on US micro data, and is reshaped with Ethiopian data along its two
-dimensions: over age with the National Transfer Accounts (NTA) labor
-income profile per worker, as an Ethiopia-to-United-States ratio; and
-across lifetime-income groups so that the income shares the matrix
-implies equal the World Inequality Database (WID) pre-tax income shares
-for Ethiopia. A caller can pass other target shares, or a single Gini
-coefficient to tilt the groups to instead.</p>
+<p>Lifetime earnings profiles (the ability matrix e) for OG-ETH: the OG-USA
+profiles reshaped over age with NTA labor income per hour and across groups
+to WID pre-tax income shares (earnings.md).</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.earnings_age_factor">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">earnings_age_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ages</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#earnings_age_factor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.earnings_age_factor" title="Link to this definition">#</a></dt>
+<dd><p>Ethiopia-to-US ratio of labor income per hour by age, each normalized
+over REFERENCE_AGES; held from OLDEST_MEASURED_AGE (earnings.md).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ages</strong> (<em>Numpy array</em>) – model ages, length S</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>multiplicative age factor, length S</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>factor (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.employment_ratio">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">employment_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">country</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ages</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#employment_ratio"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.employment_ratio" title="Link to this definition">#</a></dt>
+<dd><p>ILOSTAT employment-to-population ratio interpolated to single ages.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>country</strong> (<em>str</em>) – “ETH” or “US”</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – data year</p></li>
+<li><p><strong>ages</strong> (<em>Numpy array</em>) – ages to interpolate to</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>employed share of the population at each age</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ratio (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="ogeth.income.get_e_interp">
-<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">get_e_interp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">E</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">S</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">age_wgts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_shares</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gini_to_match</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#get_e_interp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.get_e_interp" title="Link to this definition">#</a></dt>
-<dd><p>Build the OG-ETH ability matrix from the OG-USA profiles.</p>
-<p>The OG-USA matrix is interpolated onto the model’s age and group grid
-and multiplied by the NTA-based age factor. The gaps between the
-lifetime-income groups are then set in one of two ways: to reproduce
-target income shares by group (by default the WID pre-tax income
-shares for Ethiopia), or to reproduce a single target Gini
-coefficient. The result is scaled so that the population-weighted
-average ability is one.</p>
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">get_e_interp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">E</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">S</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">age_wgts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#get_e_interp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.get_e_interp" title="Link to this definition">#</a></dt>
+<dd><p>Build the OG-ETH ability matrix from the OG-USA profiles (earnings.md).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -501,25 +538,191 @@ average ability is one.</p>
 <li><p><strong>S</strong> (<em>int</em>) – number of model periods in a lifetime</p></li>
 <li><p><strong>J</strong> (<em>int</em>) – number of lifetime-income groups</p></li>
 <li><p><strong>lambdas</strong> (<em>Numpy array</em>) – population share of each group, length J</p></li>
-<li><p><strong>age_wgts</strong> (<em>Numpy array</em>) – steady-state population distribution,
-either the joint distribution over age and group, size (S, J),
-or the age distribution alone, length S</p></li>
-<li><p><strong>group_shares</strong> (<em>Numpy array</em>) – target income share of each group,
-length J; None uses the WID shares for Ethiopia</p></li>
-<li><p><strong>gini_to_match</strong> (<em>float</em>) – target Gini coefficient; when given, the
-groups are tilted to this Gini instead of to income shares</p></li>
-<li><p><strong>plot_path</strong> (<em>str</em>) – directory to save a plot of the profiles to</p></li>
+<li><p><strong>age_wgts</strong> (<em>Numpy array</em>) – population distribution, (S, J)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><dl class="simple">
-<dt>ability matrix scaled so that the</dt><dd><p>population-weighted average is 1, size (S, J)</p>
+<dt>ability matrix with weighted mean</dt><dd><p>1, size (S, J)</p>
 </dd>
 </dl>
 </p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>emat_new_scaled (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.hours_employed">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">hours_employed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">country</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ages</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#hours_employed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.hours_employed" title="Link to this definition">#</a></dt>
+<dd><p>Mean weekly hours of the employed by age (band midpoints; 65+ at 67).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>country</strong> (<em>str</em>) – “ETH” or “US”</p></li>
+<li><p><strong>ages</strong> (<em>Numpy array</em>) – ages to evaluate at</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>weekly hours of an employed person</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>hours (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.implied_group_shares">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">implied_group_shares</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">age_wgts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#implied_group_shares"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.implied_group_shares" title="Link to this definition">#</a></dt>
+<dd><p>Income share of each group implied by e at equal labor supply.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e</strong> (<em>Numpy array</em>) – ability matrix, size (S, J)</p></li>
+<li><p><strong>age_wgts</strong> (<em>Numpy array</em>) – joint population distribution, size (S, J)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>implied income share of each group, length J</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>shares (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.interpolate_usa_e">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">interpolate_usa_e</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_usa</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambdas_usa</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">E</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">S</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambdas</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#interpolate_usa_e"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.interpolate_usa_e" title="Link to this definition">#</a></dt>
+<dd><p>Map the OG-USA ability matrix onto the model’s age and group grid.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_usa</strong> (<em>Numpy array</em>) – OG-USA ability matrix, size (80, 10)</p></li>
+<li><p><strong>lambdas_usa</strong> (<em>Numpy array</em>) – OG-USA group shares, length 10</p></li>
+<li><p><strong>E</strong> (<em>int</em>) – age at which agents become economically active</p></li>
+<li><p><strong>S</strong> (<em>int</em>) – number of model periods in a lifetime</p></li>
+<li><p><strong>lambdas</strong> (<em>Numpy array</em>) – model group shares, length J</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>OG-USA profiles on the model grid, size (S, J)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>e_base (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.load_ogusa_e">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">load_ogusa_e</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#load_ogusa_e"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.load_ogusa_e" title="Link to this definition">#</a></dt>
+<dd><p>OG-USA ability matrix (80, 10) and lifetime-income group shares.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.nta_labor_income">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">nta_labor_income</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">country</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ages</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#nta_labor_income"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.nta_labor_income" title="Link to this definition">#</a></dt>
+<dd><p>NTA smoothed labor income per capita at single ages (held past the end).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>country</strong> (<em>str</em>) – “ETH” or “US”</p></li>
+<li><p><strong>ages</strong> (<em>Numpy array</em>) – ages to interpolate to</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>labor income per capita at each age</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>income (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.per_hour_earnings">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">per_hour_earnings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">country</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ages</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#per_hour_earnings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.per_hour_earnings" title="Link to this definition">#</a></dt>
+<dd><p>Labor income per hour worked by age: per-worker income over weekly
+hours of the employed (labor supply n is hours, so e is pay per hour).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>country</strong> (<em>str</em>) – “ETH” or “US”</p></li>
+<li><p><strong>ages</strong> (<em>Numpy array</em>) – ages to evaluate at</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>labor income per hour worked by age</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>earnings (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.scale_groups_to_shares">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">scale_groups_to_shares</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">age_wgts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_shares</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#scale_groups_to_shares"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.scale_groups_to_shares" title="Link to this definition">#</a></dt>
+<dd><p>Rescale each group’s profile so implied income shares hit the targets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e</strong> (<em>Numpy array</em>) – ability matrix, size (S, J)</p></li>
+<li><p><strong>age_wgts</strong> (<em>Numpy array</em>) – joint population distribution, size (S, J)</p></li>
+<li><p><strong>group_shares</strong> (<em>Numpy array</em>) – target shares, length J (normalized)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>rescaled ability matrix, size (S, J)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>e_scaled (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.wealth_share_targets">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">wealth_share_targets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">country</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ETH'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.005</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#wealth_share_targets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.wealth_share_targets" title="Link to this definition">#</a></dt>
+<dd><p>WID wealth share of each group, floored and rescaled to sum to one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lambdas</strong> (<em>Numpy array</em>) – population share of each group, length J</p></li>
+<li><p><strong>country</strong> (<em>str</em>) – “ETH” or “US”</p></li>
+<li><p><strong>floor</strong> (<em>float</em>) – smallest share any group is asked to hold</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>target wealth share of each group, length J</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>shares (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.income.wid_group_shares">
+<span class="sig-prename descclassname"><span class="pre">ogeth.income.</span></span><span class="sig-name descname"><span class="pre">wid_group_shares</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">country</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sptincj992'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/income.html#wid_group_shares"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.income.wid_group_shares" title="Link to this definition">#</a></dt>
+<dd><p>WID share of each lifetime-income group, of pre-tax income by default.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>country</strong> (<em>str</em>) – “ETH” or “US”</p></li>
+<li><p><strong>lambdas</strong> (<em>Numpy array</em>) – population share of each group, length J</p></li>
+<li><p><strong>variable</strong> (<em>str</em>) – WID series (see wid_cumulative_shares)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>share of each group, length J</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>shares (Numpy array)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -563,7 +766,7 @@ groups are tilted to this Gini instead of to income shares</p></li>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Main Calibration Functions</p>
+        <p class="prev-next-title">Demographics, Earnings and the Calibration Class</p>
       </div>
     </a>
     <a class="right-next"
@@ -594,7 +797,18 @@ groups are tilted to this Gini instead of to income shares</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.income">ogeth.income</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.earnings_age_factor"><code class="docutils literal notranslate"><span class="pre">earnings_age_factor()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.employment_ratio"><code class="docutils literal notranslate"><span class="pre">employment_ratio()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.get_e_interp"><code class="docutils literal notranslate"><span class="pre">get_e_interp()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.hours_employed"><code class="docutils literal notranslate"><span class="pre">hours_employed()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.implied_group_shares"><code class="docutils literal notranslate"><span class="pre">implied_group_shares()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.interpolate_usa_e"><code class="docutils literal notranslate"><span class="pre">interpolate_usa_e()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.load_ogusa_e"><code class="docutils literal notranslate"><span class="pre">load_ogusa_e()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.nta_labor_income"><code class="docutils literal notranslate"><span class="pre">nta_labor_income()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.per_hour_earnings"><code class="docutils literal notranslate"><span class="pre">per_hour_earnings()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.scale_groups_to_shares"><code class="docutils literal notranslate"><span class="pre">scale_groups_to_shares()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.wealth_share_targets"><code class="docutils literal notranslate"><span class="pre">wealth_share_targets()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.income.wid_group_shares"><code class="docutils literal notranslate"><span class="pre">wid_group_shares()</span></code></a></li>
 </ul>
 </li>
 </ul>

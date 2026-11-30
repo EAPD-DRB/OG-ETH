@@ -224,11 +224,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../content/api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../content/api/calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../content/api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../content/api/macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../content/api/utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../content/api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../content/api/utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -407,11 +407,8 @@
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">ogeth.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">CONS_DICT</span><span class="p">,</span> <span class="n">PROD_DICT</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">norm</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span>
 
 
 <span class="n">CUR_DIR</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
@@ -425,30 +422,17 @@
 <span class="sd">    Read the packaged Ethiopia SAM file.</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        pd.DataFrame | None: parsed SAM table, or None if unavailable</span>
+<span class="sd">        pd.DataFrame: parsed SAM table</span>
 <span class="sd">    """</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">sam</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span>
-            <span class="n">sam_path</span><span class="p">,</span>
-            <span class="n">index_col</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-            <span class="n">thousands</span><span class="o">=</span><span class="s2">","</span><span class="p">,</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">how</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
-
-        <span class="c1"># First column is descriptive text, not SAM values</span>
-        <span class="n">label_col</span> <span class="o">=</span> <span class="n">sam</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">value_cols</span> <span class="o">=</span> <span class="n">sam</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">label_col</span><span class="p">)</span>
-
-        <span class="c1"># Convert only SAM value columns to numeric</span>
-        <span class="n">sam</span><span class="p">[</span><span class="n">value_cols</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">sam</span><span class="p">[</span><span class="n">value_cols</span><span class="p">]</span>
-            <span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span>
-            <span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">sam</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to read packaged SAM file: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="kc">None</span></div>
+    <span class="n">sam</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">sam_path</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">thousands</span><span class="o">=</span><span class="s2">","</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">how</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
+    <span class="c1"># first column is labels; the rest are values</span>
+    <span class="n">value_cols</span> <span class="o">=</span> <span class="n">sam</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">sam</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">sam</span><span class="p">[</span><span class="n">value_cols</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">sam</span><span class="p">[</span><span class="n">value_cols</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">sam</span></div>
 
 
 
@@ -456,20 +440,17 @@
 <a class="viewcode-back" href="../../content/api/input_output.html#ogeth.input_output.get_alpha_c">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_alpha_c</span><span class="p">(</span><span class="n">sam</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cons_dict</span><span class="o">=</span><span class="n">CONS_DICT</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Calibrate the alpha_c vector, showing the shares of household</span>
-<span class="sd">    expenditures for each consumption category</span>
+<span class="sd">    Household expenditure share of each consumption good (alpha_c).</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        sam (pd.DataFrame): SAM file</span>
-<span class="sd">        cons_dict (dict): Dictionary of consumption categories</span>
+<span class="sd">        sam (pd.DataFrame): SAM table</span>
+<span class="sd">        cons_dict (dict): consumption goods to SAM accounts</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        alpha_c (dict): Dictionary of shares of household expenditures</span>
+<span class="sd">        alpha_c (dict): expenditure share by good</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">sam</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">sam</span> <span class="o">=</span> <span class="n">read_SAM</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">sam</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"SAM data is unavailable. Cannot compute alpha_c."</span><span class="p">)</span>
 
     <span class="n">hh_cols</span> <span class="o">=</span> <span class="p">[</span>
         <span class="s2">"hhd-r1"</span><span class="p">,</span>
@@ -502,39 +483,31 @@
 <a class="viewcode-back" href="../../content/api/input_output.html#ogeth.input_output.get_io_matrix">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_io_matrix</span><span class="p">(</span><span class="n">sam</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cons_dict</span><span class="o">=</span><span class="n">CONS_DICT</span><span class="p">,</span> <span class="n">prod_dict</span><span class="o">=</span><span class="n">PROD_DICT</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Calibrate the io_matrix array.  This array relates the share of each</span>
-<span class="sd">    production category in each consumption category</span>
+<span class="sd">    Share of each industry in each consumption good (io_matrix; firms.md).</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        sam (pd.DataFrame): SAM file</span>
-<span class="sd">        cons_dict (dict): Dictionary of consumption categories</span>
-<span class="sd">        prod_dict (dict): Dictionary of production categories</span>
+<span class="sd">        sam (pd.DataFrame): SAM table</span>
+<span class="sd">        cons_dict (dict): consumption goods to SAM accounts</span>
+<span class="sd">        prod_dict (dict): industries to SAM accounts</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        io_df (pd.DataFrame): Dataframe of io_matrix</span>
+<span class="sd">        io_df (pd.DataFrame): goods by industries, rows sum to one</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">sam</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">sam</span> <span class="o">=</span> <span class="n">read_SAM</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">sam</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-            <span class="s2">"SAM data is unavailable. Cannot compute io_matrix."</span>
-        <span class="p">)</span>
-    <span class="c1"># Create initial matrix as dataframe of 0's to fill in</span>
+    <span class="c1"># goods x industries, filled below</span>
     <span class="n">io_dict</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">prod_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
         <span class="n">io_dict</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">cons_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span>
     <span class="n">io_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">io_dict</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">cons_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
-    <span class="c1"># Fill in the matrix</span>
-    <span class="c1"># Note, each cell in the SAM represents a payment from the columns</span>
-    <span class="c1"># account to the row account</span>
-    <span class="c1"># We are thus going to take the consumption categories from rows and</span>
-    <span class="c1"># the production categories from columns</span>
+    <span class="c1"># a SAM cell is a payment from the column account to the row account:</span>
+    <span class="c1"># goods from rows, industries from columns</span>
     <span class="k">for</span> <span class="n">ck</span><span class="p">,</span> <span class="n">cv</span> <span class="ow">in</span> <span class="n">cons_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="k">for</span> <span class="n">pk</span><span class="p">,</span> <span class="n">pv</span> <span class="ow">in</span> <span class="n">prod_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">io_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">io_df</span><span class="o">.</span><span class="n">index</span> <span class="o">==</span> <span class="n">ck</span><span class="p">,</span> <span class="n">pk</span><span class="p">]</span> <span class="o">=</span> <span class="n">sam</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
                 <span class="n">sam</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">cv</span><span class="p">),</span> <span class="n">pv</span>
             <span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="c1"># change from levels to share (where each row sums to one)</span>
+    <span class="c1"># levels to shares (rows sum to one)</span>
     <span class="n">io_df</span> <span class="o">=</span> <span class="n">io_df</span><span class="o">.</span><span class="n">div</span><span class="p">(</span><span class="n">io_df</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">io_df</span></div>

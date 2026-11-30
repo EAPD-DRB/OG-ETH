@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Macro Parameter Estimation Functions &#8212; OG-ETH</title>
+    <title>Macroeconomic and Fiscal Parameters &#8212; OG-ETH</title>
   
   
   
@@ -67,7 +67,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Calibration Utilities" href="utils.html" />
+    <link rel="next" title="Utilities" href="utils.html" />
     <link rel="prev" title="Output-Consumption Bridge" href="input_output.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -229,11 +229,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="public_api.html">API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -444,7 +444,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Macro Parameter Estimation Functions</h1>
+    <h1>Macroeconomic and Fiscal Parameters</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -455,7 +455,14 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.macro_params">ogeth.macro_params</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.get_macro_params"><code class="docutils literal notranslate"><span class="pre">get_macro_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.baseline_params"><code class="docutils literal notranslate"><span class="pre">baseline_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.external_debt_path"><code class="docutils literal notranslate"><span class="pre">external_debt_path()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.family_transfers_ss"><code class="docutils literal notranslate"><span class="pre">family_transfers_ss()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.market_r_gov_shift_path"><code class="docutils literal notranslate"><span class="pre">market_r_gov_shift_path()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.remittance_eta"><code class="docutils literal notranslate"><span class="pre">remittance_eta()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.spending_paths"><code class="docutils literal notranslate"><span class="pre">spending_paths()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.statutory_tax_params"><code class="docutils literal notranslate"><span class="pre">statutory_tax_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.transfer_eta"><code class="docutils literal notranslate"><span class="pre">transfer_eta()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -469,34 +476,151 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="macro-parameter-estimation-functions">
-<span id="macro-params"></span><h1>Macro Parameter Estimation Functions<a class="headerlink" href="#macro-parameter-estimation-functions" title="Link to this heading">#</a></h1>
+  <section id="macroeconomic-and-fiscal-parameters">
+<span id="macro-params"></span><h1>Macroeconomic and Fiscal Parameters<a class="headerlink" href="#macroeconomic-and-fiscal-parameters" title="Link to this heading">#</a></h1>
 <p><strong>macro_params.py modules</strong></p>
 <section id="module-ogeth.macro_params">
 <span id="ogeth-macro-params"></span><h2>ogeth.macro_params<a class="headerlink" href="#module-ogeth.macro_params" title="Link to this heading">#</a></h2>
-<p>This module uses data from World Bank WDI, World Bank Quarterly Public
-Sector Debt (QPSD) database, the IMF, and UN ILO to find values for
-parameters for the OG-ETH model that rely on macro data for calibration.</p>
+<p>Macroeconomic and fiscal parameters for OG-ETH, from the national accounts,
+fiscal tables and other sources documented in the calibration chapters.
+To look up the latest World Bank values when updating the calibration, see
+scripts/world_bank_values.py.</p>
 <dl class="py function">
-<dt class="sig sig-object py" id="ogeth.macro_params.get_macro_params">
-<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">get_macro_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_start_date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">datetime.datetime(1947,</span> <span class="pre">1,</span> <span class="pre">1,</span> <span class="pre">0,</span> <span class="pre">0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_end_date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">datetime.datetime(2025,</span> <span class="pre">12,</span> <span class="pre">31,</span> <span class="pre">0,</span> <span class="pre">0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">country_iso</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ETH'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">update_from_api</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">imf_data_year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">imf_data_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#get_macro_params"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.get_macro_params" title="Link to this definition">#</a></dt>
-<dd><p>Compute values of parameters that are derived from macro data</p>
+<dt class="sig sig-object py" id="ogeth.macro_params.baseline_params">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">baseline_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#baseline_params"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.baseline_params" title="Link to this definition">#</a></dt>
+<dd><p>The parameters update_baseline.py writes into the packaged JSON.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>p</strong> (<em>Specifications</em>) – model parameters with the packaged demographics</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>ready for Specifications.update_specifications</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.macro_params.external_debt_path">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">external_debt_path</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#external_debt_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.external_debt_path" title="Link to this definition">#</a></dt>
+<dd><p>External debt over Y (alpha_D_ext) by year: DSA path, then to zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>alpha_D_ext path</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.macro_params.family_transfers_ss">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">family_transfers_ss</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#family_transfers_ss"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.family_transfers_ss" title="Link to this definition">#</a></dt>
+<dd><p>Steady-state net family transfers, shares of the model’s output Y.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(S, J), each column summing to zero</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Numpy array</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.macro_params.market_r_gov_shift_path">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">market_r_gov_shift_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r_gov_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_gov_DY2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debt_ratio_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_ss</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#market_r_gov_shift_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.market_r_gov_shift_path" title="Link to this definition">#</a></dt>
+<dd><p>r_gov_shift path putting r_gov on market_rate_targets (macro.md).</p>
+<p>The debt premium is centred on debt_ratio_ss; r is held at r_ss.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data_start_date</strong> (<em>datetime</em>) – start date for data</p></li>
-<li><p><strong>data_end_date</strong> (<em>datetime</em>) – end date for data</p></li>
-<li><p><strong>country_iso</strong> (<em>str</em>) – ISO code for country</p></li>
-<li><p><strong>imf_data_year</strong> (<em>int</em><em> | </em><em>None</em>) – IMF target year override. Defaults to
-data_end_date.year when None.</p></li>
-<li><p><strong>imf_data_path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – optional path to save IMF CSV data</p></li>
+<li><p><strong>r_gov_scale</strong> (<em>scalar</em>) – pass-through of the market return</p></li>
+<li><p><strong>r_gov_DY2</strong> (<em>scalar</em>) – curvature of the debt-elastic premium</p></li>
+<li><p><strong>debt_ratio_ss</strong> (<em>scalar</em>) – long-run debt anchor (model units)</p></li>
+<li><p><strong>r_ss</strong> (<em>scalar</em>) – steady-state market return</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>dictionary of parameter values</p>
+<dd class="field-even"><p>r_gov_shift path, one value per year to 2036 plus the long run</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>macro_parameters (dict)</p>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.macro_params.remittance_eta">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">remittance_eta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">omega_SS</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambdas</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#remittance_eta"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.remittance_eta" title="Link to this definition">#</a></dt>
+<dd><p>Allocation matrix distributing aggregate remittances across households.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>omega_SS</strong> (<em>array_like</em>) – steady-state population, (S, J)</p></li>
+<li><p><strong>lambdas</strong> (<em>array_like</em>) – group population shares, poorest first</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(S, J), sums to one; per capita within groups</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>eta_RM (Numpy array)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.macro_params.spending_paths">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">spending_paths</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#spending_paths"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.spending_paths" title="Link to this definition">#</a></dt>
+<dd><p>Spending ratios, FY2024/25 outturn and FY2025/26 budget, held (macro.md).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>alpha_G, alpha_T, alpha_I, alpha_FA, length FISCAL_PATH_LENGTH</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.macro_params.statutory_tax_params">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">statutory_tax_params</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#statutory_tax_params"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.statutory_tax_params" title="Link to this definition">#</a></dt>
+<dd><p>Income-tax function parameters from the statutory schedules.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><dl class="simple">
+<dt>tax_func_type, etr_params, mtrx_params, mtry_params,</dt><dd><p>mean_income_data</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.macro_params.transfer_eta">
+<span class="sig-prename descclassname"><span class="pre">ogeth.macro_params.</span></span><span class="sig-name descname"><span class="pre">transfer_eta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">omega_SS</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_age</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/macro_params.html#transfer_eta"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.macro_params.transfer_eta" title="Link to this definition">#</a></dt>
+<dd><p>Allocation matrix eta of aggregate transfers, by programme, (S, J).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>omega_SS</strong> (<em>array_like</em>) – population distribution, (S, J)</p></li>
+<li><p><strong>first_age</strong> (<em>int</em>) – age of the first model age (OG-Core’s E)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(S, J), sums to one</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Numpy array</p>
 </dd>
 </dl>
 </dd></dl>
@@ -548,7 +672,7 @@ data_end_date.year when None.</p></li>
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Calibration Utilities</p>
+        <p class="prev-next-title">Utilities</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -571,7 +695,14 @@ data_end_date.year when None.</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.macro_params">ogeth.macro_params</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.get_macro_params"><code class="docutils literal notranslate"><span class="pre">get_macro_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.baseline_params"><code class="docutils literal notranslate"><span class="pre">baseline_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.external_debt_path"><code class="docutils literal notranslate"><span class="pre">external_debt_path()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.family_transfers_ss"><code class="docutils literal notranslate"><span class="pre">family_transfers_ss()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.market_r_gov_shift_path"><code class="docutils literal notranslate"><span class="pre">market_r_gov_shift_path()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.remittance_eta"><code class="docutils literal notranslate"><span class="pre">remittance_eta()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.spending_paths"><code class="docutils literal notranslate"><span class="pre">spending_paths()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.statutory_tax_params"><code class="docutils literal notranslate"><span class="pre">statutory_tax_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.macro_params.transfer_eta"><code class="docutils literal notranslate"><span class="pre">transfer_eta()</span></code></a></li>
 </ul>
 </li>
 </ul>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Main Calibration Functions &#8212; OG-ETH</title>
+    <title>Demographics, Earnings and the Calibration Class &#8212; OG-ETH</title>
   
   
   
@@ -229,11 +229,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="public_api.html">API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Main Calibration Functions</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -444,7 +444,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Main Calibration Functions</h1>
+    <h1>Demographics, Earnings and the Calibration Class</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -454,8 +454,14 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth-calibrate">ogeth.calibrate</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.Calibration"><code class="docutils literal notranslate"><span class="pre">Calibration</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.calibrate">ogeth.calibrate</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.Calibration"><code class="docutils literal notranslate"><span class="pre">Calibration</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.Calibration.get_dict"><code class="docutils literal notranslate"><span class="pre">Calibration.get_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.demographic_gradients"><code class="docutils literal notranslate"><span class="pre">demographic_gradients()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.demographic_params"><code class="docutils literal notranslate"><span class="pre">demographic_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.demographic_rates"><code class="docutils literal notranslate"><span class="pre">demographic_rates()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -469,15 +475,81 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="main-calibration-functions">
-<span id="calibrate"></span><h1>Main Calibration Functions<a class="headerlink" href="#main-calibration-functions" title="Link to this heading">#</a></h1>
-<p><strong>calibrate.py classes, methods, and modules</strong></p>
-<section id="ogeth-calibrate">
-<h2>ogeth.calibrate<a class="headerlink" href="#ogeth-calibrate" title="Link to this heading">#</a></h2>
+  <section id="demographics-earnings-and-the-calibration-class">
+<span id="calibrate"></span><h1>Demographics, Earnings and the Calibration Class<a class="headerlink" href="#demographics-earnings-and-the-calibration-class" title="Link to this heading">#</a></h1>
+<section id="module-ogeth.calibrate">
+<span id="ogeth-calibrate"></span><h2>ogeth.calibrate<a class="headerlink" href="#module-ogeth.calibrate" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="ogeth.calibrate.Calibration">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ogeth.calibrate.</span></span><span class="sig-name descname"><span class="pre">Calibration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">macro_data_start_year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">datetime.datetime(1947,</span> <span class="pre">1,</span> <span class="pre">1,</span> <span class="pre">0,</span> <span class="pre">0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">macro_data_end_year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">datetime.datetime(2024,</span> <span class="pre">12,</span> <span class="pre">31,</span> <span class="pre">0,</span> <span class="pre">0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demographic_data_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">update_from_api</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#Calibration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.Calibration" title="Link to this definition">#</a></dt>
-<dd><p>OG-ETH calibration class</p>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ogeth.calibrate.</span></span><span class="sig-name descname"><span class="pre">Calibration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">update_from_api</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demographic_data_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#Calibration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.Calibration" title="Link to this definition">#</a></dt>
+<dd><p>The parameters OG-ETH rebuilds from data, in the form the OG-Core
+country models share. With <code class="docutils literal notranslate"><span class="pre">update_from_api=False</span></code> (the default) it
+rebuilds nothing: the packaged JSON already holds the calibration.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="ogeth.calibrate.Calibration.get_dict">
+<span class="sig-name descname"><span class="pre">get_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#Calibration.get_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.Calibration.get_dict" title="Link to this definition">#</a></dt>
+<dd><p>The rebuilt parameters, for Specifications.update_specifications.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.calibrate.demographic_gradients">
+<span class="sig-prename descclassname"><span class="pre">ogeth.calibrate.</span></span><span class="sig-name descname"><span class="pre">demographic_gradients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">E</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">S</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g_y_annual</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/home/runner/work/OG-ETH/OG-ETH/ogeth/data/demographic_gradients_ETH.csv'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/home/runner/work/OG-ETH/OG-ETH/ogeth/data/demographic_fertility_age_offsets.csv'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">general_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/home/runner/work/OG-ETH/OG-ETH/ogeth/data/demographic_general_gradient.csv'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#demographic_gradients"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.demographic_gradients" title="Link to this definition">#</a></dt>
+<dd><p>Income gradients in fertility and mortality, in OG-Core’s units.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>E</strong> (<em>int</em>) – age at which agents become economically active</p></li>
+<li><p><strong>S</strong> (<em>int</em>) – number of model periods in a lifetime</p></li>
+<li><p><strong>g_y_annual</strong> (<em>float</em>) – annual growth of income per head</p></li>
+<li><p><strong>rates</strong> (<em>dict</em>) – output of <code class="docutils literal notranslate"><span class="pre">demographic_rates</span></code>; None takes p = 0
+and the census-year gradients</p></li>
+<li><p><strong>path</strong> (<em>str</em>) – the library’s tables</p></li>
+<li><p><strong>offset_path</strong> (<em>str</em>) – the library’s tables</p></li>
+<li><p><strong>general_path</strong> (<em>str</em>) – the library’s tables</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>fert_gradient, mort_gradient, infmort_gradient</dt><dd><p>for get_pop_objs</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gradients (dict)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.calibrate.demographic_params">
+<span class="sig-prename descclassname"><span class="pre">ogeth.calibrate.</span></span><span class="sig-name descname"><span class="pre">demographic_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">download_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#demographic_params"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.demographic_params" title="Link to this definition">#</a></dt>
+<dd><p>Rebuild the demographics (UN data, income gradients) and the earnings
+matrix e. The allocations and fiscal paths that depend on them come
+from macro_params.baseline_params (update_baseline.py).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>p</strong> (<em>OG-Core Specifications object</em>) – model parameters</p></li>
+<li><p><strong>download_path</strong> (<em>str</em>) – directory to save the demographic data to</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>OG-Core demographic parameters and e</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.calibrate.demographic_rates">
+<span class="sig-prename descclassname"><span class="pre">ogeth.calibrate.</span></span><span class="sig-name descname"><span class="pre">demographic_rates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">E</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">S</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">download_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#demographic_rates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.demographic_rates" title="Link to this definition">#</a></dt>
+<dd><p>OG-Core’s fertility and mortality rates on get_pop_objs’ rows (from
+start_year - 2, held to T + S rows), to convert the gradients.</p>
 </dd></dl>
 
 </section>
@@ -549,8 +621,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth-calibrate">ogeth.calibrate</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.Calibration"><code class="docutils literal notranslate"><span class="pre">Calibration</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.calibrate">ogeth.calibrate</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.Calibration"><code class="docutils literal notranslate"><span class="pre">Calibration</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.Calibration.get_dict"><code class="docutils literal notranslate"><span class="pre">Calibration.get_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.demographic_gradients"><code class="docutils literal notranslate"><span class="pre">demographic_gradients()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.demographic_params"><code class="docutils literal notranslate"><span class="pre">demographic_params()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.calibrate.demographic_rates"><code class="docutils literal notranslate"><span class="pre">demographic_rates()</span></code></a></li>
 </ul>
 </li>
 </ul>

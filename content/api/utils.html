@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Calibration Utilities &#8212; OG-ETH</title>
+    <title>Utilities &#8212; OG-ETH</title>
   
   
   
@@ -68,7 +68,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Calibration of Household Preference Parameters" href="../calibration/households.html" />
-    <link rel="prev" title="Macro Parameter Estimation Functions" href="macro_params.html" />
+    <link rel="prev" title="Macroeconomic and Fiscal Parameters" href="macro_params.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -229,11 +229,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="public_api.html">API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -444,7 +444,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Calibration Utilities</h1>
+    <h1>Utilities</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -454,11 +454,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth-utils">ogeth.utils</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.utils.CustomHttpAdapter"><code class="docutils literal notranslate"><span class="pre">CustomHttpAdapter</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.utils.CustomHttpAdapter.init_poolmanager"><code class="docutils literal notranslate"><span class="pre">CustomHttpAdapter.init_poolmanager()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.utils">ogeth.utils</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.utils.is_connected"><code class="docutils literal notranslate"><span class="pre">is_connected()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -472,43 +469,17 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="calibration-utilities">
-<span id="utils"></span><h1>Calibration Utilities<a class="headerlink" href="#calibration-utilities" title="Link to this heading">#</a></h1>
-<p><strong>utils.py modules</strong></p>
-<section id="ogeth-utils">
-<h2>ogeth.utils<a class="headerlink" href="#ogeth-utils" title="Link to this heading">#</a></h2>
-<dl class="py class">
-<dt class="sig sig-object py" id="ogeth.utils.CustomHttpAdapter">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ogeth.utils.</span></span><span class="sig-name descname"><span class="pre">CustomHttpAdapter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/utils.html#CustomHttpAdapter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.utils.CustomHttpAdapter" title="Link to this definition">#</a></dt>
-<dd><p>Transport adapter for UN Data Portal SSL quirk.</p>
-<p>The UN Data Portal server doesn’t support “RFC 5746 secure
-renegotiation”. This causes an error when the client is using
-OpenSSL 3, which enforces that standard by default. The fix is to
-create a custom SSL context that allows for legacy connections.
-See <cite>get_legacy_session()</cite>, which should be used instead of
-<cite>requests()</cite> directly.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="ogeth.utils.CustomHttpAdapter.init_poolmanager">
-<span class="sig-name descname"><span class="pre">init_poolmanager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">connections</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxsize</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/utils.html#CustomHttpAdapter.init_poolmanager"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.utils.CustomHttpAdapter.init_poolmanager" title="Link to this definition">#</a></dt>
-<dd><p>Initializes a urllib3 PoolManager.</p>
-<p>This method should not be called from user code, and is only
-exposed for use when subclassing the
-<code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPAdapter</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>connections</strong> – The number of urllib3 connection pools to cache.</p></li>
-<li><p><strong>maxsize</strong> – The maximum number of connections to save in the pool.</p></li>
-<li><p><strong>block</strong> – Block when no free connections are available.</p></li>
-<li><p><strong>pool_kwargs</strong> – Extra keyword arguments used to initialize the Pool Manager.</p></li>
-</ul>
-</dd>
-</dl>
+  <section id="utilities">
+<span id="utils"></span><h1>Utilities<a class="headerlink" href="#utilities" title="Link to this heading">#</a></h1>
+<section id="module-ogeth.utils">
+<span id="ogeth-utils"></span><h2>ogeth.utils<a class="headerlink" href="#module-ogeth.utils" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.utils.is_connected">
+<span class="sig-prename descclassname"><span class="pre">ogeth.utils.</span></span><span class="sig-name descname"><span class="pre">is_connected</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/utils.html#is_connected"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.utils.is_connected" title="Link to this definition">#</a></dt>
+<dd><p>True if the internet is reachable.</p>
 </dd></dl>
 
-</dd></dl>
-
-<span class="target" id="module-ogeth.utils"></span></section>
+</section>
 </section>
 
     <script type="text/x-thebe-config">
@@ -547,7 +518,7 @@ exposed for use when subclassing the
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Macro Parameter Estimation Functions</p>
+        <p class="prev-next-title">Macroeconomic and Fiscal Parameters</p>
       </div>
     </a>
     <a class="right-next"
@@ -577,11 +548,8 @@ exposed for use when subclassing the
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth-utils">ogeth.utils</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.utils.CustomHttpAdapter"><code class="docutils literal notranslate"><span class="pre">CustomHttpAdapter</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.utils.CustomHttpAdapter.init_poolmanager"><code class="docutils literal notranslate"><span class="pre">CustomHttpAdapter.init_poolmanager()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.utils">ogeth.utils</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.utils.is_connected"><code class="docutils literal notranslate"><span class="pre">is_connected()</span></code></a></li>
 </ul>
 </li>
 </ul>

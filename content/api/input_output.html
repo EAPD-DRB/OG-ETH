@@ -67,7 +67,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Macro Parameter Estimation Functions" href="macro_params.html" />
+    <link rel="next" title="Macroeconomic and Fiscal Parameters" href="macro_params.html" />
     <link rel="prev" title="Life-cycle productivity profiles" href="income.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -229,11 +229,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="public_api.html">API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -479,17 +479,16 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="ogeth.input_output.get_alpha_c">
 <span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">get_alpha_c</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sam</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cons_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'Durables':</span> <span class="pre">['cmetl',</span> <span class="pre">'cmach',</span> <span class="pre">'coman',</span> <span class="pre">'ccons'],</span> <span class="pre">'Energy</span> <span class="pre">and</span> <span class="pre">extraction':</span> <span class="pre">['cmine',</span> <span class="pre">'cfore',</span> <span class="pre">'cchem',</span> <span class="pre">'cnmet'],</span> <span class="pre">'Food':</span> <span class="pre">['cmaiz',</span> <span class="pre">'crice',</span> <span class="pre">'cocer',</span> <span class="pre">'cpuls',</span> <span class="pre">'coils',</span> <span class="pre">'croot',</span> <span class="pre">'cvege',</span> <span class="pre">'csugr',</span> <span class="pre">'ctoba',</span> <span class="pre">'ccott',</span> <span class="pre">'cfrui',</span> <span class="pre">'ccoff',</span> <span class="pre">'cocrp',</span> <span class="pre">'ccatt',</span> <span class="pre">'cpoul',</span> <span class="pre">'coliv',</span> <span class="pre">'cfish',</span> <span class="pre">'cfood',</span> <span class="pre">'cbeve'],</span> <span class="pre">'Non-durables':</span> <span class="pre">['ctext',</span> <span class="pre">'cwood'],</span> <span class="pre">'Services':</span> <span class="pre">['ctrad',</span> <span class="pre">'ctran',</span> <span class="pre">'chotl',</span> <span class="pre">'ccomm',</span> <span class="pre">'cfsrv',</span> <span class="pre">'creal',</span> <span class="pre">'cbsrv',</span> <span class="pre">'cpadm',</span> <span class="pre">'ceduc',</span> <span class="pre">'cheal',</span> <span class="pre">'cosrv',</span> <span class="pre">'celec',</span> <span class="pre">'cwatr']}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#get_alpha_c"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.get_alpha_c" title="Link to this definition">#</a></dt>
-<dd><p>Calibrate the alpha_c vector, showing the shares of household
-expenditures for each consumption category</p>
+<dd><p>Household expenditure share of each consumption good (alpha_c).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sam</strong> (<em>pd.DataFrame</em>) – SAM file</p></li>
-<li><p><strong>cons_dict</strong> (<em>dict</em>) – Dictionary of consumption categories</p></li>
+<li><p><strong>sam</strong> (<em>pd.DataFrame</em>) – SAM table</p></li>
+<li><p><strong>cons_dict</strong> (<em>dict</em>) – consumption goods to SAM accounts</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dictionary of shares of household expenditures</p>
+<dd class="field-even"><p>expenditure share by good</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>alpha_c (dict)</p>
@@ -500,18 +499,17 @@ expenditures for each consumption category</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="ogeth.input_output.get_io_matrix">
 <span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">get_io_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sam</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cons_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'Durables':</span> <span class="pre">['cmetl',</span> <span class="pre">'cmach',</span> <span class="pre">'coman',</span> <span class="pre">'ccons'],</span> <span class="pre">'Energy</span> <span class="pre">and</span> <span class="pre">extraction':</span> <span class="pre">['cmine',</span> <span class="pre">'cfore',</span> <span class="pre">'cchem',</span> <span class="pre">'cnmet'],</span> <span class="pre">'Food':</span> <span class="pre">['cmaiz',</span> <span class="pre">'crice',</span> <span class="pre">'cocer',</span> <span class="pre">'cpuls',</span> <span class="pre">'coils',</span> <span class="pre">'croot',</span> <span class="pre">'cvege',</span> <span class="pre">'csugr',</span> <span class="pre">'ctoba',</span> <span class="pre">'ccott',</span> <span class="pre">'cfrui',</span> <span class="pre">'ccoff',</span> <span class="pre">'cocrp',</span> <span class="pre">'ccatt',</span> <span class="pre">'cpoul',</span> <span class="pre">'coliv',</span> <span class="pre">'cfish',</span> <span class="pre">'cfood',</span> <span class="pre">'cbeve'],</span> <span class="pre">'Non-durables':</span> <span class="pre">['ctext',</span> <span class="pre">'cwood'],</span> <span class="pre">'Services':</span> <span class="pre">['ctrad',</span> <span class="pre">'ctran',</span> <span class="pre">'chotl',</span> <span class="pre">'ccomm',</span> <span class="pre">'cfsrv',</span> <span class="pre">'creal',</span> <span class="pre">'cbsrv',</span> <span class="pre">'cpadm',</span> <span class="pre">'ceduc',</span> <span class="pre">'cheal',</span> <span class="pre">'cosrv',</span> <span class="pre">'celec',</span> <span class="pre">'cwatr']}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prod_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'Energy':</span> <span class="pre">['aelec'],</span> <span class="pre">'Primary':</span> <span class="pre">['amaiz',</span> <span class="pre">'arice',</span> <span class="pre">'aocer',</span> <span class="pre">'apuls',</span> <span class="pre">'aoils',</span> <span class="pre">'aroot',</span> <span class="pre">'avege',</span> <span class="pre">'asugr',</span> <span class="pre">'atoba',</span> <span class="pre">'acott',</span> <span class="pre">'afrui',</span> <span class="pre">'acoff',</span> <span class="pre">'aocrp',</span> <span class="pre">'acatt',</span> <span class="pre">'apoul',</span> <span class="pre">'aoliv',</span> <span class="pre">'afore',</span> <span class="pre">'afish',</span> <span class="pre">'amine'],</span> <span class="pre">'Secondary</span> <span class="pre">Ex</span> <span class="pre">Energy':</span> <span class="pre">['afood',</span> <span class="pre">'abeve',</span> <span class="pre">'atext',</span> <span class="pre">'awood',</span> <span class="pre">'achem',</span> <span class="pre">'anmet',</span> <span class="pre">'ametl',</span> <span class="pre">'amach',</span> <span class="pre">'aoman',</span> <span class="pre">'awatr',</span> <span class="pre">'acons'],</span> <span class="pre">'Tertiary':</span> <span class="pre">['atrad',</span> <span class="pre">'atran',</span> <span class="pre">'ahotl',</span> <span class="pre">'acomm',</span> <span class="pre">'afsrv',</span> <span class="pre">'areal',</span> <span class="pre">'absrv',</span> <span class="pre">'apadm',</span> <span class="pre">'aeduc',</span> <span class="pre">'aheal',</span> <span class="pre">'aosrv']}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#get_io_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.get_io_matrix" title="Link to this definition">#</a></dt>
-<dd><p>Calibrate the io_matrix array.  This array relates the share of each
-production category in each consumption category</p>
+<dd><p>Share of each industry in each consumption good (io_matrix; firms.md).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sam</strong> (<em>pd.DataFrame</em>) – SAM file</p></li>
-<li><p><strong>cons_dict</strong> (<em>dict</em>) – Dictionary of consumption categories</p></li>
-<li><p><strong>prod_dict</strong> (<em>dict</em>) – Dictionary of production categories</p></li>
+<li><p><strong>sam</strong> (<em>pd.DataFrame</em>) – SAM table</p></li>
+<li><p><strong>cons_dict</strong> (<em>dict</em>) – consumption goods to SAM accounts</p></li>
+<li><p><strong>prod_dict</strong> (<em>dict</em>) – industries to SAM accounts</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dataframe of io_matrix</p>
+<dd class="field-even"><p>goods by industries, rows sum to one</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>io_df (pd.DataFrame)</p>
@@ -525,10 +523,10 @@ production category in each consumption category</p>
 <dd><p>Read the packaged Ethiopia SAM file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>parsed SAM table, or None if unavailable</p>
+<dd class="field-odd"><p>parsed SAM table</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>pd.DataFrame | None</p>
+<dd class="field-even"><p>pd.DataFrame</p>
 </dd>
 </dl>
 </dd></dl>
@@ -580,7 +578,7 @@ production category in each consumption category</p>
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Macro Parameter Estimation Functions</p>
+        <p class="prev-next-title">Macroeconomic and Fiscal Parameters</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

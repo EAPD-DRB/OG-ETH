@@ -232,11 +232,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -487,16 +487,17 @@
 <td><p><a class="reference external" href="https://www.python.org/downloads/release/python-3129/"><img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-blue.svg" /></a> <a class="reference external" href="https://www.python.org/downloads/release/python-3137/"><img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-blue.svg" /></a> <a class="reference external" href="https://pypi.org/project/ogeth/"><img alt="PyPI Latest Release" src="https://img.shields.io/pypi/v/ogeth.svg" /></a> <a class="reference external" href="https://pypi.org/project/ogeth/"><img alt="PyPI Downloads" src="https://img.shields.io/pypi/dm/ogeth.svg?label=PyPI%20downloads" /></a></p></td>
 </tr>
 <tr class="row-even"><td><p>Testing</p></td>
-<td><p><img alt="example event parameter" src="https://github.com/EAPD-DRB/OG-ETH/actions/workflows/build_and_test.yml/badge.svg?branch=main" /> <img alt="example event parameter" src="https://github.com/EAPD-DRB/OG-ETH/actions/workflows/deploy_docs.yml/badge.svg?branch=main" /> <img alt="example event parameter" src="https://github.com/EAPD-DRB/OG-ETH/actions/workflows/check_format.yml/badge.svg?branch=main" /> <a class="reference external" href="https://codecov.io/gh/EAPD-DRB/OG-ETH"><img alt="Codecov" src="https://codecov.io/gh/EAPD-DRB/OG-ETH/branch/main/graph/badge.svg" /></a></p></td>
+<td><p><img alt="example event parameter" src="https://github.com/EAPD-DRB/OG-ETH/actions/workflows/build_and_test.yml/badge.svg?branch=main" /> <img alt="example event parameter" src="https://github.com/EAPD-DRB/OG-ETH/actions/workflows/deploy_docs.yml/badge.svg?branch=main" /> <img alt="example event parameter" src="https://github.com/EAPD-DRB/OG-ETH/actions/workflows/check_ruff.yml/badge.svg?branch=main" /> <a class="reference external" href="https://codecov.io/gh/EAPD-DRB/OG-ETH"><img alt="Codecov" src="https://codecov.io/gh/EAPD-DRB/OG-ETH/branch/main/graph/badge.svg" /></a></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH"><code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code></a> is a package that provides code and data to calibrate an overlapping-generations (OG) model to the economy of Ethiopia (ETH), the code of which is hosted on GitHub at <a class="github reference external" href="https://github.com/EAPD-DRB/OG-ETH">EAPD-DRB/OG-ETH</a>. <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> uses as a dependency the <a class="reference external" href="https://pslmodels.github.io/OG-Core/"><code class="docutils literal notranslate"><span class="pre">OG-Core</span></code></a> package, which contains the core theory and logic of a general OG model. The <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> calibration package and the <code class="docutils literal notranslate"><span class="pre">OG-Core</span></code> theory and logic make the model that allows for dynamic general equilibrium analysis of federal fiscal policy in Ethiopia. The model output focuses on changes in macroeconomic aggregates (GDP, investment, consumption), wages, interest rates, and the stream of tax revenues over time. This documentation of the <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> package contains the following major sections, which are regularly updated.</p>
+<p><a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH"><code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code></a> is a package that provides code and data to calibrate an overlapping-generations (OG) model to the economy of Ethiopia (ETH), the code of which is hosted on GitHub at <a class="github reference external" href="https://github.com/EAPD-DRB/OG-ETH">EAPD-DRB/OG-ETH</a>. <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> uses as a dependency the <a class="reference external" href="https://pslmodels.github.io/OG-Core/"><code class="docutils literal notranslate"><span class="pre">OG-Core</span></code></a> package, which contains the core theory and logic of a general OG model. The <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> calibration package and the <code class="docutils literal notranslate"><span class="pre">OG-Core</span></code> theory and logic make the model that allows for dynamic general equilibrium analysis of fiscal policy in Ethiopia. The model output focuses on changes in macroeconomic aggregates (GDP, investment, consumption), wages, interest rates, and the stream of tax revenues over time. This documentation of the <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> package contains the following major sections, which are regularly updated.</p>
 <ul class="simple">
 <li><p>Contributing to <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code> API</p></li>
 <li><p>Calibration</p></li>
+<li><p>UN Tutorial</p></li>
 <li><p>References</p></li>
 <li><p>Citations of <code class="docutils literal notranslate"><span class="pre">OG-ETH</span></code></p></li>
 </ul>
@@ -506,7 +507,7 @@
 </section>
 <section id="disclaimer">
 <span id="sec-disclaimer"></span><h2>Disclaimer<a class="headerlink" href="#disclaimer" title="Link to this heading">#</a></h2>
-<p>The model is continuously under development. Users will be notified through <a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH/pulls?q=is%3Apr+is%3Aclosed">closed PR threads</a> and through the <a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH/releases">release notes</a> what changes have been implemented. The package will have released versions, which will be checked against existing code prior to release. Stay tuned for an upcoming release!</p>
+<p>The model is continuously under development. Users will be notified through <a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH/pulls?q=is%3Apr+is%3Aclosed">closed PR threads</a> and through the <a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH/releases">release notes</a> what changes have been implemented. The package will have released versions, which will be checked against existing code prior to release.</p>
 </section>
 <section id="citing-og-eth">
 <span id="sec-citingogeth"></span><h2>Citing OG-ETH<a class="headerlink" href="#citing-og-eth" title="Link to this heading">#</a></h2>

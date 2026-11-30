@@ -231,11 +231,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -457,7 +457,6 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#average-household-income">Average household income</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#footnotes">Footnotes</a></li>
 </ul>
             </nav>
         </div>
@@ -471,21 +470,10 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="matching-labor-wealth-and-income-moments">
 <span id="chap-matchinglwi"></span><h1>Matching Labor, Wealth, and Income Moments<a class="headerlink" href="#matching-labor-wealth-and-income-moments" title="Link to this heading">#</a></h1>
-<p>As we note in Chapter <a class="reference internal" href="earnings.html#chap-lfearn"><span class="std std-ref">Lifetime Earnings Profiles</span></a>, we match the Gini coefficient of the income distribution through our calibration of the lifecyle productivity profile.  With survey data on hours worked by age, we can adjust the <span class="math notranslate nohighlight">\(\chi^n_s\)</span> parameter to match the lifecycle profile of labor supply. The <span class="math notranslate nohighlight">\(\beta^j\)</span> and <span class="math notranslate nohighlight">\(\chi^b_j\)</span> parameters can be used to match the distribution of wealth given survey or administrative data describing its distribution.</p>
+<p>The calibration matches the distributions of income, labor and wealth with these parameters.  The lifetime productivity profiles <span class="math notranslate nohighlight">\(e_{j,s}\)</span> match the World Inequality Database’s income shares for the seven lifetime-income groups (<a class="reference internal" href="earnings.html#chap-lfearn"><span class="std std-ref">Lifetime Earnings Profiles</span></a>); the disutility of labor <span class="math notranslate nohighlight">\(\chi^n_s\)</span> matches hours worked per person by age (the 2021 Labour Force and Migration Survey, with the decline from 65 from the 2021/22 panel survey) through age 68; and one discount factor for every group sets the long-run return to the world rate, with the WID wealth shares as a check rather than a target (<a class="reference internal" href="households.html#chap-householdcalib"><span class="std std-ref">Calibration of Household Preference Parameters</span></a>).</p>
 <section id="average-household-income">
 <span id="seclwi-avghhinc"></span><h2>Average household income<a class="headerlink" href="#average-household-income" title="Link to this heading">#</a></h2>
-<p>We use the average household income parameter (<code class="docutils literal notranslate"><span class="pre">mean_income_data</span></code>) to map the tax functions in country currency to model units. The World Bank reported that Ethiopia had “a per capita gross national income of $1,020” in Fiscal Year 2023/2024.<a class="footnote-reference brackets" href="#wb-avginc" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> This is equivalent to 157,845 ETB using the Nov. 17, 2025 exchange rate.</p>
-</section>
-<section id="footnotes">
-<span id="seclwi-footnotes"></span><h2>Footnotes<a class="headerlink" href="#footnotes" title="Link to this heading">#</a></h2>
-<p>The following are the footnotes for this section.</p>
-<hr class="footnotes docutils" />
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="wb-avginc" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>See <a class="reference external" href="https://www.worldbank.org/en/country/ethiopia/overview">https://www.worldbank.org/en/country/ethiopia/overview</a>, accessed Nov. 17, 2025.</p>
-</aside>
-</aside>
+<p>We use the average household income parameter (<code class="docutils literal notranslate"><span class="pre">mean_income_data</span></code>) to map the tax functions in country currency to model units.  It is household income per adult in FY2024/25, about 310,000 birr: rebased GDP per adult times the household-income share of GDP in the model. The derivation is in <a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a>.</p>
 </section>
 </section>
 
@@ -556,7 +544,6 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#average-household-income">Average household income</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#footnotes">Footnotes</a></li>
 </ul>
   </nav></div>
 

@@ -231,11 +231,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -315,6 +315,37 @@
 
 
 
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://colab.research.google.com/github/EAPD-DRB/OG-ETH/blob/main/docs/book/content/calibration/macro.md" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on Colab"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="Colab logo" src="../../_static/images/logo_colab.png">
+  </span>
+<span class="btn__text-container">Colab</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
 <div class="dropdown dropdown-source-buttons">
   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
     <i class="fab fa-github"></i>
@@ -367,6 +398,23 @@
     <i class="fas fa-download"></i>
   </button>
   <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/content/calibration/macro.ipynb" target="_blank"
+   class="btn btn-sm btn-download-notebook-button dropdown-item"
+   title="Download notebook file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-code"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
       
       
       
@@ -456,7 +504,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-vintage-and-refresh-policy">Calibration vintage and refresh policy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-vintage-and-refresh-policy">Calibration vintage and refresh policy</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gdp-basis-the-rebased-national-accounts">GDP basis: the rebased national accounts</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#economic-assumptions">Economic Assumptions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#open-economy-parameters">Open Economy Parameters</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foreign-holding-of-government-debt-in-the-initial-period">Foreign holding of government debt in the initial period</a></li>
@@ -467,14 +518,14 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#government-debt-spending-and-transfers">Government Debt, Spending and Transfers</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#government-debt">Government Debt</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#debt-contracted-abroad">Debt contracted abroad</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#interest-rates-on-government-debt">Interest rates on government debt</a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#aggregate-transfers">Aggregate transfers</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#government-expenditures">Government expenditures</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foreign-aid">Foreign aid</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#two-baselines-history-anchored-and-program">Two baselines: history-anchored and program</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-program-scenario-the-program-path-and-the-transition">The program scenario: the program path and the transition</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-baseline">The baseline</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#initial-household-wealth">Initial household wealth</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#remittances">Remittances</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#level">Level</a></li>
@@ -484,7 +535,7 @@
 </li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#steady-state-validation">Steady-state validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation">Validation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#footnotes">Footnotes</a></li>
 </ul>
             </nav>
@@ -501,11 +552,20 @@
 <span id="chap-macrocalib"></span><h1>Calibration of Macroeconomic Parameters<a class="headerlink" href="#calibration-of-macroeconomic-parameters" title="Link to this heading">#</a></h1>
 <section id="calibration-vintage-and-refresh-policy">
 <h2>Calibration vintage and refresh policy<a class="headerlink" href="#calibration-vintage-and-refresh-policy" title="Link to this heading">#</a></h2>
-<p>The macroeconomic parameters below are calibrated to Ethiopian fiscal year <strong>2024/25</strong> (Ethiopian FY runs 8 July–7 July, so FY2024/25 ended 7 July 2025), which is the OG-ETH model start year of 2025.  This is the first full-year vintage that reflects the July 2024 exchange-rate float, and it materially changes the debt block relative to the pre-float FY2023/24 numbers used in earlier calibrations.</p>
-<p>Following the approach used in the sibling models OG-PHL and OG-IDN, only parameters whose documented source is genuinely a live data feed are refreshed when <code class="docutils literal notranslate"><span class="pre">Calibration(update_from_api=True)</span></code> runs.  For OG-ETH that is <code class="docutils literal notranslate"><span class="pre">g_y_annual</span></code> (World Bank WDI) and <code class="docutils literal notranslate"><span class="pre">gamma</span></code> (UN ILOSTAT).  Every other parameter on this page is a documented, point-in-time value held in <a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH/blob/main/ogeth/ogeth_default_parameters.json"><code class="docutils literal notranslate"><span class="pre">ogeth_default_parameters.json</span></code></a> so that a live update cannot silently overwrite a value sourced from a report table or a national statistical office.  In particular the World Bank Quarterly Public Sector Debt pull and the IMF Government Finance Statistics pull are switched off (the QPSD database has no Ethiopia coverage, and the IMF SDMX endpoint returns only 2002-vintage data for Ethiopia).</p>
-<blockquote>
-<div><p><strong>A note on GDP rebasing.</strong>  All ratios on this page sit on Ethiopia’s 2015/16-base national accounts.  The Ministry of Planning and Development and the IMF program both schedule a national-accounts rebasing for late 2026 (base year 2024/25 or 2025/26).  Because services are widely thought to be undermeasured, the rebasing is expected to raise the nominal-GDP level, which would mechanically shrink every ratio here (debt/GDP, transfers/GDP, government consumption/GDP, the effective consumption-tax rate).  The calibration should be revisited once the rebased accounts are published.</p>
-</div></blockquote>
+<p>The macroeconomic parameters below are calibrated to Ethiopian fiscal year <strong>2024/25</strong> (Ethiopian FY runs 8 July–7 July, so FY2024/25 ended 7 July 2025), which is the OG-ETH model start year of 2025.  This is the first full-year vintage that reflects the July 2024 exchange-rate float.</p>
+<p>Every parameter on this page is a documented, point-in-time value held in <a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH/blob/main/ogeth/ogeth_default_parameters.json"><code class="docutils literal notranslate"><span class="pre">ogeth_default_parameters.json</span></code></a>; nothing is refreshed from an online source when the model runs.  To update the calibration, <code class="docutils literal notranslate"><span class="pre">scripts/world_bank_values.py</span></code> looks up the latest World Bank value of productivity growth and prints it next to the packaged one, and <code class="docutils literal notranslate"><span class="pre">scripts/derive_sourced_values.py</span></code> reproduces the values derived from the data files in <code class="docutils literal notranslate"><span class="pre">ogeth/data</span></code>; a new value is adopted by editing the JSON and documenting its source.</p>
+<section id="gdp-basis-the-rebased-national-accounts">
+<span id="sec-rebasing"></span><h3>GDP basis: the rebased national accounts<a class="headerlink" href="#gdp-basis-the-rebased-national-accounts" title="Link to this heading">#</a></h3>
+<p>Every ratio to GDP in this calibration is to Ethiopia’s <strong>rebased</strong> national accounts.  In November 2026 the Ministry of National Strategy (formerly the Ministry of Planning and Development), with IMF technical assistance, moved the base year from 2015/16 to <strong>2024/25</strong> (2017 EFY), adopted the 2008 System of National Accounts and ISIC Rev. 5, and widened coverage using the 2025 agricultural and economic-establishment censuses, the integrated household survey, 37 federal and all regional state-owned enterprises, non-profit institutions and digital finance (<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../OGETH_references.html#id99" title="Ministry of National Strategy. High level report: 2017 efy gdp rebasing. a new, larger and more complete measure of ethiopia's economy. Technical Report, Federal Democratic Republic of Ethiopia, Ministry of National Strategy, Addis Ababa, November 2026.">Ministry of National Strategy, 2026</a>]</span>).  FY2024/25 nominal GDP went from 15,094 to <strong>24,031 billion birr</strong> (USD 126.5 to 201.4 billion at the NBE’s average rate of 119.3; Table 2), and FY2025/26 (preliminary) is <strong>31,934 billion birr</strong> (Table 5).  The report’s text also gives 31.86 and 31.97 trillion for FY2025/26; we use Table 5’s figure because it is the sum of the table’s components and the denominator of the report’s own sector shares.  The figures used here are in <code class="docutils literal notranslate"><span class="pre">ogeth/data/mons_rebased_gdp_fy2024_25.csv</span></code>.  Nothing real changed overnight: the economy was always that large, and the old series did not see about 37 percent of it.</p>
+<p>What the rebasing does to a calibration depends on the numerator:</p>
+<ul class="simple">
+<li><p><strong>Fiscal flows and stocks in birr, and balance-of-payments flows in dollars, keep their numerators.</strong>  Their rebased ratio is the published ratio times old GDP over new GDP of the same year: 15,094/24,031 = 0.628 for FY2024/25 and 19,268/31,934 = 0.603 for FY2025/26 (<code class="docutils literal notranslate"><span class="pre">macro_params.rebase_factors</span></code>).  The IMF tables are kept exactly as published (on the old base) and converted in code, so every number remains traceable to its table.  The baseline uses the FY2024/25 outturn and the FY2025/26 budget, each converted with its own year’s factor; the external-debt path is the FY2024/25 stock moved with the DSA’s ratios (<a class="reference internal" href="#sec-externaldebt"><span class="std std-ref">Debt contracted abroad</span></a>).  Public debt falls from 50.5 to 31.7 percent of GDP on the program’s wide perimeter, or from 43.3 to 27.2 percent for general government (below); tax revenue from 7.8 to 4.9 percent.</p></li>
+<li><p><strong>National-accounts components were revised in their numerators too</strong>, so they are not rescaled but taken from the rebased accounts directly (<span class="bibtex-citation" id="id2">[<a class="reference internal" href="../OGETH_references.html#id99" title="Ministry of National Strategy. High level report: 2017 efy gdp rebasing. a new, larger and more complete measure of ethiopia's economy. Technical Report, Federal Democratic Republic of Ethiopia, Ministry of National Strategy, Addis Ababa, November 2026.">Ministry of National Strategy, 2026</a>]</span>, Table 4, FY2024/25): private consumption 64.4 percent of GDP (80.9 on the old base; households 61.6 and non-profit institutions serving households 2.8), gross capital formation <strong>35.3</strong> percent (20.1), government consumption 4.7 percent (5.8) and net exports −4.4 percent (−6.9).  The rebased net exports agree with the IMF’s balance-of-payments goods-and-services balance over rebased GDP (−4.5).</p></li>
+<li><p><strong>Growth rates and household surveys are unaffected</strong>: hours, earnings and wealth distributions, demographics and productivity growth do not depend on the GDP level.  The rebased back series for 2016–2024 has not been published, so <code class="docutils literal notranslate"><span class="pre">g_y_annual</span></code> stays on the old-base growth rates.</p></li>
+<li><p><strong>Capital stocks are rebuilt on the rebased investment.</strong>  The Penn World Table and the IMF capital-stock dataset are built on the old accounts, and the rebased accounts revise investment up far more than GDP: 35.3 against 20.1 percent of GDP in FY2024/25, which the Ministry attributes to fuller coverage of fixed capital formation from the economic-establishment census and regional state-owned enterprises.  The old accounts had investment at 35–38 percent of GDP in 2013–2017, falling to 20 percent by FY2024/25, so the undercount built up after the old base year.  We rebuild the total stock by perpetual inventory from PWT 11.0’s investment and GDP at constant national prices, add the investment the old accounts missed, phased in linearly from FY2015/16, and scale PWT’s 2023 ratio of net capital stock to GDP, both at current national prices (<span class="pasted-text">2.37</span> of old-base GDP), by the revised over the unrevised stock-output ratio (<code class="docutils literal notranslate"><span class="pre">scripts/derive_sourced_values.py</span></code>).  The inventory runs in units of old-base GDP, so the missed investment is measured there too: rebased investment, 35.3 percent of rebased GDP, is 56.2 percent of old-base GDP, so the gap is <span class="pasted-text">36.1</span> points of old-base GDP in FY2024/25 rather than the 15.2-point difference between the two published shares (<code class="docutils literal notranslate"><span class="pre">scripts/derive_sourced_values.py</span></code>); the resulting stock is then converted to rebased GDP like every other ratio.  Total capital is <strong><span class="pasted-text">2.19</span></strong> times GDP, in a range of 1.39 (no revision before FY2024/25: the old-base stock rolled forward, over the larger rebased GDP) to 2.94 (the gap in every year since 1970); phasing in from 2019 or 2011 gives 2.00 or 2.42.  Public capital is the IMF ICSD general-government stock at current prices, <span class="pasted-text">0.840</span> of old-base GDP in 2019 (the ratio at domestic current prices, matching the total stock), a stock of accumulated budget spending in birr that converts like other fiscal stocks (<span class="pasted-text">0.528</span> of rebased GDP), so private capital is <span class="pasted-text">1.66</span>.  The stocks remain the calibration’s provisional element until the Ministry publishes capital stocks or back series, and the capital-output ratio is reported as an outcome rather than targeted (<a class="reference internal" href="#sec-validation"><span class="std std-ref">Validation</span></a>).</p></li>
+</ul>
+<p>The calibration also uses GDP <strong>at market prices</strong>, the basis of every published ratio.  OG-Core’s output <span class="math notranslate nohighlight">\(Y\)</span> excludes the consumption tax (it is collected on top of the producer price), so shares OG-Core applies to its own <span class="math notranslate nohighlight">\(Y\)</span> — spending, transfers, public investment, grants, remittances, the debt ratios, initial wealth and public capital — are the data share times <span class="math notranslate nohighlight">\(1/(1-\tau^{c}\text{-revenue share}) = 1.031\)</span> (<code class="docutils literal notranslate"><span class="pre">macro_params.MODEL_PER_MARKET_GDP</span></code>), and model moments are scored over <span class="math notranslate nohighlight">\(Y\)</span> plus the consumption tax (<code class="docutils literal notranslate"><span class="pre">ogeth/targets.py</span></code>).</p>
+</section>
 </section>
 <section id="economic-assumptions">
 <h2>Economic Assumptions<a class="headerlink" href="#economic-assumptions" title="Link to this heading">#</a></h2>
@@ -516,462 +576,364 @@
 <h2>Open Economy Parameters<a class="headerlink" href="#open-economy-parameters" title="Link to this heading">#</a></h2>
 <section id="foreign-holding-of-government-debt-in-the-initial-period">
 <h3>Foreign holding of government debt in the initial period<a class="headerlink" href="#foreign-holding-of-government-debt-in-the-initial-period" title="Link to this heading">#</a></h3>
-<p>The path of foreign holding of domestic debt is endogenous, but the initial-period stock of debt held by foreign investors is exogenous.  We set <code class="docutils literal notranslate"><span class="pre">initial_foreign_debt_ratio</span> <span class="pre">=</span> <span class="pre">0.63</span></code> using the external share of public and publicly guaranteed (PPG) debt at end-June 2025 (FY2024/25).  The <a class="reference external" href="https://www.mofed.gov.et/resources/bulletin/">Ministry of Finance Public Sector Debt Statistical Bulletin No. 56</a> (Feb 2026), Table 25, reports external debt of USD 34.09 billion against total public debt of USD 53.20 billion (64.1 percent), and the <a class="reference external" href="https://www.imf.org/en/publications/cr/issues/2026/01/29/the-federal-democratic-republic-of-ethiopia-fourth-review-under-the-extended-573522">joint World Bank–IMF Debt Sustainability Analysis</a> for the fourth ECF review puts the external share at 62.9 percent of PPG debt.  The July 2024 float (the birr moved from about 57 to about 135 per US dollar) mechanically raised the birr value of external debt, so the foreign share jumped from about 45 percent (FY2023/24) to about 63 percent (FY2024/25).</p>
+<p>OG-Core’s foreign-held debt <span class="math notranslate nohighlight">\(D^f\)</span> is the part of <strong>market debt</strong>, the debt issued in the domestic market, held by non-residents; debt the government contracts abroad is modelled separately at its own interest rate (<a class="reference internal" href="#sec-externaldebt"><span class="std std-ref">Debt contracted abroad</span></a>).  General-government external debt at end-June 2025 (FY2024/25) is 31.8 percent of old-base GDP less the 7.2 points of NBE long-term foreign liabilities and Ethio Telecom external debt that the IMF’s program perimeter includes and the budget does not service, 56.8 percent of general-government gross debt of 43.3 percent (IMF World Economic Outlook, October 2026); all of it is debt contracted abroad.  Market debt is the domestic debt, 18.7 percent of old-base GDP, in birr Treasury bills and bonds held by the central bank, banks and pension funds (<span class="bibtex-citation" id="id3">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>); Ethiopia’s securities market opened to non-residents only in 2025, so <code class="docutils literal notranslate"><span class="pre">initial_foreign_debt_ratio</span></code> is 0 (<code class="docutils literal notranslate"><span class="pre">macro_params.MARKET_FOREIGN_DEBT_SHARE</span></code>).  The July 2024 float (the birr moved from about 57 to about 135 per US dollar) mechanically raised the birr value of external debt, so the external share of public debt jumped from about 45 percent (FY2023/24) to about 63 percent (FY2024/25) on the wider perimeter.</p>
 </section>
 <section id="foreign-purchases-of-newly-issued-debt">
 <h3>Foreign purchases of newly issued debt<a class="headerlink" href="#foreign-purchases-of-newly-issued-debt" title="Link to this heading">#</a></h3>
-<p>We set <span class="math notranslate nohighlight">\(\zeta_D = 0.15\)</span>, the share of newly issued government debt held by foreign creditors.  The FY2024/25 realized flow is an outlier: net external borrowing of about 1.0 percent of GDP against net domestic financing of about 0.2 percent (a foreign share above 80 percent) reflected a one-off surge of IMF and World Bank budget support combined with a debt-service standstill during the restructuring, per the <a class="reference external" href="https://documents.worldbank.org/curated/en/099060226161033684">World Bank Inclusive Growth DPO Program Document</a> (May 2026), Table 2.  Over the medium term the DSA projects net external financing falling back toward zero (and turning negative as amortization resumes) while net domestic financing shifts toward market-based instruments, so the foreign share of net new issuance settles well below the FY2024/25 outlier.  We set <span class="math notranslate nohighlight">\(\zeta_D = 0.15\)</span> as the long-run value, between that near-zero steady-state share and the concessional-external dependence that persists through the transition.  Along the program <span class="math notranslate nohighlight">\(\zeta_D\)</span> is a path: with debt falling, it is the share of each year’s debt reduction borne by external creditors, and the IMF’s external and domestic debt paths (<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 1: external 31.8 → 16.7, domestic 18.7 → 11.9 percent of GDP) put that share at 0.37, 0.62, 0.69, 1.0, 0.96 and 0.77 for FY2025/26–FY2030/31 — amortization to external creditors carries most of the adjustment — after which it returns to 0.15 (<code class="docutils literal notranslate"><span class="pre">macro_params.program_zeta_D_path</span></code>).  With the constant 0.15 the model’s external debt had fallen only to 20 percent of GDP by FY2030/31.</p>
+<p><span class="math notranslate nohighlight">\(\zeta_D\)</span> is the share of new <strong>market</strong> debt bought by non-residents, and we set it to 0, like the initial share (<code class="docutils literal notranslate"><span class="pre">macro_params.zeta_D_path</span></code>).  New borrowing abroad enters through the path of external debt instead (<a class="reference internal" href="#sec-externaldebt"><span class="std std-ref">Debt contracted abroad</span></a>): the program sets a zero limit on new non-concessional external borrowing by the government, the central bank and public enterprises, with a single capped exception for the Koysha dam (<span class="bibtex-citation" id="id4">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, continuous performance criterion), and new concessional loans are part of the DSA’s external debt path.</p>
 </section>
 <section id="foreign-holdings-of-excess-capital">
 <h3>Foreign holdings of excess capital<a class="headerlink" href="#foreign-holdings-of-excess-capital" title="Link to this heading">#</a></h3>
-<p>We set <span class="math notranslate nohighlight">\(\zeta_K = 0.16\)</span>, anchored on Ethiopia’s <strong>normalized Chinn-Ito capital-account-openness index</strong>, which is 0.162 in the 2023 vintage and flat since the 1990s (the <a class="reference external" href="https://web.pdx.edu/~ito/Chinn-Ito_website.htm">Chinn-Ito KAOPEN dataset</a>).  This places Ethiopia in the second-lowest openness bin, just above fully-closed economies and well below the investment-grade siblings OG-PHL (0.45) and OG-IDN (0.42).  It is cross-checked against the flow evidence: foreign direct investment of about USD 4.0 billion in FY2024/25 (<a class="reference external" href="https://unctad.org/publication/world-investment-report-2025">Ethiopian Investment Commission</a>) against gross fixed capital formation of about 20 percent of a roughly USD 126 billion economy implies foreign financing of new capital in the low-teens percent (about 11–16 percent depending on the window), consistent with <span class="math notranslate nohighlight">\(\zeta_K\)</span> near 0.16.  Ethiopia is a near-closed capital account: the <a class="reference external" href="https://www.imf.org/en/Publications/Annual-Report-on-Exchange-Arrangements-and-Exchange-Restrictions">IMF Annual Report on Exchange Arrangements and Exchange Restrictions</a> documents binding foreign-exchange controls until the July 2024 reform, no resident access to international portfolio markets, and only nascent foreign participation via the Ethiopian Securities Exchange (launched January 2025) and the 2024 banking-sector opening.  The value is a modest reduction from the previous 0.20, moving the model’s steady-state foreign-owned capital share toward the low level implied by Ethiopia’s international investment position.</p>
+<p><span class="math notranslate nohighlight">\(\zeta_K\)</span> is tuned to the foreign-owned share of private capital in FY2024/25, <span class="pasted-text">10.2</span> percent: the inward FDI stock at replacement cost over the private capital-output ratio of <span class="pasted-text">1.66</span> on the rebased accounts (<a class="reference internal" href="#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>).  Ethiopia publishes no international investment position.  UNCTAD’s inward FDI stock (World Investment Report 2026: USD 42.5 billion at end-2024) is essentially the cumulative IMF balance-of-payments equity inflows at historical cost, with no depreciation; the model’s foreign-owned capital is a net stock at replacement cost like its <span class="math notranslate nohighlight">\(K\)</span>, so we accumulate the same inflows by perpetual inventory at the private depreciation rate, revalued 2.5 percent a year for the dollar price of capital goods: USD <span class="pasted-text">34.0</span> billion in mid-FY2024/25, <span class="pasted-text">0.169</span> of rebased GDP (<code class="docutils literal notranslate"><span class="pre">scripts/derive_sourced_values.py</span></code>).  Unrecorded reinvested earnings bias both measures down.  The share is scored in the first transition year, where the data are, because with initial wealth anchored to the data the first-year split between domestic and foreign capital depends on <span class="math notranslate nohighlight">\(\zeta_K\)</span>.  The tuned value, <span class="pasted-text">0.185</span>, sits just above the prior from Ethiopia’s <strong>normalized Chinn-Ito capital-account-openness index</strong>, which is 0.162 in the 2023 vintage and flat since the 1990s (the <a class="reference external" href="https://web.pdx.edu/~ito/Chinn-Ito_website.htm">Chinn-Ito KAOPEN dataset</a>).  This places Ethiopia in the second-lowest openness bin, just above fully-closed economies.  Ethiopia is a near-closed capital account: the <a class="reference external" href="https://www.imf.org/en/Publications/Annual-Report-on-Exchange-Arrangements-and-Exchange-Restrictions">IMF Annual Report on Exchange Arrangements and Exchange Restrictions</a> documents binding foreign-exchange controls until the July 2024 reform, no resident access to international portfolio markets, and only nascent foreign participation via the Ethiopian Securities Exchange (launched January 2025) and the 2024 banking-sector opening.  The index locates the plausible range; the FDI stock sets the level.</p>
 </section>
 <section id="world-interest-rate">
 <h3>World interest rate<a class="headerlink" href="#world-interest-rate" title="Link to this heading">#</a></h3>
-<p>We set <code class="docutils literal notranslate"><span class="pre">world_int_rate_annual</span> <span class="pre">=</span> <span class="pre">0.063</span></code>, the required real return of foreign investors in Ethiopian capital.  In OG-Core the world rate is not a portfolio benchmark: it fixes <span class="math notranslate nohighlight">\(K^{open}\)</span>, the capital stock firms would demand at that return, and foreign capital fills a share <span class="math notranslate nohighlight">\(\zeta_K\)</span> of the gap between it and what domestic wealth finances, <span class="math notranslate nohighlight">\(K_f = \zeta_K\,(K^{open} - K_d)\)</span>.  At the 4 percent risk-free benchmark used before, <span class="math notranslate nohighlight">\(K^{open}\)</span> was about 4.5 times GDP and the model’s foreign-owned capital stock settled at 0.37 of GDP, half again the ~0.24 inward-FDI stock in the data.  Foreign direct investment in a frontier market like Ethiopia earns — and is only supplied at — a much higher return than the risk-free rate: UNCTAD’s <a class="reference external" href="https://www.imf.org/external/pubs/ft/bop/2018/pdf/18-30.pdf">World Investment Report 2018</a> measures the rate of return on inward FDI in Africa at 6.3 percent in 2017 (down from 12.3 percent in 2012).  At 6.3 percent the foreign-owned capital stock comes out near the FDI stock.  Ethiopia is a distressed sovereign (it defaulted on its single Eurobond and is still restructuring), so the “risk-free rate plus a small sovereign spread” logic used for the investment-grade siblings OG-PHL and OG-IDN does not apply to its <em>debt</em>; the sovereign’s cost of funds is calibrated separately below.</p>
+<p>We set <code class="docutils literal notranslate"><span class="pre">world_int_rate_annual</span> <span class="pre">=</span></code> <span class="pasted-text">0.04</span>, the real return foreign investors earn on direct investment in economies like Ethiopia’s.  In OG-Core the world rate is not a portfolio benchmark: it fixes <span class="math notranslate nohighlight">\(K^{open}\)</span>, the capital stock firms would demand at that return, and foreign capital fills a share <span class="math notranslate nohighlight">\(\zeta_K\)</span> of the gap between it and what domestic wealth finances, <span class="math notranslate nohighlight">\(K_f = \zeta_K\,(K^{open} - K_d)\)</span>.  Ethiopia reports almost no direct-investment income in its balance of payments (no reinvested earnings since 2005), so its own return cannot be measured.  We use its African peers instead: direct-investment income paid abroad over the average of opening and closing direct-investment liabilities, pooled over countries and the years 2015–2024 (IMF balance of payments and international investment position, <code class="docutils literal notranslate"><span class="pre">ogeth/data/imf_fdi_income_africa_peers.csv</span></code>), is 6.1 percent nominal, about <span class="pasted-text">0.04</span> real after <span class="pasted-text">2</span> percent dollar inflation (<code class="docutils literal notranslate"><span class="pre">scripts/derive_sourced_values.py</span></code>).  The firms’ return reaches it as capital builds up, by about 2035; patience is set by the owners’ long-run return (<a class="reference internal" href="households.html#chap-householdcalib"><span class="std std-ref">Calibration of Household Preference Parameters</span></a>).  Ethiopia is a distressed sovereign (it defaulted on its single Eurobond and is still restructuring), so its own cost of funds is calibrated separately below.</p>
 </section>
 </section>
 <section id="government-debt-spending-and-transfers">
 <h2>Government Debt, Spending and Transfers<a class="headerlink" href="#government-debt-spending-and-transfers" title="Link to this heading">#</a></h2>
 <section id="government-debt">
 <h3>Government Debt<a class="headerlink" href="#government-debt" title="Link to this heading">#</a></h3>
-<p>The path of government debt is endogenous, but the initial value and the steady-state (long-run) value are exogenous.  To avoid converting between model units and birr, we calibrate the initial debt-to-GDP ratio rather than the birr value of the debt.  This is the model parameter <span class="math notranslate nohighlight">\(\alpha_D\)</span>; the parameter name in <a class="reference external" href="https://github.com/EAPD-DRB/OG-ETH/blob/main/ogeth/ogeth_default_parameters.json"><code class="docutils literal notranslate"><span class="pre">ogeth_default_parameters.json</span></code></a> is <code class="docutils literal notranslate"><span class="pre">initial_debt_ratio</span></code>.</p>
-<p>We set <code class="docutils literal notranslate"><span class="pre">initial_debt_ratio</span> <span class="pre">=</span> <span class="pre">0.505</span></code>, public debt at end-June 2025 (FY2024/25) in the IMF’s fifth ECF review (<span class="bibtex-citation" id="id2">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 1).  This is a sharp increase from 35.5 percent in FY2023/24, and the increase is almost entirely valuation: the July 2024 float raised the birr value of external debt, lifting external debt from 15.8 to 31.8 percent of GDP while domestic debt fell from 19.7 to 18.7 percent.  The debt block is therefore calibrated on the post-float basis throughout.</p>
-<p>The steady-state debt-to-GDP ratio depends on the scenario (<a class="reference internal" href="#sec-scenarios"><span class="std std-ref">Two baselines: history-anchored and program</span></a>).  The packaged <strong>history-anchored baseline</strong> sets <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span> <span class="pre">=</span> <span class="pre">0.505</span></code>, the measured FY2024/25 ratio: the long-run anchor is a measurement, and OG-Core’s closure rule stabilizes debt where it starts rather than at a plan.  The <strong>program scenario</strong> sets it to 0.30, the IMF program’s medium-term path — the fifth review projects public debt declining from the FY2024/25 peak to 34.0 percent of GDP by FY2028/29 and 28.6 percent by FY2030/31 — a value below the 35 percent present-value benchmark used for weak debt-carrying-capacity countries under the IMF–World Bank debt sustainability framework, which is the constraint the program is built around.</p>
-<p>In both scenarios OG-Core’s debt-closure rule, which adjusts government consumption toward <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code>, starts at <code class="docutils literal notranslate"><span class="pre">tG1</span> <span class="pre">=</span> <span class="pre">7</span></code> (FY2031/32).  Before that the baseline holds its inputs at the FY2025/26 budget values and lets debt fall or rise as the budget identity dictates; the program scenario imposes the program’s spending, revenue, grant and interest paths for FY2024/25–FY2030/31 (model periods 0–6), so that how it gets from 0.505 to 0.30 is calibrated too (<a class="reference internal" href="#sec-programpath"><span class="std std-ref">The program scenario: the program path and the transition</span></a>).</p>
+<p>The path of government debt is endogenous, but the initial value and the steady-state (long-run) value are exogenous.  To avoid converting between model units and birr, we calibrate the initial debt-to-GDP ratio rather than the birr value of the debt.  The debt has two parts: <strong>market debt</strong>, OG-Core’s <span class="math notranslate nohighlight">\(D\)</span>, the domestic debt, whose initial ratio is <code class="docutils literal notranslate"><span class="pre">initial_debt_ratio</span></code> (0.121 in model units) and which the closure rule acts on, and <strong>debt contracted abroad</strong>, <code class="docutils literal notranslate"><span class="pre">alpha_D_ext</span></code> (0.159 in FY2024/25), at its own interest rate (<a class="reference internal" href="#sec-externaldebt"><span class="std std-ref">Debt contracted abroad</span></a>).  Together they are general-government debt, and the sovereign premium prices them together.</p>
+<p>The debt is <strong>general-government</strong> gross debt at end-June 2025 (FY2024/25): 43.3 percent of old-base GDP in the IMF’s World Economic Outlook (October 2026), <strong>27.2 percent of rebased GDP</strong> (<a class="reference internal" href="#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>), and 0.280 in the model’s output units.  That is the perimeter of the budget the model’s government runs — the revenue, spending and interest the fiscal block is calibrated to are general-government figures — while the fifth ECF review’s wider public debt, 50.5 percent of old-base GDP (31.7 rebased), adds about 7.2 points of NBE long-term foreign liabilities and Ethio Telecom external debt that the budget does not service (<span class="bibtex-citation" id="id5">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 1).  On either perimeter the jump from FY2023/24 (35.5 percent of old-base GDP) is almost entirely valuation: the July 2024 float raised the birr value of external debt.  The debt block is calibrated on the post-float basis throughout.</p>
+<p>The steady-state ratio is <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code>.  It anchors market debt, and external debt is repaid by the early 2050s, so in the long run all debt is market debt and the anchor is a ratio of all debt.  The baseline sets it to the measured FY2024/25 ratio of all general-government debt, 0.280: the long-run anchor is a measurement, and OG-Core’s closure rule stabilizes debt where it starts rather than at a plan, refinancing the falling external stock with market debt along the way.</p>
+<p>OG-Core’s debt-closure rule, which adjusts government consumption toward <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code>, starts at <code class="docutils literal notranslate"><span class="pre">tG1</span> <span class="pre">=</span> <span class="pre">7</span></code> (FY2031/32).  Before that the baseline holds its inputs at the FY2025/26 budget values and lets debt fall or rise as the budget identity dictates.</p>
+<section id="debt-contracted-abroad">
+<span id="sec-externaldebt"></span><h4>Debt contracted abroad<a class="headerlink" href="#debt-contracted-abroad" title="Link to this heading">#</a></h4>
+<p>All of Ethiopia’s general-government external debt is borrowed directly from foreign lenders, outside the domestic bond market, and OG-Core (PSLmodels/OG-Core#1279, for Issue #1125: <code class="docutils literal notranslate"><span class="pre">alpha_D_ext</span></code> and <code class="docutils literal notranslate"><span class="pre">r_D_ext_annual</span></code>) models it as a stock held abroad at its own interest rate: each year the government receives the new external borrowing that keeps the stock at its share of GDP and pays interest on it, and the interest is paid abroad.  It is not part of households’ portfolio, so it does not earn the portfolio return <span class="math notranslate nohighlight">\(r_p\)</span>; without it every unit of debt held abroad earned that return, which in the first year is far above anything Ethiopia pays on its external debt.  Most of it is concessional: IDA holds about 39 percent and official non-Paris Club creditors 31 percent, and non-official creditors hold 10 percent, chiefly the defaulted USD 1 billion Eurobond (<span class="bibtex-citation" id="id6">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, DSA).</p>
+<ul class="simple">
+<li><p><strong>The stock.</strong>  0.159 of model output in FY2024/25 (<code class="docutils literal notranslate"><span class="pre">macro_params.EXTERNAL_DEBT_RATIO</span></code>).  It moves with the public external debt ratio of the program’s debt sustainability analysis, 31.8 percent of old-base GDP in FY2024/25, 16.8 in FY2030/31, 9.2 in 2036 and 4.1 in 2045 (<span class="bibtex-citation" id="id7">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 2), as amortization outpaces new concessional loans and growth erodes the ratio.  Ethiopia’s income was 74 percent of IDA’s operational cut-off when the program was approved, and the grant element of new external borrowing stays near 47 percent to FY2044/45, so concessional terms last through the DSA horizon and end with IDA graduation after it: beyond 2045 the ratio falls to zero at its 2036–2045 pace, by the early 2050s (<code class="docutils literal notranslate"><span class="pre">macro_params.external_debt_path</span></code>).  The concessional subsidy is therefore temporary; in the steady state there is none, and all debt is market debt.</p></li>
+<li><p><strong>Its rate.</strong>  <code class="docutils literal notranslate"><span class="pre">r_D_ext_annual</span></code> is the DSA’s average nominal interest rate on all external debt, the Eurobond included, less 2 percent US inflation, with the real exchange rate held constant after the float (the model has no exchange rate, so a rate on foreign-currency debt is stated in units of output this way): <span class="math notranslate nohighlight">\(-1.3\)</span> percent real in FY2024/25 (restructuring relief), rising to 0.6 percent in FY2026/27 as the program’s IMF and blended loans are drawn and the interest relief ends, and back to about <span class="math notranslate nohighlight">\(-0.4\)</span> by FY2030/31 and <span class="math notranslate nohighlight">\(-1.1\)</span> by 2045 as IDA credits dominate (<code class="docutils literal notranslate"><span class="pre">macro_params.external_rate_path</span></code>).  This path is how the grant element enters the model: concessionality is a low interest rate on the stock, not a transfer, and <code class="docutils literal notranslate"><span class="pre">alpha_FA</span></code> holds only the budget’s cash grants (IMF Table 2b), so nothing is counted twice.</p></li>
+<li><p><strong>The premium and the closure.</strong>  OG-Core prices the debt-elastic sovereign premium on all government debt, market plus external, so its anchor is a ratio of all debt; the closure rule and <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code> act on market debt, which in the long run is all debt.  The stock is a path, so a reform that changes borrowing changes market debt only unless it also changes <code class="docutils literal notranslate"><span class="pre">alpha_D_ext</span></code>.</p></li>
+<li><p><strong>The dashboard</strong> scores total debt, <span class="math notranslate nohighlight">\(D + D^{ext}\)</span>, against the data, and counts interest on external debt in the payments abroad (<code class="docutils literal notranslate"><span class="pre">ogeth/targets.py</span></code>).</p></li>
+</ul>
+</section>
 <section id="interest-rates-on-government-debt">
 <h4>Interest rates on government debt<a class="headerlink" href="#interest-rates-on-government-debt" title="Link to this heading">#</a></h4>
 <p>We assume a wedge between the real rate of return on private capital and the real interest rate on government debt.  OG-Core models this as a scale term, a level shift, and (optionally) a debt-elastic premium:</p>
 <div class="math notranslate nohighlight" id="equation-eqn-r-gov">
-<span class="eqno">(4)<a class="headerlink" href="#equation-eqn-r-gov" title="Link to this equation">#</a></span>\[    r_{gov,t} = \max\left\{(1-\tau_{d})r_t - \mu_{d,t} + \beta_1\frac{D_t}{Y_t} + \beta_2\left(\frac{D_t}{Y_t}\right)^2,\; 0\right\}\]</div>
-<p>where <span class="math notranslate nohighlight">\(\tau_d\)</span> is the scale parameter (<code class="docutils literal notranslate"><span class="pre">r_gov_scale</span></code>), <span class="math notranslate nohighlight">\(\mu_{d,t}\)</span> is the level shift (<code class="docutils literal notranslate"><span class="pre">r_gov_shift</span></code>, a time path), and <span class="math notranslate nohighlight">\(\beta_1\)</span> (<code class="docutils literal notranslate"><span class="pre">r_gov_DY</span></code>), <span class="math notranslate nohighlight">\(\beta_2\)</span> (<code class="docutils literal notranslate"><span class="pre">r_gov_DY2</span></code>) govern the debt-elastic premium.  The scale is set to 0.245 by inverting the estimated relationship between corporate and sovereign yields in <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../OGETH_references.html#id75" title="Delong Li, Nicolas E. Magud, and Alejandro Werner. The long-run impact of sovereign yields on corporate yields in emerging markets. Journal of International Money and Finance, 130(C):, 2023. URL: https://ideas.repec.org/a/eee/jimfin/v130y2023ics0261560622001516.html, doi:10.1016/j.jimonfin.2022.1.">Li <em>et al.</em>, 2023</a>]</span> (Table 8, Column 2): we simulate corporate yields for sovereign yields between 2 and 12 percent and estimate the scale and shift that best fit these simulated data by ordinary least squares (reproduced by <code class="docutils literal notranslate"><span class="pre">ogeth.macro_params.estimate_r_gov</span></code>).  The <strong>level</strong>, however, is anchored to Ethiopia’s actual real effective interest rate on public debt rather than to the cross-country intercept, because it multiplies the whole debt stock in the government’s interest bill and so decides what primary balance the debt path requires.</p>
-<p>Ethiopia’s effective interest rate on public debt is far below the model’s return on capital.  Most of the debt is concessional external debt (new FY2024/25 commitments carried an average interest rate of 0.77 percent with a 52 percent grant element, per <a class="reference external" href="https://www.mofed.gov.et/resources/bulletin/">MoF Bulletin No. 56</a>, Table 12), and the domestic paper has carried administered rates well below inflation.  The program’s own numbers make the point: interest payments of 0.8 percent of GDP on a debt stock of 50.5 percent in FY2024/25 are a 1.6 percent nominal effective rate against a GDP deflator of 17 percent, and even by FY2030/31 the projected 5.2 percent nominal effective rate (1.5 percent of GDP on 28.6 percent debt) sits below the projected 8.6 percent deflator (<span class="bibtex-citation" id="id4">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Tables 1 and 2b).  In a real model this shows up as a <strong>negative real effective rate on the legacy debt</strong>, which is precisely what lets the program’s debt ratio fall by 22 points of GDP with primary balances that never exceed half a percent of GDP.</p>
-<p>We therefore calibrate <span class="math notranslate nohighlight">\(\mu_{d,t}\)</span> as a path.  For the program years the real effective rate that reproduces the IMF debt path given the program’s primary balances and the model’s growth follows from the debt identity: with detrended debt evolving as <span class="math notranslate nohighlight">\(d_t = \left[(1+r_{gov,t})d_{t-1} - pb_{t-1}\right]/\left(e^{g_y}(1+g_{n,t})\right)\)</span>, the implied rate is <span class="math notranslate nohighlight">\(r_{gov,t} = (d_t\,e^{g_y}(1+g_{n,t}) + pb_{t-1})/d_{t-1} - 1\)</span>, which runs from about −3.5 percent in FY2025/26 to −1.4 percent in FY2030/31 (<code class="docutils literal notranslate"><span class="pre">macro_params.implied_real_rate_on_debt</span></code>).  The calibrated <span class="math notranslate nohighlight">\(\mu_{d,t}\)</span> path puts <span class="math notranslate nohighlight">\(r_{gov}\)</span> on exactly these rates.  Whether the model can <em>follow</em> them depends on the installed OG-Core: <a class="reference internal" href="#equation-eqn-r-gov">(4)</a> clips the sovereign rate at a floor (<code class="docutils literal notranslate"><span class="pre">r_gov_floor</span></code>, a parameter since <a class="reference external" href="https://github.com/PSLmodels/OG-Core/pull/1203">PSLmodels/OG-Core#1203</a>, hard-coded at zero before it), and the example lowers the floor to −10 percent where the parameter exists so the negative program rates bind.  With the floor at zero the rate sits at zero through the program years instead, and the debt ratio declines more slowly than the program’s — to about 36 rather than 29 percent of GDP by FY2030/31 — before the closure rule takes it to target; that gap is the inflation tax on domestic debt holders and the below-market terms on external debt, which a real model with a non-negative real rate leaves out.  The project’s <code class="docutils literal notranslate"><span class="pre">uv</span></code> environment pins an OG-Core build that has the parameter (see <a class="reference internal" href="#sec-initialwealth"><span class="std std-ref">Initial household wealth</span></a>), and the results on this page use it.  After the program the rate converges linearly over four periods to a long-run 2 percent — a judgment between the still-negative program-horizon rate and the 4–5 percent the LMW intercept would imply, reflecting inflation settling at the authorities’ single-digit objective and domestic financing moving to market terms.  The steady-state <span class="math notranslate nohighlight">\(r_{gov}\)</span> of 2 percent, against a return on capital near 4.4 percent, implies a debt-stabilizing primary balance of <span class="math notranslate nohighlight">\((r_{gov}-g)/(1+g)\cdot\bar{D} \approx -1.3\)</span> percent of GDP, i.e. the steady state can run a modest primary deficit.</p>
-<p>Following OG-PHL and OG-IDN, we also turn on a <strong>debt-elastic sovereign premium</strong> — the crowding-out-via-risk channel that a distressed sovereign like Ethiopia faces but that OG-Core leaves off by default.  We use the convex form of <span class="bibtex-citation" id="id5">[]</span>, <span class="math notranslate nohighlight">\(\beta_2\left(D_t/Y_t - \bar{D}\right)^2\)</span> with <span class="math notranslate nohighlight">\(\beta_2 = 0.04\)</span>, and <strong>center it on the steady-state debt ratio</strong> <span class="math notranslate nohighlight">\(\bar{D} =\)</span> <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code> <span class="math notranslate nohighlight">\(= 0.30\)</span> so the premium is exactly zero at the target and does not move the steady state; it only prices deviations of debt from target.  Expanding the square and folding the constant into the level shift (OG-Core subtracts <code class="docutils literal notranslate"><span class="pre">r_gov_shift</span></code>) gives</p>
+<span class="eqno">(5)<a class="headerlink" href="#equation-eqn-r-gov" title="Link to this equation">#</a></span>\[    r_{gov,t} = \max\left\{(1-\tau_{d})r_t - \mu_{d,t} + \beta_1\frac{D_t}{Y_t} + \beta_2\left(\frac{D_t}{Y_t}\right)^2,\; 0\right\}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\tau_d\)</span> is the scale parameter (<code class="docutils literal notranslate"><span class="pre">r_gov_scale</span></code>), <span class="math notranslate nohighlight">\(\mu_{d,t}\)</span> is the level shift (<code class="docutils literal notranslate"><span class="pre">r_gov_shift</span></code>, a time path), and <span class="math notranslate nohighlight">\(\beta_1\)</span> (<code class="docutils literal notranslate"><span class="pre">r_gov_DY</span></code>), <span class="math notranslate nohighlight">\(\beta_2\)</span> (<code class="docutils literal notranslate"><span class="pre">r_gov_DY2</span></code>) govern the debt-elastic premium.  The scale is set to 0.245 by inverting the estimated relationship between corporate and sovereign yields in <span class="bibtex-citation" id="id8">[<a class="reference internal" href="../OGETH_references.html#id75" title="Delong Li, Nicolas E. Magud, and Alejandro Werner. The long-run impact of sovereign yields on corporate yields in emerging markets. Journal of International Money and Finance, 130(C):, 2023. URL: https://ideas.repec.org/a/eee/jimfin/v130y2023ics0261560622001516.html, doi:10.1016/j.jimonfin.2022.1.">Li <em>et al.</em>, 2023</a>]</span> (Table 8, Column 2): we simulate corporate yields for sovereign yields between 2 and 12 percent and estimate the scale and shift that best fit these simulated data by ordinary least squares (reproduced by <code class="docutils literal notranslate"><span class="pre">scripts/derive_sourced_values.py</span></code>).  The <strong>level</strong>, however, is anchored to Ethiopia’s actual real effective interest rate on public debt rather than to the cross-country intercept, because it multiplies the whole debt stock in the government’s interest bill and so decides what primary balance the debt path requires.</p>
+<p>With external debt at its own rate, <span class="math notranslate nohighlight">\(r_{gov}\)</span> is the rate on <strong>market debt</strong>, the domestic Treasury bills and bonds, and its level is the measured real rate on that debt.  The DSA publishes it: the average real interest rate on domestic debt was <span class="math notranslate nohighlight">\(-11.0\)</span> percent in FY2024/25 under financial repression (mandatory purchases of Treasury bonds at sub-market rates, ended June 2025) and rises to <span class="math notranslate nohighlight">\(-9.8\)</span>, <span class="math notranslate nohighlight">\(-5.1\)</span>, <span class="math notranslate nohighlight">\(-0.6\)</span>, 1.0, 2.6 and 3.3 percent over FY2025/26–FY2030/31 and 4.6 percent in 2036 as the legacy instruments roll over at market rates (<span class="bibtex-citation" id="id9">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, public DSA table; policy and Treasury-bill rates turned positive in real terms by 2026, ¶12).  It follows from the stock rolling over at the market rates already in place, not from future policy.  We calibrate <span class="math notranslate nohighlight">\(\mu_{d,t}\)</span> so that <span class="math notranslate nohighlight">\(r_{gov}\)</span> follows it year by year to 2036 (<code class="docutils literal notranslate"><span class="pre">macro_params.market_rate_targets</span></code>, <code class="docutils literal notranslate"><span class="pre">market_r_gov_shift_path</span></code>), and lower <code class="docutils literal notranslate"><span class="pre">r_gov_floor</span></code> to <span class="math notranslate nohighlight">\(-12\)</span> percent so the first-year rate binds.  The <strong>long-run</strong> rate is 4.7 percent, the mean of the DSA’s terms for new domestic borrowing (4.9 percent real on medium- and long-term debt, 4.5 on short-term debt, its baseline ten-year projections), which the DSA’s average domestic rate reaches by 2036.  Its 2045 value, 6.6 percent, is not used: by then the DSA has public debt down to 13.6 percent of GDP and a thin domestic market, while the model holds debt at its FY2024/25 ratio.</p>
+<p>Following OG-PHL and OG-IDN, we also turn on a <strong>debt-elastic sovereign premium</strong> — the crowding-out-via-risk channel that a distressed sovereign like Ethiopia faces but that OG-Core leaves off by default.  We use the convex form of <span class="bibtex-citation" id="id10">[<a class="reference internal" href="../OGETH_references.html#id87" title="Stephanie Schmitt-Grohé and Martín Uribe. Closing small open economy models. Journal of International Economics, 61(1):163-185, 2003.">Schmitt-Grohé and Uribe, 2003</a>]</span>, <span class="math notranslate nohighlight">\(\beta_2\left(D_t/Y_t - \bar{D}\right)^2\)</span> with <span class="math notranslate nohighlight">\(\beta_2 = 0.04\)</span>, and <strong>center it on the steady-state debt ratio</strong> <span class="math notranslate nohighlight">\(\bar{D} =\)</span> <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code> so the premium is exactly zero at the target and does not move the steady state; it only prices deviations of debt from target.  Expanding the square and folding the constant into the level shift (OG-Core subtracts <code class="docutils literal notranslate"><span class="pre">r_gov_shift</span></code>) gives</p>
 <div class="math notranslate nohighlight" id="equation-eqn-r-gov-center">
-<span class="eqno">(5)<a class="headerlink" href="#equation-eqn-r-gov-center" title="Link to this equation">#</a></span>\[    \beta_1 = -2\beta_2\bar{D} = -0.024, \qquad
+<span class="eqno">(6)<a class="headerlink" href="#equation-eqn-r-gov-center" title="Link to this equation">#</a></span>\[    \beta_1 = -2\beta_2\bar{D} = -0.022, \qquad
     \mu_{d,t} = \tau_d\,\bar{r} - r^{target}_{gov,t} + \beta_2\left(d_t - \bar{D}\right)^2 - \beta_2\bar{D}^2,\]</div>
-<p>evaluated at the program debt ratios <span class="math notranslate nohighlight">\(d_t\)</span> for the program years and at <span class="math notranslate nohighlight">\(\bar{D}\)</span> thereafter, with <span class="math notranslate nohighlight">\(\bar{r}\)</span> the steady-state return on capital (the transition’s <span class="math notranslate nohighlight">\(r\)</span> starts about 1.8 percentage points above its steady state, which the 0.245 scale turns into a sovereign rate of about 0.4 rather than 0 percent in the first program years).  The sign of the last term follows from OG-Core’s formula, <span class="math notranslate nohighlight">\(\beta_1 d + \beta_2 d^2 = \beta_2(d-\bar{D})^2 - \beta_2\bar{D}^2\)</span>: the shift must <em>subtract</em> <span class="math notranslate nohighlight">\(\beta_2\bar{D}^2\)</span> to cancel the expansion’s constant.  (The earlier calibration added it, which had put the long-run sovereign rate about 0.7 percentage points below the level it documented.)  The path is built by <code class="docutils literal notranslate"><span class="pre">macro_params.r_gov_shift_path</span></code> and pinned by <code class="docutils literal notranslate"><span class="pre">tests/test_fiscal_program.py</span></code>.</p>
+<p>evaluated in the baseline at <span class="math notranslate nohighlight">\(d_t = \bar{D}\)</span> in every year, so the premium term drops out of the shift and prices only the deviations of the solved debt path from the anchor, with <span class="math notranslate nohighlight">\(\bar{r}\)</span> the steady-state return on capital (<code class="docutils literal notranslate"><span class="pre">macro_params.R_SS_FOR_R_GOV</span></code>).  The transition’s <span class="math notranslate nohighlight">\(r\)</span> starts <span class="pasted-text">2.3</span> percentage points above its steady state (5.0 against <span class="pasted-text">2.7</span> percent; early transition table in <a class="reference internal" href="#sec-scenarios"><span class="std std-ref">The baseline</span></a>), which the 0.245 scale turns into a sovereign rate <span class="pasted-text">0.6</span> points above its target in the first year: <span class="pasted-text">−10.4</span> percent against the measured <span class="math notranslate nohighlight">\(-11.0\)</span>.  The sign of the last term follows from OG-Core’s formula, <span class="math notranslate nohighlight">\(\beta_1 d + \beta_2 d^2 = \beta_2(d-\bar{D})^2 - \beta_2\bar{D}^2\)</span>: the shift must <em>subtract</em> <span class="math notranslate nohighlight">\(\beta_2\bar{D}^2\)</span> to cancel the expansion’s constant.  The path is built by <code class="docutils literal notranslate"><span class="pre">macro_params.market_r_gov_shift_path</span></code>.</p>
 </section>
 </section>
 <section id="aggregate-transfers">
 <h3>Aggregate transfers<a class="headerlink" href="#aggregate-transfers" title="Link to this heading">#</a></h3>
-<p><span class="math notranslate nohighlight">\(\alpha_T\)</span> is the ratio of cash transfers to households to GDP.  The IMF’s general-government accounts bundle these into recurrent spending together with the wage bill, goods and services and interest, so the household-transfer part has to be built up from its components (<span class="bibtex-citation" id="id6">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, ¶9, ¶20–22 and the social-safety-net box): explicit fuel and fertilizer subsidies of about 1 percent of GDP in FY2024/25 — fuel subsidies were effectively eliminated by March 2026, with a capped envelope in FY2026/27 to smooth the 2026 oil-price shock, while fertilizer imports (about 1 percent of GDP) remain subsidized — the government’s contribution to the Productive Safety Net Program (about 0.4 percent of GDP; the ETB 60 billion FY2026/27 allocation), and public pension payouts of roughly half a percent of GDP.  We set the path <span class="math notranslate nohighlight">\(\alpha_T\)</span> = 2.0, 1.8, 1.5 percent of GDP for FY2024/25–FY2026/27 and 1.5 percent thereafter.</p>
-<p>The transfers are targeted, not spread evenly.  OG-Core’s <code class="docutils literal notranslate"><span class="pre">eta</span></code> matrix allocates aggregate transfers across ages and lifetime-income groups and defaults to population shares; we build it by programme (<code class="docutils literal notranslate"><span class="pre">macro_params.transfer_eta</span></code>): the safety net (0.4 percent of GDP) goes per capita to the poorest quarter of households, the fertilizer subsidy (0.6 percent) per capita to the bottom 70 percent — smallholder agriculture — and pension payouts (0.5 percent) to retired households in the two formal groups.  The fourth and fifth groups receive nothing, and the poorest quarter receives 41 percent of transfers rather than its 25 percent population share.  The composition is the long-run one; the fuel subsidy that inflates FY2024/25–FY2025/26 is spread with the rest.</p>
+<p><span class="math notranslate nohighlight">\(\alpha_T\)</span> is the ratio of cash transfers to households to GDP. Figures in this section are percent of <em>old-base</em> GDP as the IMF publishes them; the calibration converts them to rebased GDP (times 0.628 for FY2024/25 and 0.603 for FY2025/26, <a class="reference internal" href="#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>) and to the model’s output units (times 1.031).  The IMF’s general-government accounts bundle these into recurrent spending together with the wage bill, goods and services and interest, so the household-transfer part has to be built up from its components (<span class="bibtex-citation" id="id11">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, ¶9, ¶20–22 and the social-safety-net box): explicit fuel and fertilizer subsidies of about 1 percent of GDP in FY2024/25 — fuel subsidies were effectively eliminated by March 2026, with a capped envelope in FY2026/27 to smooth the 2026 oil-price shock, while fertilizer imports (about 1 percent of GDP) remain subsidized — the Productive Safety Net Program (about 0.4 percent of GDP), and public pension payouts, which the program’s figures count at a round half percent of GDP.  That gives 2.0, 1.8 and 1.5 percent of GDP for FY2024/25–FY2026/27 and 1.5 percent thereafter.  The pension schemes’ own accounts give much less: the public servants’ scheme paid 22.2 billion birr in 2024 to 750,812 pensioners, and with the private scheme’s 43,347 at the same average benefit all public pensions were about 0.20 percent of old-base GDP (ILO Social Security Inquiry), of which old-age pensions are about 60 percent and the rest survivor and invalidity benefits.  We replace the program’s half percent with that 0.20.  Old-age pensions are paid by OG-Core’s pension block (<a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a>), so they are taken out of <span class="math notranslate nohighlight">\(\alpha_T\)</span> (<code class="docutils literal notranslate"><span class="pre">macro_params.spending_paths</span></code>), which holds the other cash transfers, survivor and invalidity benefits included: 1.02 and 0.86 percent of the model’s output in FY2024/25 and FY2025/26, held thereafter.</p>
+<p>The transfers are targeted, not spread evenly.  OG-Core’s <code class="docutils literal notranslate"><span class="pre">eta</span></code> matrix allocates aggregate transfers across ages and lifetime-income groups and defaults to population shares; we build it by programme (<code class="docutils literal notranslate"><span class="pre">macro_params.transfer_eta</span></code>), year by year from each year’s population (<code class="docutils literal notranslate"><span class="pre">macro_params.transfer_eta_path</span></code>), so that each person’s transfer keeps its intended size as the population ages (OG-Core accepts <code class="docutils literal notranslate"><span class="pre">eta</span></code> as a path over time, PSLmodels/OG-Core#1297).  The safety net (0.4 percent of GDP, the whole programme, of which the government finances about 30 percent) goes to the poorest quarter of households by its own design: a household with an able-bodied adult is a public-works client, paid for six months a year in exchange for work, and one without receives Permanent Direct Support, paid for twelve months at the same monthly rate per person (PSNP IV Programme Implementation Manual, 2014; PSNP5 project appraisal document, 2020).  The model has no households or disability, so direct support is proxied by age, the poorest group’s members from 60: they receive twice as much per person a year as the younger members, which gives direct support 19 percent of the programme’s value in 2025 against about 26 percent in the programme (the difference is disabled and chronically ill clients under 60).  The fertilizer subsidy (0.6 percent) goes per capita to the bottom 70 percent — smallholder agriculture — and survivor and invalidity benefits to the households of the two formal groups the pension schemes cover.  The poorest quarter receives 57 percent of transfers rather than its 25 percent population share, the next two groups 20 and 16 percent, the two formal groups 7 percent between them and groups 4 and 5 nothing.  The composition is the long-run one; the fuel subsidy that inflates FY2024/25–FY2025/26 is spread with the rest.</p>
 <p>The IMF’s <em>poverty-reducing expenditure</em> line (2.3 rising to 3.5 percent of GDP) is not a household transfer: it is education, health, agriculture, roads and water spending, which in the national accounts is government consumption and public investment and is therefore already inside <span class="math notranslate nohighlight">\(\alpha_G\)</span> and <span class="math notranslate nohighlight">\(\alpha_I\)</span>.  Likewise the federal block grant to the regions (about 1.8 percent of GDP) is an intergovernmental transfer, not a household one.</p>
 </section>
 <section id="government-expenditures">
 <h3>Government expenditures<a class="headerlink" href="#government-expenditures" title="Link to this heading">#</a></h3>
-<p><span class="math notranslate nohighlight">\(\alpha_G\)</span> is government consumption of goods and services relative to GDP.  We take it from the same general-government cash accounts as the rest of the fiscal block, so that the government budget identity the debt path obeys is the one the data describe: recurrent expenditure net of interest (which the model pays through <span class="math notranslate nohighlight">\(r_{gov}\)</span>) and net of the cash transfers in <span class="math notranslate nohighlight">\(\alpha_T\)</span>.  From <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 2b, this gives 4.3 percent of GDP in FY2024/25, rising to 5.1, 5.2, 5.7, 5.8, 5.9 and 5.9 percent through FY2030/31 as the FY2025/26 budget restores real public-sector wages, and 5.9 percent thereafter.  The long-run value is close to the 5.8 percent that the <a class="reference external" href="https://data.worldbank.org/indicator/NE.CON.GOVT.ZS?locations=ET">World Bank general government final consumption expenditure (% of GDP)</a> series (<code class="docutils literal notranslate"><span class="pre">NE.CON.GOVT.ZS</span></code>) reports for 2025 on a national-accounts basis; the cash-accounts figure for FY2024/25 is lower because the wage bill was still depressed in real terms after the float.  Public investment is calibrated separately via <span class="math notranslate nohighlight">\(\alpha_I\)</span>, which follows the program’s capital expenditure — 5.0, 5.8, 5.5, 5.0, 5.4, 5.2 and 5.1 percent of GDP — and is held at 5.1 percent (see <a class="reference internal" href="firms.html#chap-firmcalib"><span class="std std-ref">Calibration of Firm Parameters</span></a> for the public-capital block).</p>
-<p>The three spending paths together reproduce the program’s primary expenditure (total expenditure less interest) to within a tenth of a percent of GDP in every program year, which <code class="docutils literal notranslate"><span class="pre">tests/test_fiscal_program.py</span></code> checks.</p>
+<p><span class="math notranslate nohighlight">\(\alpha_G\)</span> is government consumption of goods and services relative to GDP. Figures in this section are percent of <em>old-base</em> GDP as the IMF publishes them; the calibration converts them to rebased GDP (times 0.628 for FY2024/25 and 0.603 for FY2025/26, <a class="reference internal" href="#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>) and to the model’s output units (times 1.031).  We take it from the same general-government cash accounts as the rest of the fiscal block, so that the government budget identity the debt path obeys is the one the data describe: recurrent expenditure net of interest (which the model pays through <span class="math notranslate nohighlight">\(r_{gov}\)</span>) and net of the cash transfers in <span class="math notranslate nohighlight">\(\alpha_T\)</span>.  From <span class="bibtex-citation" id="id12">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 2b, this gives 4.6 percent of old-base GDP in FY2024/25 and 5.4 percent in the FY2025/26 budget, which restores real public-sector wages; the baseline holds the budget value.  On the rebased national accounts government consumption is 4.7 percent of GDP in FY2024/25 (<span class="bibtex-citation" id="id13">[<a class="reference internal" href="../OGETH_references.html#id99" title="Ministry of National Strategy. High level report: 2017 efy gdp rebasing. a new, larger and more complete measure of ethiopia's economy. Technical Report, Federal Democratic Republic of Ethiopia, Ministry of National Strategy, Addis Ababa, November 2026.">Ministry of National Strategy, 2026</a>]</span>, Table 4), against 2.9 for <span class="math notranslate nohighlight">\(\alpha_G\)</span>: the national-accounts figure also counts the consumption of fixed capital on public capital, which the dashboard adds to the model’s <span class="math notranslate nohighlight">\(G\)</span>, and spending that the cash accounts record elsewhere.  Public investment is calibrated separately via <span class="math notranslate nohighlight">\(\alpha_I\)</span>, the general-government capital expenditure, 5.0 percent of old-base GDP in FY2024/25 and 5.8 in the FY2025/26 budget, held (see <a class="reference internal" href="firms.html#chap-firmcalib"><span class="std std-ref">Calibration of Firm Parameters</span></a> for the public-capital block).</p>
+<p>The three spending paths reproduce the IMF’s primary expenditure (total expenditure less interest) to within a tenth of a percent of GDP in both years.</p>
 <blockquote>
-<div><p><strong>A note on federal versus general government.</strong>  Ethiopia is a federation, and the regional states execute much of the pro-poor spending and most of the education and health wage bill, financed largely by a federal block grant (about ETB 214 billion, ~1.8 percent of GDP, in FY2023/24 — an <em>intergovernmental</em> transfer, not a household transfer, and correctly excluded from <span class="math notranslate nohighlight">\(\alpha_T\)</span>).  The fiscal figures used here are the IMF/World Bank <strong>general-government</strong> aggregates, which consolidate federal and regional accounts.  Separately, much of Ethiopia’s public investment historically ran <em>off-budget through state-owned enterprises</em>, so general-government spending (~12 percent of GDP) understates the broader public sector — which is why public-sector <em>debt</em> is ~50 percent of GDP while on-budget spending looks small.  <span class="math notranslate nohighlight">\(\alpha_I\)</span> here is the on-budget general-government figure.</p>
+<div><p><strong>A note on federal versus general government.</strong>  Ethiopia is a federation, and the regional states execute much of the pro-poor spending and most of the education and health wage bill, financed largely by a federal block grant (about ETB 214 billion in FY2023/24, 1.8 percent of old-base GDP — an <em>intergovernmental</em> transfer, not a household transfer, and correctly excluded from <span class="math notranslate nohighlight">\(\alpha_T\)</span>).  Every fiscal figure used here is <strong>general government</strong>, which consolidates federal and regional accounts and nets the block grant out: revenue by line from the NBE’s general-government table (rural and urban land-use fees, for instance, are regional), spending from the IMF’s general-government tables, and debt on the general-government perimeter.  Separately, much of Ethiopia’s public investment runs <em>off-budget through state-owned enterprises</em>, federal and regional, so general-government spending (12 percent of old-base GDP, 7.5 percent of rebased GDP, in FY2024/25) understates the broader public sector — which is why the wide public-sector debt (31.7 percent of rebased GDP, including the National Bank and Ethio Telecom) exceeds general-government debt (27.2).  The rebasing’s large upward revision to investment comes, by the Ministry’s account, from fuller coverage of fixed capital formation in the economic-establishment census and regional state-owned enterprises; the model counts it in private capital <span class="math notranslate nohighlight">\(K\)</span>, since those enterprises sit outside general government, and keeps <span class="math notranslate nohighlight">\(\alpha_I\)</span> and public capital <span class="math notranslate nohighlight">\(K_g\)</span> on the on-budget general-government figures.</p>
 </div></blockquote>
 </section>
 <section id="foreign-aid">
 <h3>Foreign aid<a class="headerlink" href="#foreign-aid" title="Link to this heading">#</a></h3>
-<p>Ethiopia is one of the world’s largest aid recipients, and on-budget grants to the government were 1.7 percent of GDP in FY2024/25, elevated by post-reform donor budget support.  OG-Core’s <code class="docutils literal notranslate"><span class="pre">alpha_FA</span></code> parameter routes foreign aid to the domestic government as a share of GDP: it is a government resource (it funds spending and reduces the deficit) and an external inflow in the resource constraint.  It accepts a time path, and we set it to the program’s grants — 1.7, 1.3, 0.9, 0.3, 0.3, 0.3 and 0.1 percent of GDP for FY2024/25–FY2030/31 (<span class="bibtex-citation" id="id8">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 2b) — and to 0.3 percent of GDP in the long run, a level a low-income country like Ethiopia is likely to keep receiving after the program’s donor surge fades.</p>
+<p>Ethiopia is one of the world’s largest aid recipients, and on-budget grants to the government were 1.7 percent of GDP in FY2024/25, elevated by post-reform donor budget support.  Figures in this section are percent of <em>old-base</em> GDP as the IMF publishes them; the calibration converts them to rebased GDP (times 0.628 for FY2024/25 and 0.603 for FY2025/26, <a class="reference internal" href="#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>) and to the model’s output units (times 1.031).  OG-Core’s <code class="docutils literal notranslate"><span class="pre">alpha_FA</span></code> parameter routes foreign aid to the domestic government as a share of GDP: it is a government resource (it funds spending and reduces the deficit) and an external inflow in the resource constraint.  It accepts a time path, and we set it to the FY2024/25 outturn, 1.7 percent of old-base GDP, and the FY2025/26 budget, 1.3 percent (<span class="bibtex-citation" id="id14">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 2b), held thereafter.</p>
 </section>
-<section id="two-baselines-history-anchored-and-program">
-<span id="sec-scenarios"></span><h3>Two baselines: history-anchored and program<a class="headerlink" href="#two-baselines-history-anchored-and-program" title="Link to this heading">#</a></h3>
-<p>A calibration has to assume something about every fiscal and external input in every future year.  Measured history and the start year pin down only the starting values; for the years after, “hold at the start-year value” is as much an assumption as “follow the program”.  OG-ETH therefore ships two baselines built from the same data and the same household calibration, and reports both.</p>
-<p>The <strong>history-anchored baseline</strong> is the packaged default (<code class="docutils literal notranslate"><span class="pre">ogeth_default_parameters.json</span></code>; <code class="docutils literal notranslate"><span class="pre">macro_params.history_anchored_params</span></code>).  Every input takes an official outturn or enacted value and is held there: the FY2024/25 outturn for model period 0 and the enacted FY2025/26 budget for period 1 (<span class="bibtex-citation" id="id9">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 2b, the budget-year column), then the budget-year value for the long run.  The income tax uses the statutory schedule in force, Proclamation 1395/2025 from FY2025/26, because it is law; nothing else that the program <em>projects</em> — revenue measures, base broadening, the decline of grants, the borrowing mix, the fall in remittances, the debt target — is imposed.  Debt, growth, the current account and the trade balance are model outcomes, compared with the IMF projections below but not fitted to them.  Two inputs are forward-looking by necessity and are stated as such: the real effective rate on debt holds the value the FY2024/25 outturn and the FY2025/26 budget imply for the stock (−3.5 percent, from the debt identity in <a class="reference internal" href="#sec-programpath"><span class="std std-ref">The program scenario: the program path and the transition</span></a>) for the program horizon and then converges to the 2 percent long-run rate over four years, because the stock’s nominal terms are fixed and inflation is a known outturn for the first years; and the foreign share of new borrowing is 0.15 throughout, the medium-term flow the debt sustainability analysis projects, because the FY2024/25 realized flow is a restructuring-year outlier and the 0.63 stock share is a poor guide to new borrowing while external debt is being restructured (see <em>Foreign purchases of newly issued debt</em> above).</p>
-<p>The <strong>program scenario</strong> (<code class="docutils literal notranslate"><span class="pre">macro_params.fiscal_program_params</span></code>; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/run_og_eth.py</span> <span class="pre">--scenario</span> <span class="pre">program</span></code>, results under <code class="docutils literal notranslate"><span class="pre">examples/OG-ETH-Example/program</span></code>) is the calibration described in the next section: the IMF fifth-review program’s spending, revenue, grant, borrowing and remittance paths imposed for FY2024/25–FY2030/31 and held, and the long-run debt ratio at the program’s 30 percent.  For a country under an ECF arrangement it is a legitimate reading of current policy, and it is the version to use when the question is what the program delivers.  Its debt path matches the IMF’s largely by construction — revenue and interest paths were built to reproduce it — so that match shows the fiscal block is internally consistent, not that the model independently reproduces Ethiopia; the history-anchored baseline is where the model’s own findings can be read.</p>
+<section id="the-baseline">
+<span id="sec-scenarios"></span><h3>The baseline<a class="headerlink" href="#the-baseline" title="Link to this heading">#</a></h3>
+<p>A calibration has to assume something about every fiscal and external input in every future year.  Measured history and the start year pin down only the starting values; for the years after, the baseline holds the latest official values rather than following anyone’s projections.</p>
+<p>The packaged parameters (<code class="docutils literal notranslate"><span class="pre">ogeth_default_parameters.json</span></code>; <code class="docutils literal notranslate"><span class="pre">macro_params.baseline_params</span></code>) are the baseline OG-ETH proposes, and <code class="docutils literal notranslate"><span class="pre">examples/run_og_eth.py</span></code> runs it together with a corporate-tax-cut reform.  Every input takes an official outturn or enacted value and is held there: the FY2024/25 outturn for model period 0 and the enacted FY2025/26 budget for period 1 (<span class="bibtex-citation" id="id15">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 2b, the budget-year column), then the budget-year value for the long run.  The income tax uses the statutory schedule in force, Proclamation 1395/2025 from FY2025/26, because it is law; nothing else that the program <em>projects</em> — revenue measures, base broadening, the decline of grants, the borrowing mix, the fall in remittances, the debt target — is imposed.  Debt, growth, the current account and the trade balance are model outcomes, compared with the IMF projections under <a class="reference internal" href="#sec-validation"><span class="std std-ref">Validation</span></a> but not fitted to them.  Two inputs are forward-looking by necessity: the real rate on market debt follows the DSA’s average real rate on domestic debt, because it follows from the existing stock rolling over at market rates already in place rather than from future policy (<em>Interest rates on government debt</em> above); and the external-debt stock and its rate follow the DSA’s external-debt path (<a class="reference internal" href="#sec-externaldebt"><span class="std std-ref">Debt contracted abroad</span></a>).</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head text-left"><p>Input</p></th>
-<th class="head text-left"><p>History-anchored baseline (packaged)</p></th>
-<th class="head text-left"><p>Program scenario</p></th>
+<th class="head text-left"><p>Baseline (packaged)</p></th>
 <th class="head text-left"><p>Source</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_G</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_T</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_I</span></code> (% GDP)</p></td>
-<td class="text-left"><p>4.3, 1.5, 5.0 (FY2024/25); 5.1, 1.3, 5.8 (FY2025/26 budget), held</p></td>
-<td class="text-left"><p>program path FY2024/25–FY2030/31, then held</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 2b</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_G</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_T</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_I</span></code> (% rebased GDP)</p></td>
+<td class="text-left"><p>2.9, 1.0, 3.1 (FY2024/25); 3.3, 0.8, 3.5 (FY2025/26 budget), held</p></td>
+<td class="text-left"><p>IMF CR 26/174, Table 2b, rebased</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_FA</span></code> (% GDP)</p></td>
-<td class="text-left"><p>1.7; 1.3 (budget), held</p></td>
-<td class="text-left"><p>1.7 → 0.1 over the program; 0.3 long run</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 2b</p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_FA</span></code> (% rebased GDP)</p></td>
+<td class="text-left"><p>1.1; 0.8 (budget), held</p></td>
+<td class="text-left"><p>IMF CR 26/174, Table 2b, rebased</p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tau_c</span></code>, CIT collections factor</p></td>
-<td class="text-left"><p>0.060, 0.327 held</p></td>
-<td class="text-left"><p>0.060 → 0.078, 0.327 → 0.472</p></td>
-<td class="text-left"><p>IMF program revenue path</p></td>
+<td class="text-left"><p><span class="pasted-text">0.045</span>, <span class="pasted-text">0.375</span> (tuned to FY2024/25 collections), held</p></td>
+<td class="text-left"><p>NBE AR 2024/25</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p>Income-tax compliance</p></td>
-<td class="text-left"><p>FY2024/25 calibration held</p></td>
-<td class="text-left"><p>broadens over the program (<a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a>)</p></td>
-<td class="text-left"><p>IMF CR 26/174, p. 15</p></td>
+<td class="text-left"><p>FY2024/25 calibration, held</p></td>
+<td class="text-left"><p><a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a></p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p>Income-tax schedule</p></td>
 <td class="text-left"><p>Proclamation 979/2016 in FY2024/25, 1395/2025 from FY2025/26</p></td>
-<td class="text-left"><p>same</p></td>
 <td class="text-left"><p>law</p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">zeta_D</span></code></p></td>
-<td class="text-left"><p>0.15 throughout</p></td>
-<td class="text-left"><p>program external/domestic split, then 0.15</p></td>
-<td class="text-left"><p>IMF DSA; CR 26/174, Table 1</p></td>
+<td class="text-left"><p>0 (market debt held at home)</p></td>
+<td class="text-left"><p>NBE; CR 26/174</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code></p></td>
-<td class="text-left"><p>0.505 (measured FY2024/25)</p></td>
-<td class="text-left"><p>0.30 (program)</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 1</p></td>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_D_ext</span></code>, <code class="docutils literal notranslate"><span class="pre">r_D_ext_annual</span></code></p></td>
+<td class="text-left"><p>DSA external-debt path and rate (<a class="reference internal" href="#sec-externaldebt"><span class="std std-ref">Debt contracted abroad</span></a>)</p></td>
+<td class="text-left"><p>IMF CR 26/174, Table 2</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Real rate on debt</p></td>
-<td class="text-left"><p>−3.5% (budget-implied) held 7 years, then → 2%</p></td>
-<td class="text-left"><p>program-implied path (−3.5 to −1.4%), then → 2%</p></td>
-<td class="text-left"><p>debt identity</p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code> (model units)</p></td>
+<td class="text-left"><p>0.280 (measured FY2024/25 general-government debt, 27.2 percent of GDP)</p></td>
+<td class="text-left"><p>IMF WEO Oct 2026</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_RM_1</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_RM_T</span></code></p></td>
-<td class="text-left"><p>0.056, 0.056</p></td>
-<td class="text-left"><p>0.056 → 0.041 over the program, held</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 4b</p></td>
+<tr class="row-even"><td class="text-left"><p>Real rate on market debt</p></td>
+<td class="text-left"><p>DSA real rate on domestic debt, −11.0% in FY2024/25 to 4.6% in 2036, then 4.7%</p></td>
+<td class="text-left"><p>IMF CR 26/174, Table 2</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tG1</span></code></p></td>
-<td class="text-left"><p>7</p></td>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_RM_1</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_RM_T</span></code> (% rebased GDP)</p></td>
+<td class="text-left"><p>3.5, 3.5</p></td>
+<td class="text-left"><p>IMF CR 26/174, Table 4a, rebased</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tG1</span></code></p></td>
 <td class="text-left"><p>7</p></td>
 <td class="text-left"><p></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">macro_params.scenario_params(p,</span> <span class="pre">scenario)</span></code> builds either set from the same tables, <code class="docutils literal notranslate"><span class="pre">update_baseline.py</span></code> writes the packaged one, and <code class="docutils literal notranslate"><span class="pre">tests/test_fiscal_program.py</span></code> pins both.</p>
-</section>
-<section id="the-program-scenario-the-program-path-and-the-transition">
-<span id="sec-programpath"></span><h3>The program scenario: the program path and the transition<a class="headerlink" href="#the-program-scenario-the-program-path-and-the-transition" title="Link to this heading">#</a></h3>
-<p>In the program scenario the fiscal block follows the IMF fifth-review program for its seven fiscal years (FY2024/25 is model period 0, the 2025 start year) and holds the last value thereafter; OG-Core’s closure rule, which adjusts government consumption to bring debt to <code class="docutils literal notranslate"><span class="pre">debt_ratio_ss</span></code>, starts at <code class="docutils literal notranslate"><span class="pre">tG1</span> <span class="pre">=</span> <span class="pre">7</span></code> (FY2031/32).  Revenue follows the program too: the model’s tax revenue rises by the same percentage points of GDP as the IMF revenue line (9.2 to 12.3 percent).  About 0.7 points come from the formalization path in <a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a> — income-tax compliance improving in the fifth and sixth lifetime-income groups — and the remainder is split 60/40 between consumption taxes (<code class="docutils literal notranslate"><span class="pre">tau_c</span></code> 0.060 → 0.082, the VAT reform, excise and customs measures) and corporate-tax collections (<code class="docutils literal notranslate"><span class="pre">adjustment_factor_for_cit_receipts</span></code> 0.327 → 0.511, tax administration), following the direct-tax-heavy composition of the FY2025/26 outturn.  The payroll tax is unchanged.  The table gives the program values and the parameters they map to; all paths are derived from the IMF tables by <code class="docutils literal notranslate"><span class="pre">ogeth.macro_params</span></code> and rebuilt by <code class="docutils literal notranslate"><span class="pre">update_baseline.py</span></code>.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head text-left"><p>Fiscal year (model period)</p></th>
-<th class="head text-center"><p>24/25 (0)</p></th>
-<th class="head text-center"><p>25/26 (1)</p></th>
-<th class="head text-center"><p>26/27 (2)</p></th>
-<th class="head text-center"><p>27/28 (3)</p></th>
-<th class="head text-center"><p>28/29 (4)</p></th>
-<th class="head text-center"><p>29/30 (5)</p></th>
-<th class="head text-center"><p>30/31 (6)</p></th>
-<th class="head text-center"><p>long run</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td class="text-left"><p>Public debt, IMF (% GDP)</p></td>
-<td class="text-center"><p>50.5</p></td>
-<td class="text-center"><p>45.3</p></td>
-<td class="text-center"><p>40.8</p></td>
-<td class="text-center"><p>37.2</p></td>
-<td class="text-center"><p>34.0</p></td>
-<td class="text-center"><p>31.2</p></td>
-<td class="text-center"><p>28.6</p></td>
-<td class="text-center"><p>30.0 (target)</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Revenue excl. grants, IMF (% GDP)</p></td>
-<td class="text-center"><p>9.2</p></td>
-<td class="text-center"><p>10.8</p></td>
-<td class="text-center"><p>11.4</p></td>
-<td class="text-center"><p>11.8</p></td>
-<td class="text-center"><p>12.1</p></td>
-<td class="text-center"><p>12.2</p></td>
-<td class="text-center"><p>12.3</p></td>
-<td class="text-center"><p>12.3</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p>Primary expenditure, IMF (% GDP)</p></td>
-<td class="text-center"><p>11.2</p></td>
-<td class="text-center"><p>12.8</p></td>
-<td class="text-center"><p>12.2</p></td>
-<td class="text-center"><p>12.2</p></td>
-<td class="text-center"><p>12.7</p></td>
-<td class="text-center"><p>12.6</p></td>
-<td class="text-center"><p>12.5</p></td>
-<td class="text-center"><p>12.5</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_G</span></code> (% GDP)</p></td>
-<td class="text-center"><p>4.3</p></td>
-<td class="text-center"><p>5.1</p></td>
-<td class="text-center"><p>5.2</p></td>
-<td class="text-center"><p>5.7</p></td>
-<td class="text-center"><p>5.8</p></td>
-<td class="text-center"><p>5.9</p></td>
-<td class="text-center"><p>5.9</p></td>
-<td class="text-center"><p>5.9</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_T</span></code> (% GDP), cash transfers excl. pensions</p></td>
-<td class="text-center"><p>1.5</p></td>
-<td class="text-center"><p>1.3</p></td>
-<td class="text-center"><p>1.0</p></td>
-<td class="text-center"><p>1.0</p></td>
-<td class="text-center"><p>1.0</p></td>
-<td class="text-center"><p>1.0</p></td>
-<td class="text-center"><p>1.0</p></td>
-<td class="text-center"><p>1.0</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Pension benefits (% GDP), paid by the scheme</p></td>
-<td class="text-center"><p>0.5</p></td>
-<td class="text-center"><p>0.5</p></td>
-<td class="text-center"><p>0.5</p></td>
-<td class="text-center"><p>0.5</p></td>
-<td class="text-center"><p>0.5</p></td>
-<td class="text-center"><p>0.5</p></td>
-<td class="text-center"><p>0.5</p></td>
-<td class="text-center"><p>0.5</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_I</span></code> (% GDP)</p></td>
-<td class="text-center"><p>5.0</p></td>
-<td class="text-center"><p>5.8</p></td>
-<td class="text-center"><p>5.5</p></td>
-<td class="text-center"><p>5.0</p></td>
-<td class="text-center"><p>5.4</p></td>
-<td class="text-center"><p>5.2</p></td>
-<td class="text-center"><p>5.1</p></td>
-<td class="text-center"><p>5.1</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">alpha_FA</span></code> (% GDP)</p></td>
-<td class="text-center"><p>1.7</p></td>
-<td class="text-center"><p>1.3</p></td>
-<td class="text-center"><p>0.9</p></td>
-<td class="text-center"><p>0.3</p></td>
-<td class="text-center"><p>0.3</p></td>
-<td class="text-center"><p>0.3</p></td>
-<td class="text-center"><p>0.1</p></td>
-<td class="text-center"><p>0.3</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p><span class="math notranslate nohighlight">\(\zeta_D\)</span> (external share of debt change)</p></td>
-<td class="text-center"><p>0.37</p></td>
-<td class="text-center"><p>0.37</p></td>
-<td class="text-center"><p>0.62</p></td>
-<td class="text-center"><p>0.69</p></td>
-<td class="text-center"><p>1.00</p></td>
-<td class="text-center"><p>0.96</p></td>
-<td class="text-center"><p>0.77</p></td>
-<td class="text-center"><p>0.15</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Non-compliance, groups 5 / 6</p></td>
-<td class="text-center"><p>1 / 0.5</p></td>
-<td class="text-center"><p>0.97 / 0.42</p></td>
-<td class="text-center"><p>0.93 / 0.33</p></td>
-<td class="text-center"><p>0.9 / 0.25</p></td>
-<td class="text-center"><p>0.87 / 0.17</p></td>
-<td class="text-center"><p>0.83 / 0.08</p></td>
-<td class="text-center"><p>0.8 / 0</p></td>
-<td class="text-center"><p>0.8 / 0</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tau_c</span></code></p></td>
-<td class="text-center"><p>0.060</p></td>
-<td class="text-center"><p>0.073</p></td>
-<td class="text-center"><p>0.077</p></td>
-<td class="text-center"><p>0.079</p></td>
-<td class="text-center"><p>0.080</p></td>
-<td class="text-center"><p>0.079</p></td>
-<td class="text-center"><p>0.078</p></td>
-<td class="text-center"><p>0.078</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>CIT collections factor</p></td>
-<td class="text-center"><p>0.327</p></td>
-<td class="text-center"><p>0.434</p></td>
-<td class="text-center"><p>0.465</p></td>
-<td class="text-center"><p>0.480</p></td>
-<td class="text-center"><p>0.488</p></td>
-<td class="text-center"><p>0.480</p></td>
-<td class="text-center"><p>0.472</p></td>
-<td class="text-center"><p>0.472</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p>Implied real rate on debt (%)</p></td>
-<td class="text-center"><p>—</p></td>
-<td class="text-center"><p>−3.5</p></td>
-<td class="text-center"><p>−3.7</p></td>
-<td class="text-center"><p>−1.1</p></td>
-<td class="text-center"><p>−1.5</p></td>
-<td class="text-center"><p>−1.8</p></td>
-<td class="text-center"><p>−1.4</p></td>
-<td class="text-center"><p>2.0</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The figure compares the program scenario’s transition (<code class="docutils literal notranslate"><span class="pre">examples/run_og_eth.py</span> <span class="pre">--scenario</span> <span class="pre">program</span></code>) with the program path for the moments it imposes and for the ones it does not.  Model periods 0–6 sit on the program values by construction where a parameter is imposed (spending, and the remittance share, which glides from the measured level to the program endpoint); revenue, debt, the current account and growth are model outcomes.  The history-anchored baseline’s transition is compared with the same program numbers in <a class="reference internal" href="#calibvsprogram"><span class="std std-numref">Fig. 4</span></a> under <a class="reference internal" href="#sec-validation"><span class="std std-ref">Steady-state validation</span></a>.</p>
-<figure class="align-center" id="programvsprogram">
-<a class="reference internal image-reference" href="../../_images/program_scenario_vs_program.png"><img alt="../../_images/program_scenario_vs_program.png" src="../../_images/program_scenario_vs_program.png" style="width: 1980.0px; height: 2340.0px;" />
-</a>
-<figcaption>
-<p><span class="caption-number">Fig. 3 </span><span class="caption-text">OG-ETH program scenario against the IMF fifth-review program path.  Shaded years are the program horizon over which the fiscal paths are imposed.</span><a class="headerlink" href="#programvsprogram" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
+<p><code class="docutils literal notranslate"><span class="pre">macro_params.baseline_params(p)</span></code> builds the set from the tables, <code class="docutils literal notranslate"><span class="pre">update_baseline.py</span></code> writes it.</p>
 </section>
 <section id="initial-household-wealth">
 <span id="sec-initialwealth"></span><h3>Initial household wealth<a class="headerlink" href="#initial-household-wealth" title="Link to this heading">#</a></h3>
-<p>The transition starts from a predetermined stock of household wealth.  By default OG-Core sets it to the steady-state level, which for Ethiopia would mean starting the economy with the capital stock it will only reach after decades of catch-up.  Where the installed OG-Core supports it (PSLmodels/OG-Core#1189, <code class="docutils literal notranslate"><span class="pre">initial_wealth_ratio</span></code>), the example anchors aggregate initial wealth to the data instead: household wealth in the model is domestically owned capital plus domestically held government debt, so its data counterpart is the Penn World Table capital-output ratio of about 2.2, less the inward FDI stock of about 0.24 of GDP (UNCTAD), plus domestically held public debt of 18.7 percent of GDP (50.5 less 31.8 external; <span class="bibtex-citation" id="id10">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 1) — a ratio of <strong>2.15</strong> to steady-state GDP, against a steady-state wealth-to-GDP ratio near 3.1.  The value lives in <code class="docutils literal notranslate"><span class="pre">ogeth.macro_params.INITIAL_WEALTH_RATIO</span></code> and is applied by the example only when the parameter exists, so the packaged calibration keeps loading with the released OG-Core; it moves into <code class="docutils literal notranslate"><span class="pre">ogeth_default_parameters.json</span></code> once an OG-Core release carrying the parameter is the project’s floor.  Until then the project’s <code class="docutils literal notranslate"><span class="pre">uv</span></code> environment pins OG-Core to a build with both this parameter and <code class="docutils literal notranslate"><span class="pre">r_gov_floor</span></code> — OG-Core master merged into the #1189 branch, on <code class="docutils literal notranslate"><span class="pre">marcelolafleur/OG-Core</span></code> (<code class="docutils literal notranslate"><span class="pre">integrate/master-plus-1189</span></code>) — via <code class="docutils literal notranslate"><span class="pre">[tool.uv.sources]</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, so <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code> followed by <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">python</span> <span class="pre">examples/run_og_eth.py</span></code> reproduces the results on this page; a <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">ogeth</span></code> gets the released OG-Core and the two fallbacks the example announces.</p>
+<p>The transition starts from a predetermined stock of household wealth.  By default OG-Core sets it to the steady-state level, which for Ethiopia would mean starting the economy with the capital stock it will only reach after decades of catch-up.  OG-Core’s <code class="docutils literal notranslate"><span class="pre">initial_wealth_ratio</span></code> anchors aggregate initial wealth to the data instead: household wealth in the model is domestically owned capital plus domestically held government debt, so its data counterpart is private capital of <span class="pasted-text">1.66</span> times GDP on the rebased accounts (<a class="reference internal" href="#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>), less the inward FDI stock of <span class="pasted-text">0.169</span> of GDP (above), plus domestically held general-government debt of <span class="pasted-text">11.8</span> percent of rebased GDP (18.7 percent of old-base GDP; <span class="bibtex-citation" id="id16">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 1) — <span class="pasted-text">1.61</span> times GDP at market prices, <strong><span class="pasted-text">1.657</span></strong> in the model’s output units (<code class="docutils literal notranslate"><span class="pre">ogeth.macro_params.INITIAL_WEALTH_RATIO</span></code>, set in the packaged parameters).  With OG-Core’s Anderson outer loop the anchor is accelerated together with the prices (PSLmodels/OG-Core#1280); damped on its own it took about three times as many transition iterations.</p>
+<p>The level leaves the <em>shape</em> open: how initial wealth is spread over ages and lifetime-income groups (<code class="docutils literal notranslate"><span class="pre">initial_hhwealth_dist</span></code>).  OG-Core’s default, the steady-state shape, describes households that have lived under the long-run demographics, and here it handed first-year households a windfall.  Ethiopia has no wealth-by-age data (its National Transfer Accounts cover labour income only), so the shape is imputed from the model by a burn-in (<code class="docutils literal notranslate"><span class="pre">ogeth/initial_wealth.py</span></code>, applied by <code class="docutils literal notranslate"><span class="pre">examples/tune.py</span> <span class="pre">--tpi</span></code>): each tuning round moves the starting shape 30 percent of the way toward the savings households choose in the first period, at ages below 79 (the oldest cohorts’ first-period savings are mostly bequests, and feeding them back stalled the transition).  The older ages keep their shape but are rescaled in each group to continue from age 79 per person: left as they were, the poorest group’s wealth per person jumped by up to 75 percent at the cutoff, and OG-Core’s household solver, which starts the households alive in the first year from the starting wealth, failed for the cohorts crossing it.  The burn-in ran with the tuning rounds and stopped with them, when every fiscal and foreign-capital moment was on target and stable to within 0.1 points between rounds.  It is not converged cell by cell.  In the baseline the largest relative difference between the starting shape and the first-period choice (<code class="docutils literal notranslate"><span class="pre">initial_wealth.shape_gap</span></code>, over cells holding at least 0.1 percent of wealth) is 11 percent, at age 81 in the sixth group, a cell holding 0.12 percent of initial wealth; weighted by wealth the difference is 3.5 percent, and aggregate detrended wealth rises 2.8 percent from the first period to the second, as households begin to build up capital.  The equilibrium itself is solved to the usual tolerances; this gap is about the imputed starting distribution, and early-year reform results inherit that uncertainty.</p>
 </section>
 <section id="remittances">
 <h3>Remittances<a class="headerlink" href="#remittances" title="Link to this heading">#</a></h3>
 <p>Remittances are a defining feature of Ethiopian household income, and the model calibrates their level, their growth along the transition, and how they are shared out across households.  The theory is in the OG-Core chapter “<a class="reference external" href="https://pslmodels.github.io/OG-Core/content/theory/households.html#remittances">Remittances</a>”.</p>
 <section id="level">
 <h4>Level<a class="headerlink" href="#level" title="Link to this heading">#</a></h4>
-<p>The IMF’s fifth ECF review (<span class="bibtex-citation" id="id11">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 4a) records net private transfers of USD 7,037 million in FY2024/25 — <strong>5.6 percent of GDP</strong>, larger than FDI — the first full post-float year and the vintage the rest of this page uses.  We set <code class="docutils literal notranslate"><span class="pre">alpha_RM_1</span> <span class="pre">=</span> <span class="pre">0.056</span></code>, the measured value, and <code class="docutils literal notranslate"><span class="pre">alpha_RM_T</span> <span class="pre">=</span> <span class="pre">0.041</span></code>, the program’s FY2030/31 projection, held for the long run like the other program series.  The World Bank WDI personal-remittances series (the BPM6 measure: personal transfers plus compensation of employees) puts the same inflow at USD 7.14 billion for calendar 2024; its lower GDP ratio (4.8 percent) reflects only a dollar-GDP denominator that straddles the July 2024 float, so the two sources agree on the flow.  Two caveats on the level.  The IMF line does not separate household remittances from transfers to NGOs, so it is an upper bound on household receipts; and formal channels capture only part of what the diaspora sends — market studies put informal flows at 65–80 percent of the total (<span class="bibtex-citation" id="id12">[<a class="reference internal" href="../OGETH_references.html#id82" title="United Nations Capital Development Fund. Ethiopia country assessment report on inclusive digital remittances. Technical Report, UNCDF Migrant Money, October 2022. URL: https://migrantmoney.uncdf.org/wp-content/uploads/2023/02/Ethiopia-Country-Assessment.pdf.">United Nations Capital Development Fund, 2022</a>]</span>) — so the measured figure is a floor on the true inflow.  We use the balance-of-payments value because it is the one consistent with the trade and current-account data the open-economy block is calibrated to.  The IMF projects the ratio peaking near 6 percent in FY2025/26 and easing to 4.1 percent by FY2030/31 as GDP outgrows transfers; the model follows that decline (next section) and keeps the endpoint as its long-run share.  Turning remittances on is what lets the model run a trade deficit at all: like aid, remittances are an external inflow that finances imports in excess of exports (how the model’s trade balance and current account compare with the data is taken up under Validation).</p>
+<p>The IMF’s fifth ECF review (<span class="bibtex-citation" id="id17">[<a class="reference internal" href="../OGETH_references.html#id79" title="International Monetary Fund. The federal democratic republic of ethiopia: fifth review under the extended credit facility arrangement. IMF Country Report 26/174, International Monetary Fund, July 2026. URL: https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026002.pdf.">International Monetary Fund, 2026</a>]</span>, Table 4a) records net private transfers of USD 7,037 million in FY2024/25 — 5.6 percent of old-base GDP, larger than FDI — the first full post-float year and the vintage the rest of this page uses.  On rebased GDP (USD 201.4 billion) the same inflow is <strong>3.5 percent of GDP</strong>, and the baseline holds it there: <code class="docutils literal notranslate"><span class="pre">alpha_RM_1</span> <span class="pre">=</span> <span class="pre">alpha_RM_T</span></code> = 0.0363 in the model’s output units.  The World Bank WDI personal-remittances series (the BPM6 measure: personal transfers plus compensation of employees) puts the same inflow at USD 7.14 billion for calendar 2024; its lower GDP ratio (4.8 percent) reflects only a dollar-GDP denominator that straddles the July 2024 float, so the two sources agree on the flow.  Two caveats on the level.  The IMF line does not separate household remittances from transfers to NGOs, so it is an upper bound on household receipts; and formal channels capture only part of what the diaspora sends — market studies put informal flows at 65–80 percent of the total (<span class="bibtex-citation" id="id18">[<a class="reference internal" href="../OGETH_references.html#id82" title="United Nations Capital Development Fund. Ethiopia country assessment report on inclusive digital remittances. Technical Report, UNCDF Migrant Money, October 2022. URL: https://migrantmoney.uncdf.org/wp-content/uploads/2023/02/Ethiopia-Country-Assessment.pdf.">United Nations Capital Development Fund, 2022</a>]</span>) — so the measured figure is a floor on the true inflow.  We use the balance-of-payments value because it is the one consistent with the trade and current-account data the open-economy block is calibrated to.  The IMF projects the ratio peaking near 6 percent of old-base GDP in FY2025/26 and easing to 4.1 percent by FY2030/31 as GDP outgrows transfers; the baseline holds the measured share.  Turning remittances on is what lets the model run a trade deficit at all: like aid, remittances are an external inflow that finances imports in excess of exports (how the model’s trade balance and current account compare with the data is taken up under Validation).</p>
 </section>
 <section id="growth-path">
 <h4>Growth path<a class="headerlink" href="#growth-path" title="Link to this heading">#</a></h4>
-<p><code class="docutils literal notranslate"><span class="pre">g_RM</span></code> is not the growth rate of remittances in dollars.  Before <span class="math notranslate nohighlight">\(t_{G1}\)</span> OG-Core advances <em>detrended</em> remittances by <span class="math notranslate nohighlight">\((1+g_{RM,t})/\left(e^{g_y}(1+g_{n,t-1})\right)\)</span>, independently of that period’s output, so remittances keep pace with trend GDP only when that factor is exactly one.  With Ethiopia’s productivity and population growth (about 4.7 and 2–3.5 percent a year) a scalar <code class="docutils literal notranslate"><span class="pre">g_RM</span> <span class="pre">=</span> <span class="pre">0</span></code> shrinks remittances relative to trend GDP by about 7 percent a year — from 5.6 percent toward 1.5 percent over the first twenty years — before OG-Core blends them back to <code class="docutils literal notranslate"><span class="pre">alpha_RM_T</span></code>.  <span class="math notranslate nohighlight">\(\alpha_{RM,1}\)</span> and <span class="math notranslate nohighlight">\(\alpha_{RM,T}\)</span> pin only the endpoints.  We therefore build <span class="math notranslate nohighlight">\(g_{RM,t}\)</span> on <span class="math notranslate nohighlight">\(e^{g_y}(1+g_{n,t-1}) - 1\)</span>, the path derived from the packaged <code class="docutils literal notranslate"><span class="pre">g_n</span></code> that keeps remittances exactly on trend GDP (because <span class="math notranslate nohighlight">\(g_n\)</span> falls over the transition no single constant does this), and scale it by the ratio of consecutive remittance shares along the program: the share glides geometrically from the measured 5.6 percent of GDP to the program’s 4.1 percent in FY2030/31 (5.6, 5.3, 5.0, 4.8, 4.5, 4.3, 4.1) and then holds, so that OG-Core’s blend toward <code class="docutils literal notranslate"><span class="pre">alpha_RM_T</span></code> after <span class="math notranslate nohighlight">\(t_{G1}\)</span> changes nothing.  The IMF’s year-by-year projection is not followed exactly: it peaks at 6.0 percent in FY2025/26 and then falls by up to 0.6 points a year, which would need remittance growth rates of +16 and −4 percent in consecutive periods, outside the bounds OG-Core places on <code class="docutils literal notranslate"><span class="pre">g_RM</span></code> (−2 to 15 percent).  Along the transition <span class="math notranslate nohighlight">\(RM/Y\)</span> also moves inversely with output’s deviation from trend; in the baseline run output stays close to trend and the share follows the glide to within 0.1 point of GDP (5.6, 5.3, 5.1, 4.8, 4.6, 4.4, 4.2).  The path is rebuilt with the demographics by <code class="docutils literal notranslate"><span class="pre">update_baseline.py</span></code> (the derivation lives in <code class="docutils literal notranslate"><span class="pre">ogeth.macro_params</span></code>), and <code class="docutils literal notranslate"><span class="pre">tests/test_remittances.py</span></code> asserts that on trend it reproduces the program shares exactly.</p>
+<p><code class="docutils literal notranslate"><span class="pre">g_RM</span></code> is not the growth rate of remittances in dollars.  Before <span class="math notranslate nohighlight">\(t_{G1}\)</span> OG-Core advances <em>detrended</em> remittances by <span class="math notranslate nohighlight">\((1+g_{RM,t})/\left(e^{g_y}(1+g_{n,t-1})\right)\)</span>, independently of that period’s output, so remittances keep pace with trend GDP only when that factor is exactly one.  With Ethiopia’s productivity and population growth (about 4.7 and 2–3.5 percent a year) a scalar <code class="docutils literal notranslate"><span class="pre">g_RM</span> <span class="pre">=</span> <span class="pre">0</span></code> shrinks remittances relative to trend GDP by about 7 percent a year — from 3.5 percent of GDP toward 0.8 over the first twenty years — before OG-Core blends them back to <code class="docutils literal notranslate"><span class="pre">alpha_RM_T</span></code>.  <span class="math notranslate nohighlight">\(\alpha_{RM,1}\)</span> and <span class="math notranslate nohighlight">\(\alpha_{RM,T}\)</span> pin only the endpoints.  We therefore build <span class="math notranslate nohighlight">\(g_{RM,t}\)</span> on <span class="math notranslate nohighlight">\(e^{g_y}(1+g_{n,t-1}) - 1\)</span>, the path derived from the packaged <code class="docutils literal notranslate"><span class="pre">g_n</span></code> that keeps remittances exactly on trend GDP (because <span class="math notranslate nohighlight">\(g_n\)</span> falls over the transition no single constant does this).  Along the transition <span class="math notranslate nohighlight">\(RM/Y\)</span> also moves inversely with output’s deviation from trend; output stays close to trend, so the baseline holds 3.5 percent of rebased GDP to within 0.1 point in each of the first seven years.  The path is rebuilt with the demographics by <code class="docutils literal notranslate"><span class="pre">update_baseline.py</span></code> (the derivation lives in <code class="docutils literal notranslate"><span class="pre">ogeth.macro_params</span></code>).</p>
 </section>
 <section id="distribution-across-households">
 <h4>Distribution across households<a class="headerlink" href="#distribution-across-households" title="Link to this heading">#</a></h4>
-<p><code class="docutils literal notranslate"><span class="pre">eta_RM</span></code> allocates aggregate remittances across ages and lifetime-income groups.  OG-Core’s default gives every group exactly its population share; the Ethiopian evidence says receipt is concentrated among better-off, urban households.  The World Bank’s national remittance survey (<span class="bibtex-citation" id="id13">[<a class="reference internal" href="../OGETH_references.html#id80" title="World Bank and Bendixen &amp; Amandi International. Remittances to ethiopia. Technical Report, World Bank, Future of African Remittances national surveys, October 2010. Survey of 2,412 Ethiopian adults, July 14 – September 4, 2010. URL: https://microdata.worldbank.org/index.php/catalog/595.">World Bank and Bendixen &amp; Amandi International, 2010</a>]</span>; 2,412 adults, margin of error 2 points) found 14 percent of adults receiving international remittances regularly; 35 percent of recipients were urban against 16 percent of the population; and recipients’ monthly household income was 9 percent below ETB 1,000, 47 percent at ETB 1,000–3,500 and 37 percent above ETB 3,500 (7 percent did not answer).  Against 2010 GDP per capita of ETB 4,262 (WDI) — about ETB 1,600 a month for a household of 4.6 — those brackets sit below, around and well above the mean, and we map them to the bottom two, middle two and top quintile of households.  Renormalizing over respondents gives remittance value shares by quintile of <strong>4.8, 4.8, 25.3, 25.3 and 39.8 percent</strong> from poorest to richest (the survey reports amounts per transfer without a systematic income gradient, so value shares follow recipient shares).  A 2011 household panel finds the same positive selection: recipient households are more educated and rated their economic position higher before receiving (<span class="bibtex-citation" id="id14">[<a class="reference internal" href="../OGETH_references.html#id81" title="Lisa Andersson. Migration, remittances and household welfare in ethiopia. UNU-MERIT Working Paper 2014-004, United Nations University – MERIT, 2014. URL: https://ideas.repec.org/p/unm/unumer/2014004.html.">Andersson, 2014</a>]</span>).</p>
-<p>The quintile shares are mapped onto the model’s seven lifetime-income groups by linear interpolation of the cumulative distribution (uniform density within each quintile), and spread per capita across ages within each group, so every household in a group receives the same amount.  The resulting group shares are 6.0, 16.3, 25.3, 12.6, 19.9, 17.9 and 2.0 percent against population shares of 25, 25, 20, 10, 10, 9 and 1: the bottom quarter of households receives 6 percent of remittance value rather than 25, and the top fifth 40 percent rather than 20.  Three caveats.  The survey is a 2010 vintage and inflows have since roughly doubled in dollars; the brackets are self-reported <em>current</em> income, so a household can sit in a higher bracket <em>because</em> it receives remittances, which overstates concentration relative to the lifetime-income concept the model’s groups represent; and mapping every household above ETB 3,500 a month to the whole top quintile is conservative in the other direction (in 2010 that threshold was well above the 80th percentile).  The survey’s age profile of recipients (over-represented at ages 25–34 and 65+) is not used, because its cells are coarse and the 65+ cell tiny.  The matrix is rebuilt with the demographics by <code class="docutils literal notranslate"><span class="pre">update_baseline.py</span></code>, and <code class="docutils literal notranslate"><span class="pre">tests/test_remittances.py</span></code> pins the quintile shares to the survey and the tilt toward higher-income groups.</p>
+<p><code class="docutils literal notranslate"><span class="pre">eta_RM</span></code> allocates aggregate remittances across ages and lifetime-income groups.  OG-Core’s default gives every group exactly its population share; the Ethiopian evidence says receipt is concentrated among better-off, urban households.  The World Bank’s national remittance survey (<span class="bibtex-citation" id="id19">[<a class="reference internal" href="../OGETH_references.html#id80" title="World Bank and Bendixen &amp; Amandi International. Remittances to ethiopia. Technical Report, World Bank, Future of African Remittances national surveys, October 2010. Survey of 2,412 Ethiopian adults, July 14 – September 4, 2010. URL: https://microdata.worldbank.org/index.php/catalog/595.">World Bank and Bendixen &amp; Amandi International, 2010</a>]</span>; 2,412 adults, margin of error 2 points) found 14 percent of adults receiving international remittances regularly; 35 percent of recipients were urban against 16 percent of the population; and recipients’ monthly household income was 9 percent below ETB 1,000, 47 percent at ETB 1,000–3,500 and 37 percent above ETB 3,500 (7 percent did not answer).  Against 2010 GDP per capita of ETB 4,262 (WDI) — about ETB 1,600 a month for a household of 4.6 — those brackets sit below, around and well above the mean, and we map them to the bottom two, middle two and top quintile of households.  Renormalizing over respondents gives remittance value shares by quintile of <strong>4.8, 4.8, 25.3, 25.3 and 39.8 percent</strong> from poorest to richest (the survey reports amounts per transfer without a systematic income gradient, so value shares follow recipient shares).  A 2011 household panel finds the same positive selection: recipient households are more educated and rated their economic position higher before receiving (<span class="bibtex-citation" id="id20">[<a class="reference internal" href="../OGETH_references.html#id81" title="Lisa Andersson. Migration, remittances and household welfare in ethiopia. UNU-MERIT Working Paper 2014-004, United Nations University – MERIT, 2014. URL: https://ideas.repec.org/p/unm/unumer/2014004.html.">Andersson, 2014</a>]</span>).</p>
+<p>The quintile shares are mapped onto the model’s seven lifetime-income groups by linear interpolation of the cumulative distribution (uniform density within each quintile), and spread per capita across ages within each group, so every household in a group receives the same amount.  Like <code class="docutils literal notranslate"><span class="pre">eta</span></code>, the matrix is built for each year from that year’s population (<code class="docutils literal notranslate"><span class="pre">macro_params.allocation_path</span></code>; OG-Core accepts <code class="docutils literal notranslate"><span class="pre">eta_RM</span></code> as a path over time, PSLmodels/OG-Core#1297), so the amount per person keeps its intended size as the population ages.  The resulting group shares are 6.0, 16.3, 25.3, 12.6, 19.9, 17.9 and 2.0 percent against population shares of 25, 25, 20, 10, 10, 9 and 1: the bottom quarter of households receives 6 percent of remittance value rather than 25, and the top fifth 40 percent rather than 20.  Three caveats.  The survey is a 2010 vintage and inflows have since roughly doubled in dollars; the brackets are self-reported <em>current</em> income, so a household can sit in a higher bracket <em>because</em> it receives remittances, which overstates concentration relative to the lifetime-income concept the model’s groups represent; and mapping every household above ETB 3,500 a month to the whole top quintile is conservative in the other direction (in 2010 that threshold was well above the 80th percentile).  The survey’s age profile of recipients (over-represented at ages 25–34 and 65+) is not used, because its cells are coarse and the 65+ cell tiny.  The matrix is rebuilt with the demographics by <code class="docutils literal notranslate"><span class="pre">update_baseline.py</span></code>.</p>
 </section>
 </section>
 </section>
-<section id="steady-state-validation">
-<span id="sec-validation"></span><h2>Steady-state validation<a class="headerlink" href="#steady-state-validation" title="Link to this heading">#</a></h2>
-<p>Most of the parameters on this page are only weakly identified from the data on their own, so the real test of the calibration is whether the <em>steady state they jointly produce</em> resembles the Ethiopian economy — and whether the transition from today’s starting point, with nothing imposed beyond the enacted budget, lands anywhere near the path the authorities and the IMF expect.  <a class="reference internal" href="#calibvsprogram"><span class="std std-numref">Fig. 4</span></a> puts the history-anchored baseline’s transition next to the IMF program numbers; here they are a comparison, not a target.</p>
-<figure class="align-center" id="calibvsprogram">
-<a class="reference internal image-reference" href="../../_images/calibration_vs_program.png"><img alt="../../_images/calibration_vs_program.png" src="../../_images/calibration_vs_program.png" style="width: 1980.0px; height: 2340.0px;" />
-</a>
-<figcaption>
-<p><span class="caption-number">Fig. 4 </span><span class="caption-text">OG-ETH history-anchored baseline against the IMF fifth-review program path.  Shaded years are the program horizon; the model imposes nothing from the program after the FY2025/26 budget.</span><a class="headerlink" href="#calibvsprogram" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<p>The table below compares the steady states and program-year paths of both scenarios (from <code class="docutils literal notranslate"><span class="pre">examples/run_og_eth.py</span></code>, run with the OG-Core build that carries <code class="docutils literal notranslate"><span class="pre">initial_wealth_ratio</span></code>) with Ethiopian data; “program years” are FY2024/25–FY2030/31.</p>
+<section id="validation">
+<span id="sec-validation"></span><h2>Validation<a class="headerlink" href="#validation" title="Link to this heading">#</a></h2>
+<p>Every target is a measured FY2024/25 value on the rebased national accounts at market prices (<code class="docutils literal notranslate"><span class="pre">ogeth/targets.py</span></code>).  The fiscal and foreign-capital dials are scored in the <strong>first model year</strong>, where the data are: Ethiopia’s population is far from stationary and its initial wealth is anchored to the data, so a steady-state moment would describe a different economy.  The steady state is matched to hours by age and to the owners’ long-run return.  The numbers below are from <code class="docutils literal notranslate"><span class="pre">examples/run_og_eth.py</span></code>, run unchanged and offline from an installer copy with these packaged parameters (baseline and reform together took about 10 minutes).  Revenue lines are the mapped instruments of <a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head text-left"><p>Moment</p></th>
-<th class="head text-center"><p>History-anchored baseline</p></th>
-<th class="head text-center"><p>Program scenario</p></th>
-<th class="head text-center"><p>Ethiopia data</p></th>
-<th class="head text-left"><p>Data source</p></th>
+<tr class="row-odd"><th class="head text-left"><p>Ratio to GDP, FY2024/25 (percent)</p></th>
+<th class="head text-center"><p>Model</p></th>
+<th class="head text-center"><p>Data</p></th>
+<th class="head text-left"><p>How it is used</p></th>
+<th class="head text-left"><p>Source</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-left"><p>Government debt <span class="math notranslate nohighlight">\(D/Y\)</span></p></td>
-<td class="text-center"><p>0.505 (anchor); path 50.5 → 34.9% by FY2030/31</p></td>
-<td class="text-center"><p>0.30 (anchor); 50.5 → 29.6%</p></td>
-<td class="text-center"><p>50.5% (FY2024/25); program 28.6% by FY2030/31</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 1</p></td>
+<tr class="row-even"><td class="text-left"><p>Personal income tax</p></td>
+<td class="text-center"><p>0.81</p></td>
+<td class="text-center"><p>0.81</p></td>
+<td class="text-left"><p>tuned (compliance scale)</p></td>
+<td class="text-left"><p>NBE</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>External public debt (% GDP)</p></td>
-<td class="text-center"><p>31.8 → 20.6 by FY2030/31; <span class="math notranslate nohighlight">\(D_f/D\)</span> 0.15 long run</p></td>
-<td class="text-center"><p>31.8 → 19.1</p></td>
-<td class="text-center"><p>31.8 → 16.7 (program); stock share 0.63</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 1</p></td>
+<tr class="row-odd"><td class="text-left"><p>Corporate and capital-income taxes</p></td>
+<td class="text-center"><p>1.26</p></td>
+<td class="text-center"><p>1.26</p></td>
+<td class="text-left"><p>tuned (CIT collections factor)</p></td>
+<td class="text-left"><p>NBE</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Real effective rate on public debt <span class="math notranslate nohighlight">\(r_{gov}\)</span></p></td>
-<td class="text-center"><p>−3.5% held through FY2030/31; 2.0% long run</p></td>
-<td class="text-center"><p>−3.5 to −1.1% through FY2030/31; 1.9% long run</p></td>
-<td class="text-center"><p>negative through the program (5.2% nominal on the stock vs 8.6% deflator); ~0.8% on new external commitments</p></td>
-<td class="text-left"><p>IMF CR 26/174; MoF Bulletin 56</p></td>
+<tr class="row-even"><td class="text-left"><p>Consumption taxes, fees and sales</p></td>
+<td class="text-center"><p>3.01</p></td>
+<td class="text-center"><p>3.01</p></td>
+<td class="text-left"><p>tuned (<code class="docutils literal notranslate"><span class="pre">tau_c</span></code>)</p></td>
+<td class="text-left"><p>NBE</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Tax revenue <span class="math notranslate nohighlight">\(T/Y\)</span></p></td>
-<td class="text-center"><p>0.093; path 9.2 → 9.1%</p></td>
-<td class="text-center"><p>0.120; 9.2 → 11.8%</p></td>
-<td class="text-center"><p>7.8% (FY2024/25); 11.0% (FY2030/31 program)</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 2b</p></td>
+<tr class="row-odd"><td class="text-left"><p>Land-use fees</p></td>
+<td class="text-center"><p>0.18</p></td>
+<td class="text-center"><p>0.18</p></td>
+<td class="text-left"><p>tuned (<code class="docutils literal notranslate"><span class="pre">p_wealth</span></code>)</p></td>
+<td class="text-left"><p>NBE</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Personal income tax / <span class="math notranslate nohighlight">\(Y\)</span></p></td>
-<td class="text-center"><p>0.015; 1.36% in FY2024/25</p></td>
-<td class="text-center"><p>0.024; 1.36% in FY2024/25, 2.3% by FY2030/31</p></td>
-<td class="text-center"><p>1.4% (FY2024/25)</p></td>
-<td class="text-left"><p>IMF SIP 2025/108</p></td>
+<tr class="row-even"><td class="text-left"><p>Pension contributions</p></td>
+<td class="text-center"><p>0.29</p></td>
+<td class="text-center"><p>0.29</p></td>
+<td class="text-left"><p>tuned (payroll coverage scale)</p></td>
+<td class="text-left"><p>pension schemes</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Government consumption <span class="math notranslate nohighlight">\(G/Y\)</span></p></td>
-<td class="text-center"><p>0.052 (closure)</p></td>
-<td class="text-center"><p>0.069 (closure)</p></td>
-<td class="text-center"><p>0.059 (FY2030/31, recurrent net of interest and cash transfers)</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 2b</p></td>
+<tr class="row-odd"><td class="text-left"><p>Old-age pensions</p></td>
+<td class="text-center"><p>0.08</p></td>
+<td class="text-center"><p>0.08</p></td>
+<td class="text-left"><p>tuned (pension coverage scale)</p></td>
+<td class="text-left"><p>ILO</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Cash transfers <span class="math notranslate nohighlight">\(TR/Y\)</span></p></td>
-<td class="text-center"><p>0.013 (FY2025/26 budget, held)</p></td>
-<td class="text-center"><p>0.010</p></td>
-<td class="text-center"><p>0.010 (FY2026/27 onward, excl. pensions)</p></td>
-<td class="text-left"><p>IMF CR 26/174</p></td>
+<tr class="row-even"><td class="text-left"><p>Foreign-owned share of private capital</p></td>
+<td class="text-center"><p>10.2</p></td>
+<td class="text-center"><p>10.2</p></td>
+<td class="text-left"><p>tuned (<code class="docutils literal notranslate"><span class="pre">zeta_K</span></code>)</p></td>
+<td class="text-left"><p>IMF BoP; PWT</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Public pension outlays / <span class="math notranslate nohighlight">\(Y\)</span></p></td>
-<td class="text-center"><p>0.005 in FY2024/25; 0.008 steady state</p></td>
-<td class="text-center"><p>same</p></td>
-<td class="text-center"><p>0.005 (FY2024/25)</p></td>
-<td class="text-left"><p>IMF CR 26/174</p></td>
+<tr class="row-odd"><td class="text-left"><p>Household wealth</p></td>
+<td class="text-center"><p>160.7</p></td>
+<td class="text-center"><p>160.7</p></td>
+<td class="text-left"><p>imposed</p></td>
+<td class="text-left"><p>PWT; IMF</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Public investment <span class="math notranslate nohighlight">\(I_g/Y\)</span></p></td>
-<td class="text-center"><p>0.058 (FY2025/26 budget, held)</p></td>
-<td class="text-center"><p>0.051</p></td>
-<td class="text-center"><p>0.058 (FY2025/26); 0.051 (FY2030/31 program)</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 2b</p></td>
+<tr class="row-even"><td class="text-left"><p>General-government debt</p></td>
+<td class="text-center"><p>27.2</p></td>
+<td class="text-center"><p>27.2</p></td>
+<td class="text-left"><p>imposed</p></td>
+<td class="text-left"><p>IMF</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Remittances <span class="math notranslate nohighlight">\(RM/Y\)</span></p></td>
-<td class="text-center"><p>0.056 (flat)</p></td>
-<td class="text-center"><p>0.056 → 0.041</p></td>
-<td class="text-center"><p>0.056 (FY2024/25); program 0.041 by FY2030/31</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 4b</p></td>
+<tr class="row-odd"><td class="text-left"><p>Remittances</p></td>
+<td class="text-center"><p>3.52</p></td>
+<td class="text-center"><p>3.52</p></td>
+<td class="text-left"><p>imposed</p></td>
+<td class="text-left"><p>IMF</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Foreign-owned capital <span class="math notranslate nohighlight">\(K_f/Y\)</span></p></td>
-<td class="text-center"><p>0.32 (0.24 initially)</p></td>
-<td class="text-center"><p>0.30</p></td>
-<td class="text-center"><p>~0.24 (FDI stock)</p></td>
-<td class="text-left"><p>UNCTAD / WB</p></td>
+<tr class="row-even"><td class="text-left"><p>Gross capital formation (private and public)</p></td>
+<td class="text-center"><p>31.1</p></td>
+<td class="text-center"><p>35.3</p></td>
+<td class="text-left"><p>check</p></td>
+<td class="text-left"><p>MoNS</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Capital-output <span class="math notranslate nohighlight">\(K/Y\)</span></p></td>
-<td class="text-center"><p>private 2.04 (2.04 initially); total incl. public 2.37</p></td>
-<td class="text-center"><p>private 2.10; total 2.39</p></td>
-<td class="text-center"><p>~2.2 (total)</p></td>
-<td class="text-left"><p>Penn World Table</p></td>
+<tr class="row-odd"><td class="text-left"><p>Private consumption</p></td>
+<td class="text-center"><p>69.6</p></td>
+<td class="text-center"><p>64.4</p></td>
+<td class="text-left"><p>check</p></td>
+<td class="text-left"><p>MoNS</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Household wealth <span class="math notranslate nohighlight">\(B/Y\)</span></p></td>
-<td class="text-center"><p>2.15 (steady state, matched); 1.98 (initial)</p></td>
-<td class="text-center"><p>2.06; 1.99 (initial)</p></td>
-<td class="text-center"><p>2.15 (K/Y less FDI stock plus domestic debt)</p></td>
-<td class="text-left"><p>PWT, UNCTAD, IMF</p></td>
+<tr class="row-even"><td class="text-left"><p>Government consumption</p></td>
+<td class="text-center"><p>3.95</p></td>
+<td class="text-center"><p>4.73</p></td>
+<td class="text-left"><p>check</p></td>
+<td class="text-left"><p>MoNS</p></td>
 </tr>
-<tr class="row-odd"><td class="text-left"><p>Total investment <span class="math notranslate nohighlight">\((I+I_g)/Y\)</span></p></td>
-<td class="text-center"><p>0.30 (30.3–31.7% along the program years)</p></td>
-<td class="text-center"><p>0.30 (29.5–31.5%)</p></td>
-<td class="text-center"><p>20.1% (FY2024/25); 27% (program, FY2030/31)</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 1</p></td>
+<tr class="row-odd"><td class="text-left"><p>Net exports</p></td>
+<td class="text-center"><p>−3.63</p></td>
+<td class="text-center"><p>−4.43</p></td>
+<td class="text-left"><p>check</p></td>
+<td class="text-left"><p>MoNS</p></td>
 </tr>
-<tr class="row-even"><td class="text-left"><p>Private consumption <span class="math notranslate nohighlight">\(C/Y\)</span></p></td>
-<td class="text-center"><p>0.70</p></td>
-<td class="text-center"><p>0.66</p></td>
-<td class="text-center"><p>0.81 (FY2024/25; BGP ~0.65–0.70)</p></td>
-<td class="text-left"><p>WDI <code class="docutils literal notranslate"><span class="pre">NE.CON.PRVT.ZS</span></code></p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Current account <span class="math notranslate nohighlight">\(CA/Y\)</span></p></td>
-<td class="text-center"><p>−3.0 to −2.8% along the program years; −3.1% steady state</p></td>
-<td class="text-center"><p>−1.5 to −2.9%; −2.7%</p></td>
-<td class="text-center"><p>−1.1 to −2.7%</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 4b</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p>Trade balance <span class="math notranslate nohighlight">\(NX/Y\)</span></p></td>
-<td class="text-center"><p>−4.1 to −4.5%; −5.5% steady state</p></td>
-<td class="text-center"><p>−1.6 to −3.5%; −3.2%</p></td>
-<td class="text-center"><p>−8.3 to −9.9% (goods and services)</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 4b</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Factor payments abroad <span class="math notranslate nohighlight">\(r_p(K_f + D_f)/Y\)</span></p></td>
-<td class="text-center"><p>5.8% → 5.6%</p></td>
-<td class="text-center"><p>5.7% → 5.3%</p></td>
-<td class="text-center"><p>~1% (interest on external public debt about 0.3, FDI income under 1)</p></td>
-<td class="text-left"><p>IMF CR 26/174, Tables 1 and 4b</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p>Real return on capital <span class="math notranslate nohighlight">\(r\)</span></p></td>
-<td class="text-center"><p>0.090</p></td>
-<td class="text-center"><p>0.084</p></td>
-<td class="text-center"><p>high (capital-scarce); FDI return in Africa 6.3%</p></td>
-<td class="text-left"><p>model-implied MPK; UNCTAD</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Real GDP growth</p></td>
-<td class="text-center"><p>7.6–8.0% over the program years</p></td>
-<td class="text-center"><p>7.6–8.0%</p></td>
-<td class="text-center"><p>9.2 → 7.7%</p></td>
-<td class="text-left"><p>IMF CR 26/174, Table 1</p></td>
+<tr class="row-even"><td class="text-left"><p>Payments abroad on capital and debt</p></td>
+<td class="text-center"><p>1.16</p></td>
+<td class="text-center"><p>0.37</p></td>
+<td class="text-left"><p>check</p></td>
+<td class="text-left"><p>IMF</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>What the history-anchored baseline finds.</strong>  With nothing imposed after the FY2025/26 budget, the model’s debt ratio still falls, from 50.5 to 34.9 percent of GDP by FY2030/31, against the program’s 28.6.  About three quarters of the program’s debt decline therefore comes from growth and the negative real rate eroding the legacy stock, and about a quarter — 6 points of GDP — from the measures the program adds: the revenue path (tax revenue flat at 9.1 percent of GDP in the baseline against 11.0 in the program), the phase-out of grants, and the shift of borrowing to concessional external creditors.  That is the finding the comparison exists to produce.  The current account runs at 3 percent of GDP against the program’s 1–2.7, because the baseline keeps remittances and grants where they are but also keeps public investment at the budget-year 5.8 percent; growth is 7.6–8.0 percent against the program’s 7.7–9.2, the difference being the post-float gold and services boom the IMF projects for the first two years and the model does not carry.  The household side is where the calibration targets live and it sits on them: personal income tax 1.36 percent of GDP in FY2024/25 against 1.4, pension outlays 0.50 against 0.5, household wealth 2.15 times GDP against the 2.15 anchor, wealth shares within 3.5 percent of WID’s, hours on the survey at every fitted age (<span class="xref std std-ref">Chap_House</span>).</p>
-<p><strong>What the program scenario matches.</strong>  The program scenario reproduces the program’s primary expenditure exactly, its tax revenue to within a point of GDP (the model’s FY2024/25 base is a point above the IMF’s tax line and follows the same increments), its external debt ratio to within 2.4 points, and — with the sovereign rate on the program-implied negative real rates — <strong>its debt ratio to within a point of GDP in every program year</strong>, landing at 29.6 percent in FY2030/31 against 28.6.  Remittances follow the program from 5.6 to 4.1 percent of GDP and the current account, a model outcome, runs from −1.5 to −2.9 percent of GDP against the program’s −1.1 to −2.7, within 1.1 points every year.  Because revenue and interest were built to reproduce the debt path, that match is a check of internal consistency rather than an independent test.  The household parameters are matched on the history-anchored steady state and shared, so in the program scenario household wealth settles at 2.06 times GDP rather than 2.15 (lower debt leaves households less government paper to hold) and the top percent’s wealth share is 23.4 against 22.6 in the baseline.</p>
-<p><strong>What neither matches, and why.</strong>  Two gaps are common to both.  <em>Investment</em> is 30–32 percent of GDP against the program’s 27, and total capital (private plus public) 2.4 times GDP against the Penn World Table’s 2.2.  The two are the same fact: on a balanced growth path investment must replace depreciation and equip growth, <span class="math notranslate nohighlight">\((g+\delta)(K+K_g)/Y \approx 0.12 \times 2.4 = 0.29\)</span>, and the model’s public capital stock (0.29–0.33 of GDP in the steady state, starting from the measured 0.67) is what keeps total capital above the Penn World Table — the two sources disagree with each other about how much public capital Ethiopia has, and the model follows the IMF’s public-capital stock.  <em>The trade deficit</em> is 4–5 percent of GDP in the baseline and 2–3 in the program scenario against 8–10 percent in the data, even where the current account is close.  The statements are consistent because of how the model prices the rest of the current account.  Its current account is net exports less the returns paid on foreign-owned capital and foreign-held public debt, plus remittances and grants; OG-Core pays both foreign claims the household portfolio return <span class="math notranslate nohighlight">\(r_p\)</span> (10–11 percent in real terms along the program years; <code class="docutils literal notranslate"><span class="pre">fiscal.get_debt_service_f</span></code> and <code class="docutils literal notranslate"><span class="pre">aggregates.get_capital_outflows</span></code>), so factor payments abroad are 5.7–5.8 percent of GDP in FY2024/25.  Ethiopia pays about 1 percent of GDP: interest on its external public debt is concessional (0.3 percent of GDP) and repatriated FDI income is small.  With the current account tied down by the same inflows, a model that pays 5 points of GDP more abroad in factor income must import 5 points less; the remaining point of the gap is official and other transfers in the balance of payments that the model does not carry (on-budget grants are in <code class="docutils literal notranslate"><span class="pre">alpha_FA</span></code>, off-budget and NGO transfers are not).  The trade-balance gap is therefore a convention of OG-Core’s open-economy block — foreign-held debt serviced at the market return rather than at the sovereign rate — and not a shortfall of external financing in the calibration.  Neither gap is a parameter away: the first follows from the single-capital-good, balanced-growth structure of the model and the second from its pricing of foreign claims, and both are reported here as limits rather than calibrated around.  The remaining rows are where they were: the long-run consumption share sits between Ethiopia’s crisis-depressed current value and a balanced-growth level, and the foreign-held debt share converges from the initial 0.63 toward <span class="math notranslate nohighlight">\(\zeta_D\)</span>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Long run (steady state)</p></th>
+<th class="head text-center"><p>Model</p></th>
+<th class="head text-center"><p>Target</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Owners’ return on capital (real, percent a year)</p></td>
+<td class="text-center"><p>6.09</p></td>
+<td class="text-center"><p>at least 6.00</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Firms’ return on capital (real, percent a year)</p></td>
+<td class="text-center"><p>2.74</p></td>
+<td class="text-center"><p>outcome</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Rate on market debt (real, percent a year)</p></td>
+<td class="text-center"><p>4.70</p></td>
+<td class="text-center"><p>4.70</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Private capital / GDP</p></td>
+<td class="text-center"><p>2.16</p></td>
+<td class="text-center"><p>outcome (1.66 in FY2024/25)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Foreign-owned share of capital</p></td>
+<td class="text-center"><p>0.9</p></td>
+<td class="text-center"><p>outcome</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Private consumption / GDP</p></td>
+<td class="text-center"><p>79.1</p></td>
+<td class="text-center"><p>outcome</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The first-tier moments over the first decade of the transition:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Percent of GDP (return: percent a year)</p></th>
+<th class="head text-center"><p>2025</p></th>
+<th class="head text-center"><p>2027</p></th>
+<th class="head text-center"><p>2030</p></th>
+<th class="head text-center"><p>2035</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Gross capital formation</p></td>
+<td class="text-center"><p>31.1</p></td>
+<td class="text-center"><p>29.3</p></td>
+<td class="text-center"><p>28.3</p></td>
+<td class="text-center"><p>27.0</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Private consumption</p></td>
+<td class="text-center"><p>69.6</p></td>
+<td class="text-center"><p>70.8</p></td>
+<td class="text-center"><p>72.3</p></td>
+<td class="text-center"><p>73.7</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Net exports</p></td>
+<td class="text-center"><p>−3.6</p></td>
+<td class="text-center"><p>−3.4</p></td>
+<td class="text-center"><p>−3.8</p></td>
+<td class="text-center"><p>−4.1</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>General-government debt</p></td>
+<td class="text-center"><p>27.2</p></td>
+<td class="text-center"><p>22.7</p></td>
+<td class="text-center"><p>21.0</p></td>
+<td class="text-center"><p>22.2</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Total tax</p></td>
+<td class="text-center"><p>5.5</p></td>
+<td class="text-center"><p>5.6</p></td>
+<td class="text-center"><p>5.7</p></td>
+<td class="text-center"><p>5.7</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Foreign-owned share of private capital</p></td>
+<td class="text-center"><p>10.2</p></td>
+<td class="text-center"><p>8.3</p></td>
+<td class="text-center"><p>7.3</p></td>
+<td class="text-center"><p>6.9</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Firms’ return on capital</p></td>
+<td class="text-center"><p>5.0</p></td>
+<td class="text-center"><p>4.5</p></td>
+<td class="text-center"><p>4.2</p></td>
+<td class="text-center"><p>4.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-default" id="figfiscalpath">
+<img alt="../../_images/fiscal_path_panel.png" src="../../_images/fiscal_path_panel.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 3 </span><span class="caption-text">The near-term fiscal path: general-government debt, the primary balance including grants, tax revenue from the mapped instruments and public investment, percent of GDP at market prices, against the FY2024/25 outturn (NBE Annual Report 2024/25; IMF CR 26/174, Table 2b) and the FY2025/26 budget (IMF CR 26/174), rebased.  Debt falls from 27.2 percent in 2025 to its low of 20.8 in 2032 as the repressed domestic rate erodes it, then returns toward its long-run anchor of 27 percent; the primary deficit is largest in 2032 (1.8 percent of GDP), when the spending closure starts.  The other steps in the primary balance come with the FY2025/26 budget (2026), the end of the DSA’s path for the domestic rate (2036) and the end of debt contracted abroad (early 2050s) (<code class="docutils literal notranslate"><span class="pre">docs/create_doc_figures.py</span></code>).</span><a class="headerlink" href="#figfiscalpath" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p><strong>What the calibration matches.</strong>  Every dial lands on its own moment in FY2024/25: the five revenue instruments, pensions and the foreign-owned share of private capital.  Debt, household wealth and remittances are imposed at their measured values, and the one discount factor, <span class="pasted-text">0.940</span>, keeps the owners’ long-run return on capital at the bottom of the return evidence, 6 percent.  Hours per person match the surveys at every age through the late sixties (<a class="reference internal" href="households.html#chap-householdcalib"><span class="std std-ref">Calibration of Household Preference Parameters</span></a>), and consumption per adult by age follows the consumption target from 20 to 85 (mean absolute gap 0.009 relative to ages 30–49; <a class="reference internal" href="households.html#sechh-familytransfers"><span class="std std-ref">Net family transfers</span></a>).</p>
+<p><strong>What the model does not match, and why.</strong>  <em>Investment</em> is below the rebased accounts and <em>private consumption</em> above them: the model’s households save less than the national accounts show, though the gap narrows as they build up capital, and patience cannot close it within the return evidence (<a class="reference internal" href="households.html#chap-householdcalib"><span class="std std-ref">Calibration of Household Preference Parameters</span></a>).  Gross domestic saving in the rebased accounts is 31 percent of GDP.  It includes the retained earnings of firms and state enterprises; OG-Core passes all profits to households, so these explain part of the gap only to the extent that their owners do not save less in response.  The rebased accounts changed the composition of demand most: private consumption went from 80.9 to 64.4 percent of GDP and investment from 20.1 to 35.3.  The Ministry reports that the revision drew on the establishment census, which records fixed assets by ownership, and added the investment of regional state enterprises; it has not published investment by institution.  The 2005–2019 investment boom was financed by domestic saving, much of it drawn through the state banks (negative real deposit rates, credit directed to state enterprises), by state enterprises’ foreign borrowing, and by remittances and grants, which covered most of the gap between investment and domestic saving (IMF Country Reports 13/308 and 20/29).  Part of that system remains: real deposit rates were still negative in FY2024/25, and the model carries the repressed rate on government debt (−11 percent in FY2024/25, rising to 4.6 by 2036; see Interest rates on government debt, above).  State investment is in the model: general government through <span class="math notranslate nohighlight">\(\alpha_I\)</span> (3.1 percent of rebased GDP in FY2024/25, 3.5 in the FY2025/26 budget), state enterprises inside private capital, as in the IMF’s capital-stock dataset.  The IMF baseline has state enterprises and the central bank repaying external debt, net, every year to 2031.  State enterprises’ foreign loans (6.3 percent of rebased GDP at end-June 2025, Ministry of Finance Public Sector Debt Statistical Bulletin No. 56) are not counted in foreign-owned capital, which follows the usual practice of the FDI stock and avoids paying them OG-Core’s portfolio return rather than their concessional rates; the capital they financed is therefore counted in household wealth.  <em>Net exports</em> are close to the data.  Government consumption in the table includes the depreciation of public capital, as in the national accounts, while the model’s GDP does not, so the expenditure shares add to about 101 percent; counting that depreciation in GDP as well would put net exports at about −4.7 percent.  <em>Government consumption</em> is below the national accounts because the national-accounts figure also counts spending the cash accounts record elsewhere (<a class="reference internal" href="#sec-scenarios"><span class="std std-ref">The baseline</span></a>).  <em>Payments abroad</em> are three times net primary income. The model pays foreign-owned capital the household portfolio return, about 8 percent in FY2024/25, on a foreign share set to the FDI stock, while the balance of payments records little of that income: firms’ reinvested earnings largely go unrecorded, and net primary income is net of Ethiopia’s own receipts from abroad.  <em>The capital-output ratio</em> is not targeted: the rebuilt stock is provisional.</p>
+<p><strong>Resource constraint.</strong>  The steady state’s resource-constraint error is about <span class="math notranslate nohighlight">\(10^{-12}\)</span>.  On the transition it is at most <span class="math notranslate nohighlight">\(6 \times 10^{-7}\)</span> in every period except period 120, where OG-Core switches to the fixed steady-state population (<code class="docutils literal notranslate"><span class="pre">fixper</span></code>) and the error is about <span class="math notranslate nohighlight">\(2.3 \times 10^{-3}\)</span>, a known OG-Core bookkeeping break (<a class="reference internal" href="demographics.html#chap-demog"><span class="std std-ref">Demographics</span></a>).  <code class="docutils literal notranslate"><span class="pre">RC_TPI</span></code> is set to <span class="math notranslate nohighlight">\(3 \times 10^{-3}\)</span> to accommodate that single period.</p>
 </section>
 <section id="footnotes">
-<span id="seclwi-footnotes"></span><h2>Footnotes<a class="headerlink" href="#footnotes" title="Link to this heading">#</a></h2>
+<span id="secmacro-footnotes"></span><h2>Footnotes<a class="headerlink" href="#footnotes" title="Link to this heading">#</a></h2>
 <p>The following are the footnotes for this section.</p>
 </section>
 </section>
@@ -1042,7 +1004,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-vintage-and-refresh-policy">Calibration vintage and refresh policy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-vintage-and-refresh-policy">Calibration vintage and refresh policy</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gdp-basis-the-rebased-national-accounts">GDP basis: the rebased national accounts</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#economic-assumptions">Economic Assumptions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#open-economy-parameters">Open Economy Parameters</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foreign-holding-of-government-debt-in-the-initial-period">Foreign holding of government debt in the initial period</a></li>
@@ -1053,14 +1018,14 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#government-debt-spending-and-transfers">Government Debt, Spending and Transfers</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#government-debt">Government Debt</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#debt-contracted-abroad">Debt contracted abroad</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#interest-rates-on-government-debt">Interest rates on government debt</a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#aggregate-transfers">Aggregate transfers</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#government-expenditures">Government expenditures</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foreign-aid">Foreign aid</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#two-baselines-history-anchored-and-program">Two baselines: history-anchored and program</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-program-scenario-the-program-path-and-the-transition">The program scenario: the program path and the transition</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-baseline">The baseline</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#initial-household-wealth">Initial household wealth</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#remittances">Remittances</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#level">Level</a></li>
@@ -1070,7 +1035,7 @@
 </li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#steady-state-validation">Steady-state validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation">Validation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#footnotes">Footnotes</a></li>
 </ul>
   </nav></div>

@@ -224,11 +224,11 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">OG-ETH API</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../content/api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../content/api/calibrate.html">Main Calibration Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../content/api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/income.html">Life-cycle productivity profiles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/input_output.html">Output-Consumption Bridge</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../content/api/macro_params.html">Macro Parameter Estimation Functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../content/api/utils.html">Calibration Utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../content/api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../content/api/utils.html">Utilities</a></li>
 </ul>
 </details></li>
 </ul>
@@ -404,63 +404,19 @@
                 <article class="bd-article">
                   
   <h1>Source code for ogeth.utils</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">urllib3</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
 
 
-<div class="viewcode-block" id="CustomHttpAdapter">
-<a class="viewcode-back" href="../../content/api/utils.html#ogeth.utils.CustomHttpAdapter">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CustomHttpAdapter</span><span class="p">(</span><span class="n">requests</span><span class="o">.</span><span class="n">adapters</span><span class="o">.</span><span class="n">HTTPAdapter</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Transport adapter for UN Data Portal SSL quirk.</span>
-
-<span class="sd">    The UN Data Portal server doesn't support "RFC 5746 secure</span>
-<span class="sd">    renegotiation". This causes an error when the client is using</span>
-<span class="sd">    OpenSSL 3, which enforces that standard by default. The fix is to</span>
-<span class="sd">    create a custom SSL context that allows for legacy connections.</span>
-<span class="sd">    See `get_legacy_session()`, which should be used instead of</span>
-<span class="sd">    `requests()` directly.</span>
-<span class="sd">    """</span>
-
-    <span class="c1"># "Transport adapter" that allows us to use custom ssl_context.</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ssl_context</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ssl_context</span> <span class="o">=</span> <span class="n">ssl_context</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-
-<div class="viewcode-block" id="CustomHttpAdapter.init_poolmanager">
-<a class="viewcode-back" href="../../content/api/utils.html#ogeth.utils.CustomHttpAdapter.init_poolmanager">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_poolmanager</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connections</span><span class="p">,</span> <span class="n">maxsize</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">poolmanager</span> <span class="o">=</span> <span class="n">urllib3</span><span class="o">.</span><span class="n">poolmanager</span><span class="o">.</span><span class="n">PoolManager</span><span class="p">(</span>
-            <span class="n">num_pools</span><span class="o">=</span><span class="n">connections</span><span class="p">,</span>
-            <span class="n">maxsize</span><span class="o">=</span><span class="n">maxsize</span><span class="p">,</span>
-            <span class="n">block</span><span class="o">=</span><span class="n">block</span><span class="p">,</span>
-            <span class="n">ssl_context</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ssl_context</span><span class="p">,</span>
-        <span class="p">)</span></div>
-</div>
-
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">get_legacy_session</span><span class="p">():</span>
-    <span class="n">ctx</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">create_default_context</span><span class="p">(</span><span class="n">ssl</span><span class="o">.</span><span class="n">Purpose</span><span class="o">.</span><span class="n">SERVER_AUTH</span><span class="p">)</span>
-    <span class="c1"># OP_LEGACY_SERVER_CONNECT. In Python 3.12+ this can be replaced</span>
-    <span class="c1"># with ssl.OP_LEGACY_SERVER_CONNECT.</span>
-    <span class="n">ctx</span><span class="o">.</span><span class="n">options</span> <span class="o">|=</span> <span class="mh">0x4</span>
-    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">session</span><span class="p">()</span>
-    <span class="n">session</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s2">"https://"</span><span class="p">,</span> <span class="n">CustomHttpAdapter</span><span class="p">(</span><span class="n">ctx</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">session</span>
-
-
-<span class="c1"># Function to check if connected to internet</span>
+<div class="viewcode-block" id="is_connected">
+<a class="viewcode-back" href="../../content/api/utils.html#ogeth.utils.is_connected">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">is_connected</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""True if the internet is reachable."""</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="c1"># connect to the host -- tells us if the host is actually</span>
-        <span class="c1"># reachable</span>
-        <span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">((</span><span class="s2">"1.1.1.1"</span><span class="p">,</span> <span class="mi">53</span><span class="p">))</span>
-        <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">((</span><span class="s2">"1.1.1.1"</span><span class="p">,</span> <span class="mi">53</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">True</span>
     <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
-        <span class="k">pass</span>
-    <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="kc">False</span></div>
+
 </pre></div>
 
                 </article>
