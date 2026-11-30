@@ -30,10 +30,8 @@ PROD_DICT = {
         "afore",
         "afish",
     ],
-    "Mining": [
-        "amine",
-    ],
     "Manufacturing": [
+        "amine",
         "afood",
         "abeve",
         "atext",

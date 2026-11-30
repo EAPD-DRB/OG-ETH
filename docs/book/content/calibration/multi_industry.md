@@ -73,7 +73,7 @@ The multi-industry version of OG-ETH has {glue:text}`M` industries and {glue:tex
 
 ## Industries and goods
 
-**Industries:** Agriculture, Mining, Manufacturing, Electricity, Water, Trade and transport, Services, Construction. Electricity and water are separate so that prices from the CLEWs model reach them directly.
+**Industries:** Agriculture, Manufacturing (with mining), Electricity, Water, Trade and transport, Services, Construction. Electricity and water are separate so that prices from the CLEWs model reach them directly. Mining is part of manufacturing: its main product is gold for export, and the model has no export demand.
 
 **Goods:** Food, Electricity, Fuels, Water, Other non-durables, Durables, Services.
 
@@ -135,5 +135,5 @@ Each is a setting at the top of `ogeth/input_output.py`, to be replaced when bet
 ## Limits
 
 - **Construction supplies all investment and government consumption.** In the first years, when Ethiopia invests over a third of GDP, construction is much larger than in the data. OG-Core changes that let several industries supply these are in progress (PSLmodels/OG-Core#1192 for government spending, issue #975 for investment).
-- **There is no export demand,** so export industries (gold mining, coffee) are too small.
+- **There is no export demand,** so exports such as gold (in manufacturing) and coffee (in agriculture) are missing and those industries are too small.
 - **There is one wage for all industries,** so employment by industry follows labour income, not headcount.
