@@ -151,18 +151,16 @@ GAMMA_LEVEL_SCALE = 1.0
 # share of base-year GDP in the model's units. Stale after any change here or
 # in the single model: update from the baseline run's first year (TPI_vars Y
 # and p_m at t = 0) and check the share.
-MULTI_YEAR0 = {
-    "Y": 1.661635,
-    "p_m": [
-        1.0036,
-        1.006939,
-        1.006756,
-        1.001403,
-        1.003391,
-        1.000907,
-        0.995597,
-    ],
-}
+MULTI_YEAR0_Y = 1.661635
+MULTI_YEAR0_P_M = [
+    1.0036,
+    1.006939,
+    1.006756,
+    1.001403,
+    1.003391,
+    1.000907,
+    0.995597,
+]
 # Productivity is first set at the single model's solved capital, labour
 # and public stock, where it gives every industry the same price. The table
 # describes the first year (FY2024/25), whose factor prices differ from the
@@ -823,8 +821,8 @@ def build(write=True):
         "export_shares": _round_to_one(x_bal.values),
         "fixed_exports": [
             [
-                round(float(x) * MULTI_YEAR0["Y"] / pm, 8)
-                for x, pm in zip(fix_share.values, MULTI_YEAR0["p_m"])
+                round(float(x) * MULTI_YEAR0_Y / pm, 8)
+                for x, pm in zip(fix_share.values, MULTI_YEAR0_P_M)
             ]
         ],
         "gamma": [round(float(x), 5) for x in gamma.values],
