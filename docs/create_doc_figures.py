@@ -93,25 +93,9 @@ def main():
     # give a little more before the plot source note
 
     plt.savefig(os.path.join(plot_path, "imm_rates.png"), dpi=300)
-    # Fixed versus original population distribution
-    demog.get_pop_objs(
-        E=20,
-        S=80,
-        T=320,
-        min_age=0,
-        max_age=99,
-        fert_rates=None,
-        mort_rates=None,
-        infmort_rates=None,
-        imm_rates=None,
-        infer_pop=False,
-        pop_dist=None,
-        country_id=calibrate.UN_COUNTRY_CODE,
-        initial_data_year=YEAR_TO_PLOT - 1,
-        final_data_year=YEAR_TO_PLOT + 2,
-        GraphDiag=True,
-        download_path=None,
-    )
+    # Fixed versus original population distribution, from the calibration's
+    # own call to OG-Core (data window, income gradients, fixper)
+    calibrate.demographic_params(p, graph_diag=True)
 
     # Population growth
     pp.plot_pop_growth(

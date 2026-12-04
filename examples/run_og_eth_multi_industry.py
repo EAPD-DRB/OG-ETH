@@ -7,7 +7,6 @@ import time
 import copy
 from importlib.resources import files
 import matplotlib.pyplot as plt
-from ogeth import input_output as io
 from ogeth import warm_start
 from ogcore.parameters import Specifications
 from ogcore import output_tables as ot
@@ -50,27 +49,17 @@ def main():
     ):
         defaults = json.load(file)
     p.update_specifications(defaults)
-    # Update again with multi-industry
+    # then the multi-industry overlay: only what differs from the
+    # single-industry model (industries, goods, io_matrix, alpha_c, gamma,
+    # Z, c_min and tau_c by good); goods are measured so that the composite
+    # price carries no units constant, so preferences need no conversion
     with (
         files("ogeth")
         .joinpath("ogeth_multi_industry_parameters.json")
         .open("r") as file
     ):
         multi_defaults = json.load(file)
-    # industries and consumption goods, in order, are the keys of
-    # input_output.PROD_DICT and CONS_DICT (work in progress)
     p.update_specifications(multi_defaults)
-    # consumption shares and input-output matrix from the IFPRI SAM
-    # (ogeth/data), mapped to the model's goods and industries
-    alpha_c = io.get_alpha_c()
-    io_matrix = io.get_io_matrix()
-    assert len(alpha_c) == p.I and io_matrix.shape[0] == p.I
-    p.update_specifications(
-        {
-            "alpha_c": list(alpha_c.values()),
-            "io_matrix": io_matrix.values.tolist(),
-        }
-    )
 
     # the steady state starts from the shipped single-industry seed
     warm_start.enable()

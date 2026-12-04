@@ -100,6 +100,11 @@ def enable(path=SEED_PATH):
         if p.baseline:
             # passed directly: as a parameter it is capped at 500,000
             guesses = guesses + [seed["factor"]]
+        # ogcore builds where government consumption or capital comes from
+        # several industries solve for G (and foreign-owned capital) too;
+        # start them as ogcore does
+        for name in getattr(SS, "extra_unknowns", lambda p: [])(p):
+            guesses.append(p.alpha_G[-1] * Y_g if name == "G" else 0.0)
         return guesses, seed["b"].copy(), seed["n"].copy()
 
     SS.SS_initial_guesses = warm

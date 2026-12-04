@@ -1,4 +1,3 @@
-from ogeth import input_output as io
 from ogeth import macro_params, income
 import copy
 import os
@@ -6,12 +5,35 @@ import numpy as np
 import pandas as pd
 
 CUR_PATH = os.path.abspath(os.path.dirname(__file__))
+# Parameters the multi-industry overlay (ogeth_multi_industry_parameters.json)
+# sets; a rebuild from data leaves them to the overlay
+MULTI_INDUSTRY_KEYS = (
+    "M",
+    "I",
+    "alpha_c",
+    "io_matrix",
+    "import_shares",
+    "export_shares",
+    "fixed_exports",
+    "gamma",
+    "gamma_g",
+    "epsilon",
+    "Z",
+    "c_min",
+    "adjustment_factor_for_cit_receipts",
+    "tau_c",
+)
 # UN M49 code for Ethiopia, used for the UN population data
 UN_COUNTRY_CODE = "231"
 # Last year of UN data read; rates are held from it on, so it sets
 # long-run population growth. get_pop reads one year past it and the
 # offline archive ends in 2099 (demographics.md, The data window).
 DEMOG_FINAL_DATA_YEAR = 2098
+# Period from which OG-Core holds the population at its stable distribution:
+# the last period of the time path (T - 1), by which it has converged, not
+# OG-Core's default 1.5 S, by which Ethiopia's has not, so that population
+# growth and immigration would jump that year (PSLmodels/OG-Core#1290)
+DEMOG_FIXPER_FROM_END = 1
 # Ethiopia's rows of EAPD-DRB/Demographic-Gradients (commit ccf53a0):
 # slopes of the log rate on wealth rank (0 to 1) for TFR, IMR, CMR (DHS
 # 2024) and adult mortality (2007 census; demographics.md).
@@ -221,7 +243,7 @@ def demographic_rates(E, S, T, start_year, download_path=None):
     }
 
 
-def demographic_params(p, download_path=None):
+def demographic_params(p, download_path=None, graph_diag=False):
     """
     Rebuild the demographics (UN data, income gradients) and the earnings
     matrix e. The allocations and fiscal paths that depend on them come
@@ -230,6 +252,7 @@ def demographic_params(p, download_path=None):
     Args:
         p (OG-Core Specifications object): model parameters
         download_path (str): directory to save the demographic data to
+        graph_diag (bool): whether OG-Core draws its diagnostic figures
 
     Returns:
         dict: OG-Core demographic parameters and e
@@ -246,8 +269,9 @@ def demographic_params(p, download_path=None):
         initial_data_year=p.start_year - 1,
         final_data_year=DEMOG_FINAL_DATA_YEAR,
         income_percentiles=p.lambdas.flatten(),
-        GraphDiag=False,
+        GraphDiag=graph_diag,
         download_path=download_path,
+        fixper=p.T - DEMOG_FIXPER_FROM_END,
         **demographic_gradients(
             p.E,
             p.S,
@@ -299,16 +323,10 @@ class Calibration:
         )
         self.params.update(demog)
         self.params.update(macro_params.baseline_params(p_new))
-        # a multi-industry model keeps its own per-industry and per-good
-        # values and takes the SAM's consumption shares and I-O matrix
-        if p.M > 1:
-            for key in ("gamma", "gamma_g"):
-                self.params.pop(key)
-            self.params["io_matrix"] = io.get_io_matrix().values.tolist()
-        if p.I > 1:
-            for key in ("c_min", "tau_c"):
-                self.params.pop(key)
-            self.params["alpha_c"] = list(io.get_alpha_c().values())
+        # a multi-industry model keeps the values its overlay sets
+        if p.M > 1 or p.I > 1:
+            for key in MULTI_INDUSTRY_KEYS:
+                self.params.pop(key, None)
 
     def get_dict(self):
         """The rebuilt parameters, for Specifications.update_specifications."""

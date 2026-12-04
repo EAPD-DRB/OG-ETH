@@ -1,6 +1,6 @@
 """
 Checks of the calibration helpers: the owners' return reported by the tuning
-dashboard, and the warm start's GDP.
+dashboard, the dashboard's valuation of goods, and the warm start's GDP.
 """
 
 from types import SimpleNamespace
@@ -60,3 +60,35 @@ def test_warm_start_passes_solved_gdp_under_balanced_budget(monkeypatch):
     }
     warm_start.solve_ss_from(p, prev)
     assert seen["Y"] == 2.0
+
+
+def test_moments_value_goods_at_their_prices():
+    """With several goods, consumption, government consumption and
+    infrastructure enter the dashboard at their prices, so the expenditure
+    shares add up to GDP (summing quantities overstated consumption)."""
+    keys = (
+        "iit_revenue business_tax_revenue wealth_tax_revenue "
+        "payroll_tax_revenue agg_pension_outlays total_tax_revenue D D_ext "
+        "D_f K_g TR K K_f B RM r r_p r_gov factor debt_service_ext"
+    ).split()
+    ss = {k: 0.0 for k in keys}
+    ss.update(
+        Y=10.0,
+        cons_tax_revenue=0.0,
+        C_i=np.array([4.0, 2.0]),
+        p_i=np.array([0.5, 2.0]),
+        G=1.0,
+        p_g=1.5,
+        I_g=1.0,
+        p_Ig=0.5,
+        I_total=2.0,
+        K=1.0,
+    )
+    m = targets.ss_moments(ss)
+    # consumption 4 x 0.5 + 2 x 2 = 6; G 1.5; I_g 0.5; I 2; NX 0
+    assert np.isclose(m["C/Y purch."], 0.6)
+    assert np.isclose(m["NX/Y"], 0.0)
+    tpi = {k: np.atleast_1d(v)[None, ...] for k, v in ss.items()}
+    m0 = targets.tpi_moments(tpi, 0)
+    assert np.isclose(m0["C/Y purch."], 0.6)
+    assert np.isclose(m0["(I+I_g)/Y"], 0.25)

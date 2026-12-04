@@ -1,6 +1,6 @@
 | Percent of GDP (return: percent a year) | 2025 | 2027 | 2030 | 2035 |
 |:---|:---:|:---:|:---:|:---:|
-| Gross capital formation | 31.1 | 29.3 | 28.3 | 27.0 |
+| Gross capital formation | 31.2 | 29.3 | 28.3 | 27.0 |
 | Private consumption | 69.6 | 70.8 | 72.3 | 73.7 |
 | Net exports | −3.6 | −3.4 | −3.8 | −4.1 |
 | General-government debt | 27.2 | 22.7 | 21.0 | 22.2 |

@@ -1,7 +1,72 @@
 """
-Mappings from the IFPRI SAM's micro categories to the model's consumption
-goods (CONS_DICT) and industries (PROD_DICT), used by input_output.py.
+Mappings from the IFPRI SAM's codes to the multi-industry model's
+industries (PROD_DICT, in OG-Core's order, construction last) and
+consumption goods (CONS_DICT, in the order of the overlay's alpha_c).
+
+input_output.py builds the overlay from them, and ogclews-link reads them
+(as literal dicts) to find the electricity industry and good. Household
+purchases of "cchem" (chemicals and petroleum) are split between Fuels and
+Other non-durables (input_output.PETROLEUM_SHARE).
 """
+
+PROD_DICT = {
+    "Agriculture": [
+        "amaiz",
+        "arice",
+        "aocer",
+        "apuls",
+        "aoils",
+        "aroot",
+        "avege",
+        "asugr",
+        "atoba",
+        "acott",
+        "afrui",
+        "acoff",
+        "aocrp",
+        "acatt",
+        "apoul",
+        "aoliv",
+        "afore",
+        "afish",
+    ],
+    "Manufacturing": [
+        "amine",
+        "afood",
+        "abeve",
+        "atext",
+        "awood",
+        "achem",
+        "anmet",
+        "ametl",
+        "amach",
+        "aoman",
+    ],
+    "Electricity": [
+        "aelec",
+    ],
+    "Water": [
+        "awatr",
+    ],
+    "Trade and transport": [
+        "atrad",
+        "atran",
+    ],
+    "Services": [
+        "ahotl",
+        "acomm",
+        "afsrv",
+        "areal",
+        "absrv",
+        "apadm",
+        "aeduc",
+        "aheal",
+        "aosrv",
+    ],
+    "Construction": [
+        "acons",
+    ],
+}
 
 CONS_DICT = {
     "Food": [
@@ -25,17 +90,24 @@ CONS_DICT = {
         "cfood",
         "cbeve",
     ],
-    "Energy and extraction": [
-        "cmine",
+    "Electricity": [
+        "celec",
+    ],
+    "Fuels": [
         "cfore",
         "cchem",
-        "cnmet",
     ],
-    "Non-durables": [
+    "Water": [
+        "cwatr",
+    ],
+    "Other non-durables": [
         "ctext",
         "cwood",
+        "cchem",
+        "cmine",
     ],
     "Durables": [
+        "cnmet",
         "cmetl",
         "cmach",
         "coman",
@@ -53,59 +125,5 @@ CONS_DICT = {
         "ceduc",
         "cheal",
         "cosrv",
-        "celec",
-        "cwatr",
-    ],
-}
-PROD_DICT = {
-    "Primary": [
-        "amaiz",
-        "arice",
-        "aocer",
-        "apuls",
-        "aoils",
-        "aroot",
-        "avege",
-        "asugr",
-        "atoba",
-        "acott",
-        "afrui",
-        "acoff",
-        "aocrp",
-        "acatt",
-        "apoul",
-        "aoliv",
-        "afore",
-        "afish",
-        "amine",
-    ],
-    "Energy": [
-        "aelec",
-    ],
-    "Tertiary": [
-        "atrad",
-        "atran",
-        "ahotl",
-        "acomm",
-        "afsrv",
-        "areal",
-        "absrv",
-        "apadm",
-        "aeduc",
-        "aheal",
-        "aosrv",
-    ],
-    "Secondary Ex Energy": [
-        "afood",
-        "abeve",
-        "atext",
-        "awood",
-        "achem",
-        "anmet",
-        "ametl",
-        "amach",
-        "aoman",
-        "awatr",
-        "acons",
     ],
 }
