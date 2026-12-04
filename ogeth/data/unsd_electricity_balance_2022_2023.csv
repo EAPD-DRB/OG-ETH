@@ -1,5 +1,5 @@
 # UN Statistics Division, Energy Statistics Database (DF_UNDATA_ENERGY 1.2), electricity (commodity 7000),
-# Ethiopia, GWh, 2022 and 2023. Transactions: 01 production, 101 own use, 0927 losses, 12 final
+# Ethiopia, GWh, 2022 and 2023. Transactions: 01 production, 101 losses, 0927 own use by power plants, 12 final
 # consumption, 121 industry, 122 transport, 1231 households, 1235 commerce and public services.
 # https://data.un.org/legacy/ws/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/A.231.7000./?startPeriod=2010
 transaction,year,gwh

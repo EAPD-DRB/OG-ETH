@@ -1,6 +1,6 @@
 """
 Mappings from the IFPRI SAM's codes to the multi-industry model's
-industries (PROD_DICT, in OG-Core's order, the last being the numeraire) and
+industries (PROD_DICT, in OG-Core's order, construction last) and
 consumption goods (CONS_DICT, in the order of the overlay's alpha_c).
 
 input_output.py builds the overlay from them, and ogclews-link reads them

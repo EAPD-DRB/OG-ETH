@@ -98,9 +98,9 @@ NA_GROUPS = {
     "Health": ["aheal"],
     "Other services": ["aosrv"],
 }
-# Model industries (OG-Core order; the last is the numeraire and supplies
-# private and public investment, government consumption and the net foreign
-# flows: construction, the main supplier of investment) and goods. Fuels are
+# Model industries (OG-Core order, construction last; with capital goods
+# from several industries, prices are measured so that a unit of capital
+# costs one) and goods. Fuels are
 # household forestry purchases (fuelwood, charcoal) plus PETROLEUM_SHARE of
 # chemicals-and-petroleum purchases (kerosene, LPG, petrol; an assumption,
 # range 0 to 0.5). The literal maps live in constants.py, where ogclews-link
@@ -221,24 +221,30 @@ EEP_USD_REVENUE = 338.7  # USD m: cross-border plus USD-paying data miners
 EEU_SHARE_OF_DOMESTIC = 0.60  # EEU's share of energy consumed in Ethiopia
 BIRR_PER_USD = 119.3  # NBE average FY2024/25
 EXPORT_PRICE_USC = 6.5  # cross-border tariff, US cents/kWh (assumption)
-MINER_PRICE_USC = 3.14  # data-mining tariff, US cents/kWh (EEP)
+MINER_PRICE_USC = 3.14  # data-mining tariff, US cents/kWh (assumption)
 # Exports of goods and services by item, FY2024/25, USD m (National Bank of
 # Ethiopia, Annual Report 2024/25: merchandise, Table 5.3; non-factor
-# services, Table 5.7), with the table's commodity each is sold as. Travel
-# is spending by visitors, taken as hotels and restaurants; the other
-# services (communication, insurance, finance, business) as business
-# services; "others" (merchandise) spread over the remaining goods in the
-# table's export proportions. Electricity is set from the utility's
-# figures (electricity_targets; NBE: 336.4).
+# services, Table 5.7), with the table's goods each is sold as. An item that
+# covers several goods is split in proportion to the goods' totals in the
+# table: fruits and vegetables; live animals (cattle and other livestock);
+# government services, which are purchases by embassies and international
+# organisations (Table 5.7, note 2), as real estate, business services and
+# hotels; other services, which are communication, insurance, financial and
+# business services (note 3; construction services are left out, as the
+# table's construction is almost all domestic building). Travel is visitors'
+# spending, taken as hotels and restaurants. "Others" (merchandise) is spread
+# over the goods no item names, in the table's export proportions.
+# Electricity is set from the utility's figures (electricity_targets; NBE:
+# 336.4).
 NBE_EXPORTS = {
     "Coffee": (2665.1, "ccoff"),
     "Oilseeds": (332.7, "coils"),
     "Leather and leather products": (17.4, "ctext"),
     "Pulses": (273.7, "cpuls"),
     "Meat and meat products": (109.7, "cfood"),
-    "Fruits and vegetables": (75.2, "cvege"),
+    "Fruits and vegetables": (75.2, ("cvege", "cfrui")),
     "Textiles and textile products": (118.8, "ctext"),
-    "Live animals": (112.9, "ccatt"),
+    "Live animals": (112.9, ("ccatt", "coliv")),
     "Chat": (121.5, "cocrp"),
     "Gold": (3480.9, "cmine"),
     "Flowers": (489.7, "cocrp"),
@@ -246,8 +252,8 @@ NBE_EXPORTS = {
     "Others": (213.1, None),
     "Transport": (6533.9, "ctran"),
     "Travel": (420.6, "chotl"),
-    "Government services": (371.2, "cpadm"),
-    "Other services": (886.3, "cbsrv"),
+    "Government services": (371.2, ("creal", "cbsrv", "chotl")),
+    "Other services": (886.3, ("ccomm", "cfsrv", "cbsrv")),
 }
 # Exports of goods and services over rebased GDP of USD 201.42 bn.
 EXPORTS_SHARE = (
@@ -439,14 +445,20 @@ def _cross_entropy(s0, fixed, cons, max_iter=200, tol=1e-9):
 
 def _export_cells(s0, c, total):
     """Exports by commodity: NBE_EXPORTS without electricity, scaled to
-    total; "others" spread over the goods with exports in s0 that no item
-    names, in s0's proportions."""
+    total; an item on several goods split by their totals in s0; "others"
+    spread over the goods with exports in s0 that no item names, in s0's
+    proportions."""
     items = {k: v for k, v in NBE_EXPORTS.items() if v[1] != "celec"}
     usd = sum(v for v, _ in items.values())
     cells = {}
     for v, code in items.values():
-        if code is not None:
-            cells[code] = cells.get(code, 0.0) + v / usd * total
+        if code is None:
+            continue
+        codes = [code] if isinstance(code, str) else list(code)
+        size = s0.loc[codes].sum(axis=1)
+        for x in codes:
+            share = size[x] / size.sum()
+            cells[x] = cells.get(x, 0.0) + v / usd * total * share
     named = set(cells)
     goods = [x for x in c[: list(c).index("celec")] if x not in named]
     rest = s0.loc[goods, "row"].clip(lower=0)
