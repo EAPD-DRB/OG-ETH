@@ -15,8 +15,11 @@ Steps (docs: calibration/multi_industry.md):
    the domestic Leontief inverse (io_matrix), with budget shares, taxes by
    good and the subsistence floor;
 5. capital shares by industry on the single model's boundary, productivity
-   Z at the single model's solution, and the goods units that keep the
-   single model's preferences.
+   Z that makes every industry's price one in the first year, and the goods
+   units that keep the single model's preferences;
+6. government consumption, infrastructure and capital goods by industry,
+   import shares of final demand, the export mix (exports by item from the
+   National Bank of Ethiopia) and the contracted electricity exports.
 """
 
 import csv
@@ -135,17 +138,66 @@ ACT_SECTION = {
 KAPPA = 0.9
 GOV_SERVICE_CAPITAL = {"apadm": 0.15, "aeduc": 0.15, "aheal": 0.15}
 GAMMA_FLOOR = 0.03
-# The level of every industry's private capital share is scaled so that the
-# economy's capital share at the model's own solved industry mix equals the
-# single model's gamma (one wage, one return and one industry supplying all
-# investment and government consumption give the model a different mix from
-# the table's). It is found by solving the steady state, and is stale after
-# any change to the data or settings here or to the single model's gamma:
-# re-find it by solving the multi-industry steady state and scaling by
-# (single gamma / capital share at the solved mix) until they agree
-# (og-analysis eth-multi-industry, scripts/gamma_level.py; docs,
-# multi_industry.md).
-GAMMA_LEVEL_SCALE = 0.892
+# The level of every industry's private capital share. capital_shares sets
+# them so that their average at the table's value-added mix equals the single
+# model's gamma (with gamma_g), the economy-wide share the data give. The
+# scale stays one: where the model's own industry mix differs from the
+# table's (construction is smaller because investment is below the rebased
+# accounts; docs, Limits), that is a gap in investment, not a reason to
+# change every industry's capital share.
+GAMMA_LEVEL_SCALE = 1.0
+# The multi-industry model's solved first year (official baseline run): GDP
+# and industry prices, to set the contracted electricity exports at their
+# share of base-year GDP in the model's units. Stale after any change here or
+# in the single model: update from the baseline run's first year (TPI_vars Y
+# and p_m at t = 0) and check the share.
+MULTI_YEAR0 = {
+    "Y": 1.661635,
+    "p_m": [
+        1.0036,
+        1.006939,
+        1.006756,
+        1.001403,
+        1.003391,
+        1.000907,
+        0.995597,
+    ],
+}
+# Productivity is first set at the single model's solved capital, labour
+# and public stock, where it gives every industry the same price. The table
+# describes the first year (FY2024/25), whose factor prices differ from the
+# long run's (a higher return, a lower wage), so prices then differ by
+# capital intensity. BASE_YEAR_Z_SCALE rescales each industry's Z by the
+# multi-industry baseline's first-year price, repeated until every price is
+# one in the first year: the table's value shares are then the model's
+# quantity coefficients in the year they describe. Only relative
+# productivity moves: the builder divides the scales by their geometric
+# mean weighted by value added, so the economy's productivity level (the
+# single model's Z) is unchanged; a level change would move the wage
+# against the world return. Found by solving the baseline
+# (examples/run_og_eth_multi_industry.py) and multiplying by the first-year
+# p_m (TPI_vars p_m at t = 0) to the power 0.625, round by round: the
+# prices respond 1.6 times the rescale (the wage moves with them), so a full
+# step overshoots.
+# Stale after any change here or in the single model.
+BASE_YEAR_Z_SCALE = [
+    0.906237,
+    0.940985,
+    1.089396,
+    1.126118,
+    0.90791,
+    0.960735,
+    1.06153,
+]
+# Dials tuned in the multi-industry model to the data targets the single
+# model uses (ogeth/targets.py), since the industry structure moves the
+# moments they set: the business tax adjustment and the consumption tax
+# level, as scales on the single model's values, to their FY2024/25
+# collections. Found by solving the baseline
+# (examples/run_og_eth_multi_industry.py). zeta_K stays the single model's:
+# tuned to the first-year foreign-owned share it would enlarge the outflow
+# of foreign capital that follows (calibration/multi_industry.md, Limits).
+MULTI_DIALS = {"cit_scale": 1.059, "tau_c_scale": 0.98}
 # Value added share of the electricity industry's output (an assumption,
 # range 0.4 to 0.8, for a hydro-based utility).
 ELEC_VA_SHARE = 0.60
@@ -171,9 +223,37 @@ EEU_SHARE_OF_DOMESTIC = 0.60  # EEU's share of energy consumed in Ethiopia
 BIRR_PER_USD = 119.3  # NBE average FY2024/25
 EXPORT_PRICE_USC = 6.5  # cross-border tariff, US cents/kWh (assumption)
 MINER_PRICE_USC = 3.14  # data-mining tariff, US cents/kWh (EEP)
-# Exports of goods and services, FY2024/25 (NBE, first year of the reform):
-# USD 8.3 + 8.5 bn over rebased GDP of USD 201.42 bn.
-EXPORTS_SHARE = (8.3 + 8.5) / REBASED_GDP_USD_BN
+# Exports of goods and services by item, FY2024/25, USD m (National Bank of
+# Ethiopia, Annual Report 2024/25: merchandise, Table 5.3; non-factor
+# services, Table 5.7), with the table's commodity each is sold as. Travel
+# is spending by visitors, taken as hotels and restaurants; the other
+# services (communication, insurance, finance, business) as business
+# services; "others" (merchandise) spread over the remaining goods in the
+# table's export proportions. Electricity is set from the utility's
+# figures (electricity_targets; NBE: 336.4).
+NBE_EXPORTS = {
+    "Coffee": (2665.1, "ccoff"),
+    "Oilseeds": (332.7, "coils"),
+    "Leather and leather products": (17.4, "ctext"),
+    "Pulses": (273.7, "cpuls"),
+    "Meat and meat products": (109.7, "cfood"),
+    "Fruits and vegetables": (75.2, "cvege"),
+    "Textiles and textile products": (118.8, "ctext"),
+    "Live animals": (112.9, "ccatt"),
+    "Chat": (121.5, "cocrp"),
+    "Gold": (3480.9, "cmine"),
+    "Flowers": (489.7, "cocrp"),
+    "Electricity": (336.4, "celec"),
+    "Others": (213.1, None),
+    "Transport": (6533.9, "ctran"),
+    "Travel": (420.6, "chotl"),
+    "Government services": (371.2, "cpadm"),
+    "Other services": (886.3, "cbsrv"),
+}
+# Exports of goods and services over rebased GDP of USD 201.42 bn.
+EXPORTS_SHARE = (
+    sum(v for v, _ in NBE_EXPORTS.values()) / 1e3 / REBASED_GDP_USD_BN
+)
 
 
 # ---------------------------------------------------------------- data
@@ -358,6 +438,25 @@ def _cross_entropy(s0, fixed, cons, max_iter=200, tol=1e-9):
     return out, float(np.abs(A @ x - b).max())
 
 
+def _export_cells(s0, c, total):
+    """Exports by commodity: NBE_EXPORTS without electricity, scaled to
+    total; "others" spread over the goods with exports in s0 that no item
+    names, in s0's proportions."""
+    items = {k: v for k, v in NBE_EXPORTS.items() if v[1] != "celec"}
+    usd = sum(v for v, _ in items.values())
+    cells = {}
+    for v, code in items.values():
+        if code is not None:
+            cells[code] = cells.get(code, 0.0) + v / usd * total
+    named = set(cells)
+    goods = [x for x in c[: list(c).index("celec")] if x not in named]
+    rest = s0.loc[goods, "row"].clip(lower=0)
+    others = items["Others"][0] / usd * total
+    for code, v in (rest / rest.sum() * others).items():
+        cells[code] = cells.get(code, 0.0) + v
+    return {(code, "row"): v for code, v in cells.items()}
+
+
 def rebalance(s, na, el):
     """The SAM brought to the rebased FY2024/25 accounts. Value added by
     activity group from the rebased accounts, except electricity and water:
@@ -411,6 +510,9 @@ def rebalance(s, na, el):
         for kx, v in (row / row.sum() * tot).items():
             fixed[("celec", kx)] = v
     fixed[("celec", "row")] = el["exports"] + el["data_mining"]
+    # exports by commodity from the NBE's FY2024/25 figures, the rest of
+    # the national accounts' total after electricity in their proportions
+    fixed.update(_export_cells(s0, c, na["exports"] - fixed[("celec", "row")]))
     cons = [
         ({(fa, x): 1 for fa in f for x in codes}, targets[g])
         for g, codes in groups.items()
@@ -572,6 +674,80 @@ def capital_shares(s, a, f, total_share, floor_total):
     return by_industry(capm) / by_industry(va), by_industry(va)
 
 
+def final_demand_and_trade(s, a, c, h, f):
+    """Rows for government consumption and investment, import content of
+    final demand, the composition of the balancing exports and the fixed
+    (contracted) exports, from the SAM traced like io_rows.
+
+    Each final-demand column is traced to domestic value added by
+    industry and to imports (direct, and in domestic intermediate inputs),
+    both at basic prices. The SAM has one investment column (s-i), used
+    for both public infrastructure and private capital. Electricity sold
+    abroad and to data miners (the celec cell of the rest-of-world column)
+    is set by contracts, not by the foreign balance: it is taken out of
+    the balancing exports and returned as fixed exports, as value added by
+    industry and a share of GDP.
+
+    Returns:
+        rows (dict): "gov", "s-i": value added by industry per unit
+        imports (dict): "hh", "gov", "s-i": imports over value added plus
+            imports
+        export_shares (pandas Series): balancing exports' value added by
+            industry, summing to 1
+        fixed_va_share (pandas Series): fixed exports' value added by
+            industry over GDP (value added)
+    """
+    X, sig, to_basic, L = _trace(s, a, c)
+    v = s.loc[f, a].sum().values / X
+    U = s.loc[c, a].values
+    Ub = np.column_stack([to_basic(U[:, j]) for j in range(len(a))])
+    zero = np.zeros(len(a))
+
+    def trace(d, home=zero):
+        x = L @ (to_basic(d) * sig + home)
+        va = by_industry(pd.Series(v * x, index=a))
+        m = ((1 - sig) * to_basic(d)).sum() + (
+            (1 - sig)[:, None] * Ub / X[None, :] @ x
+        ).sum()
+        return va, m
+
+    gdp = s.loc[f, a].sum().sum()
+    hh, m_hh = trace(
+        s.loc[c, h].sum(axis=1).values.astype(float),
+        s.loc[a, h].sum(axis=1).values.astype(float),
+    )
+    gov, m_gov = trace(s.loc[c, "gov"].values.astype(float))
+    si, m_si = trace(s.loc[c, "s-i"].values.astype(float))
+    exports = s.loc[c, "row"].values.astype(float)
+    contracted = np.zeros_like(exports)
+    i_el = list(c).index("celec")
+    contracted[i_el] = exports[i_el]
+    bal, _ = trace(exports - contracted)
+    fix, _ = trace(contracted)
+    rows = {"gov": gov / gov.sum(), "s-i": si / si.sum()}
+    imports = {
+        "hh": m_hh / (hh.sum() + m_hh),
+        "gov": m_gov / (gov.sum() + m_gov),
+        "s-i": m_si / (si.sum() + m_si),
+    }
+    return rows, imports, bal / bal.sum(), fix / gdp
+
+
+def _round_to_one(values, digits=6):
+    """Round, putting the rounding error on the last entry so the sum is
+    one."""
+    out = np.round(np.asarray(values, dtype=float), digits)
+    out[-1] += 1 - out.sum()
+    return [float(x) for x in out]
+
+
+def _relative(scale, weights):
+    """Scales divided by their geometric mean with the given weights."""
+    x = np.asarray(scale, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    return x / np.exp((w * np.log(x)).sum() / w.sum())
+
+
 def build(write=True):
     """Build the overlay; write it to the package if ``write``."""
     base = json.load(open(BASE_JSON))
@@ -580,7 +756,7 @@ def build(write=True):
     a, c, h, f = accounts(s)
     check_mappings(a, c)
     gamma_single, gamma_g = base["gamma"][0], base["gamma_g"][0]
-    tau_path = np.array(base["tau_c"])[:, 0]
+    tau_path = np.array(base["tau_c"])[:, 0] * MULTI_DIALS["tau_c_scale"]
     # io_matrix and budget shares
     io = io_rows(s, a, c, h, f)
     wshare, tau_rel, pretax = budget_and_taxes(s, a, c, h)
@@ -609,8 +785,10 @@ def build(write=True):
     K = SS_SINGLE["K"] * gamma * v / (gamma * v).sum()
     lab = (1 - gamma - gamma_g) * v
     L = SS_SINGLE["L"] * lab / lab.sum()
-    Z = Y / (
-        K**gamma * L ** (1 - gamma - gamma_g) * SS_SINGLE["K_g"] ** gamma_g
+    Z = (
+        Y
+        / (K**gamma * L ** (1 - gamma - gamma_g) * SS_SINGLE["K_g"] ** gamma_g)
+        * _relative(BASE_YEAR_Z_SCALE, v)
     )
     # rounding, then goods units: each good's unit is 1/k of its bundle, so
     # the composite price carries no units constant and chi_n, chi_b stay
@@ -620,17 +798,45 @@ def build(write=True):
     al = alpha.round(6).values.copy()
     al[-1] += 1 - al.sum()
     k_units = float(np.prod(al ** (-al)))
+    # government consumption, infrastructure and private capital bought
+    # from the industries that supply them (one investment column, used for
+    # both), import content of final demand, and exports: the balancing
+    # exports' composition and the contracted electricity sales, held at
+    # their base-year share of GDP in the model's units (TEST BRANCH: a
+    # constant row for the solvability test; the policy path comes with
+    # the recalibration)
+    rows, imp, x_bal, fix_share = final_demand_and_trade(s, a, c, h, f)
+    extra_rows = [
+        _round_to_one(rows["gov"].values),
+        _round_to_one(rows["s-i"].values),
+        _round_to_one(rows["s-i"].values),
+    ]
     overlay = {
         "M": len(INDUSTRIES),
         "I": len(GOODS),
         "alpha_c": [float(x) for x in al],
-        "io_matrix": [[float(x) / k_units for x in row] for row in io_r],
+        "io_matrix": [[float(x) / k_units for x in row] for row in io_r]
+        + extra_rows,
+        "import_shares": [
+            round(float(imp[k]), 6) for k in ("hh", "gov", "s-i", "s-i")
+        ],
+        "export_shares": _round_to_one(x_bal.values),
+        "fixed_exports": [
+            [
+                round(float(x) * MULTI_YEAR0["Y"] / pm, 8)
+                for x, pm in zip(fix_share.values, MULTI_YEAR0["p_m"])
+            ]
+        ],
         "gamma": [round(float(x), 5) for x in gamma.values],
         "gamma_g": [gamma_g] * len(INDUSTRIES),
         "epsilon": [1.0] * len(INDUSTRIES),
         "Z": [[round(float(x), 5) for x in Z.values]],
         "c_min": [round(float(x), 6) * k_units for x in c_min.values],
         "tau_c": [[round(x, 6) for x in row] for row in tau_c],
+        "adjustment_factor_for_cit_receipts": [
+            float(x) * MULTI_DIALS["cit_scale"]
+            for x in base["adjustment_factor_for_cit_receipts"]
+        ],
     }
     if write:
         with open(OVERLAY_JSON, "w") as fh:

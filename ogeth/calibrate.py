@@ -12,11 +12,15 @@ MULTI_INDUSTRY_KEYS = (
     "I",
     "alpha_c",
     "io_matrix",
+    "import_shares",
+    "export_shares",
+    "fixed_exports",
     "gamma",
     "gamma_g",
     "epsilon",
     "Z",
     "c_min",
+    "adjustment_factor_for_cit_receipts",
     "tau_c",
 )
 # UN M49 code for Ethiopia, used for the UN population data

@@ -57,36 +57,45 @@ def test_mappings_partition():
 
 
 def test_overlay_holds_only_multi_industry_values(built):
-    """Preferences, fiscal and open-economy values stay in the base: the
-    overlay holds exactly the keys Calibration leaves to it."""
+    """Preferences, fiscal anchors and open-economy values stay in the
+    base; the overlay holds the industry values and the tax dials tuned in
+    the multi-industry model, exactly the keys Calibration leaves to it."""
     assert set(built) == set(MULTI_INDUSTRY_KEYS)
 
 
 def test_goods_units(built):
-    """io_matrix rows sum to 1/k, with k the composite price's units
-    constant, so chi_n and chi_b need no conversion."""
+    """The consumption-good rows of io_matrix sum to 1/k, with k the
+    composite price's units constant, so chi_n and chi_b need no
+    conversion; the rows for government consumption, infrastructure and
+    private capital sum to one (their composites are priced from the
+    industry prices)."""
     al = np.asarray(built["alpha_c"])
     k = np.prod(al ** (-al))
-    np.testing.assert_allclose(
-        np.sum(built["io_matrix"], axis=1), 1 / k, atol=1e-12
-    )
+    io = np.asarray(built["io_matrix"])
+    n_goods = built["I"]
+    np.testing.assert_allclose(io[:n_goods].sum(axis=1), 1 / k, atol=1e-12)
+    np.testing.assert_allclose(io[n_goods:].sum(axis=1), 1, atol=1e-12)
+    np.testing.assert_allclose(sum(built["export_shares"]), 1, atol=1e-12)
     np.testing.assert_allclose(al.sum(), 1, atol=1e-12)
 
 
 def test_floor_cost(built):
     """The floor (on food) costs what the single model's floor costs at
-    base-year prices, taxes included."""
+    base-year prices, taxes included (at the consumption tax level tuned in
+    the multi-industry model)."""
     base = _json("ogeth_default_parameters.json")
     al = np.asarray(built["alpha_c"])
     k = np.prod(al ** (-al))
     tau_food = built["tau_c"][-1][0]
     multi = (1 + tau_food) * built["c_min"][0] / k  # goods priced 1/k
-    single = (1 + base["tau_c"][-1][0]) * base["c_min"][0]
+    scale = io.MULTI_DIALS["tau_c_scale"]
+    single = (1 + scale * base["tau_c"][-1][0]) * base["c_min"][0]
     assert multi == pytest.approx(single, rel=1e-5)
 
 
 def test_consumption_tax_mean(built):
-    """Consumption-tax rates by good average the single model's rate."""
+    """Consumption-tax rates by good average the single model's rate times
+    the level tuned in the multi-industry model."""
     base = _json("ogeth_default_parameters.json")
     s = io.rebalance(
         io.read_sam(), io.national_accounts(), io.electricity_targets()
@@ -95,16 +104,19 @@ def test_consumption_tax_mean(built):
     _, _, pretax = io.budget_and_taxes(s, a, c, h)
     w = pretax.values / pretax.sum()
     for row, single in zip(built["tau_c"], np.asarray(base["tau_c"])[:, 0]):
-        assert np.dot(w, row) == pytest.approx(single, abs=1e-5)
+        assert np.dot(w, row) == pytest.approx(
+            single * io.MULTI_DIALS["tau_c_scale"], abs=1e-5
+        )
 
 
 def test_equal_prices_at_single_solution(specs):
     """Z is in the single model's units with the public stock included: at
     the single model's capital, labour and public stock, shared across
     industries as the builder shares them, OG-Core's own production
-    function gives each industry its intended output, and industry prices
-    and returns are then equal (checks the K_g term and the level, which a
-    normalisation by the last industry would lose)."""
+    function gives each industry its intended output times its base-year
+    scale, and industry prices times that scale, and returns, are then
+    equal (checks the K_g term and the level, which a normalisation by the
+    last industry would lose)."""
     base = _json("ogeth_default_parameters.json")
     S = io.SS_SINGLE
     g, gg = np.asarray(specs.gamma), np.asarray(specs.gamma_g)
@@ -129,9 +141,10 @@ def test_equal_prices_at_single_solution(specs):
             for m in range(specs.M)
         ]
     )
-    np.testing.assert_allclose(Y / (S["Y"] * v), 1, rtol=1e-3)
+    scale = io._relative(io.BASE_YEAR_Z_SCALE, v)
+    np.testing.assert_allclose(Y / (S["Y"] * v * scale), 1, rtol=1e-3)
     p_m = firm.get_pm(1.0, Y, L, specs, "SS")
-    np.testing.assert_allclose(p_m / p_m[-1], 1, rtol=1e-3)
+    np.testing.assert_allclose(p_m * scale / (p_m * scale)[-1], 1, rtol=1e-3)
     r = np.array(
         [firm.get_r(Y[m], K[m], p_m, specs, "SS", m) for m in range(specs.M)]
     )
