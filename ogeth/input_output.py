@@ -38,6 +38,7 @@ __all__ = [
     "electricity_targets",
     "capital_shares",
     "io_rows",
+    "final_demand_and_trade",
     "national_accounts",
     "INDUSTRIES",
     "GOODS",
@@ -686,14 +687,18 @@ def final_demand_and_trade(s, a, c, h, f):
     the balancing exports and returned as fixed exports, as value added by
     industry and a share of GDP.
 
+    Args:
+        s (pandas DataFrame): the rebalanced SAM
+        a, c, h, f (lists): activity, commodity, household and factor
+            accounts (``accounts``)
+
     Returns:
-        rows (dict): "gov", "s-i": value added by industry per unit
-        imports (dict): "hh", "gov", "s-i": imports over value added plus
-            imports
-        export_shares (pandas Series): balancing exports' value added by
-            industry, summing to 1
-        fixed_va_share (pandas Series): fixed exports' value added by
-            industry over GDP (value added)
+        tuple: ``(rows, imports, export_shares, fixed_va_share)``: value
+        added by industry per unit of government consumption ("gov") and
+        investment ("s-i"); imports over value added plus imports for
+        households ("hh"), government and investment; the balancing
+        exports' value added by industry, summing to one; and the fixed
+        exports' value added by industry over GDP
     """
     X, sig, to_basic, L = _trace(s, a, c)
     v = s.loc[f, a].sum().values / X
