@@ -1,6 +1,7 @@
 """
 Checks of the calibration helpers: the owners' return reported by the tuning
-dashboard, the dashboard's valuation of goods, and the warm start's GDP.
+dashboard, the dashboard's valuation of goods, and the warm start's GDP and
+extra unknowns.
 """
 
 from types import SimpleNamespace
@@ -33,10 +34,11 @@ def test_warm_start_passes_solved_gdp_under_balanced_budget(monkeypatch):
     seen = {}
     monkeypatch.setattr(warm_start.opt, "root", lambda *a, **k: sol)
     monkeypatch.setattr(warm_start.SS, "scatter_params", lambda p, c: None)
+    monkeypatch.setattr(warm_start.SS, "extra_unknowns", lambda p: [])
     monkeypatch.setattr(
         warm_start.SS,
         "SS_solver",
-        lambda *a: seen.setdefault("Y", a[6]),
+        lambda *a, **k: seen.setdefault("Y", a[6]),
     )
     p = SimpleNamespace(
         baseline=True,
@@ -62,6 +64,56 @@ def test_warm_start_passes_solved_gdp_under_balanced_budget(monkeypatch):
     assert seen["Y"] == 2.0
 
 
+def test_warm_start_carries_the_extra_unknowns(monkeypatch):
+    """
+    With government goods, capital goods or trade from several industries
+    the steady state has extra unknowns (G, K_f, X): the warm start guesses
+    them from the previous solution and hands the solved values to the
+    steady-state solver.
+    """
+    sol = SimpleNamespace(
+        success=True,
+        x=np.array([0.05, 0.04, 1.0, 1.0, 2.0, 0.1, 0.3, 1.5, 0.2, 0.6]),
+    )
+    seen = {}
+
+    def root(fun, guesses, **k):
+        seen["guesses"] = list(guesses)
+        return sol
+
+    monkeypatch.setattr(warm_start.opt, "root", root)
+    monkeypatch.setattr(warm_start.SS, "scatter_params", lambda p, c: None)
+    monkeypatch.setattr(warm_start.SS, "extra_unknowns", lambda p: ["G", "X"])
+    monkeypatch.setattr(
+        warm_start.SS, "SS_solver", lambda *a, **k: seen.update(k)
+    )
+    p = SimpleNamespace(
+        baseline=True,
+        budget_balance=False,
+        M=1,
+        alpha_T=np.array([0.5]),
+        SS_root_method="hybr",
+        mindist_SS=1e-9,
+    )
+    prev = {
+        "BQ": [0.1],
+        "r_p": 0.05,
+        "r": 0.04,
+        "w": 1.0,
+        "p_m": [1.0],
+        "Y": 2.0,
+        "TR": 0.3,
+        "factor": 1.5,
+        "G": 0.25,
+        "X": 0.5,
+        "b_sp1": None,
+        "n": None,
+    }
+    warm_start.solve_ss_from(p, prev)
+    assert seen["guesses"][-2:] == [0.25, 0.5]
+    assert seen["G"] == 0.2 and seen["X"] == 0.6
+
+
 def test_moments_value_goods_at_their_prices():
     """With several goods, consumption, government consumption and
     infrastructure enter the dashboard at their prices, so the expenditure
@@ -81,7 +133,7 @@ def test_moments_value_goods_at_their_prices():
         p_g=1.5,
         I_g=1.0,
         p_Ig=0.5,
-        I_total=2.0,
+        I=2.0,
         K=1.0,
     )
     m = targets.ss_moments(ss)

@@ -172,7 +172,11 @@ def tpi_moments(tpi, t=0):
     C = at("C_i", "p_i")
     G = at("G", "p_g")
     I_g = at("I_g", "p_Ig")
-    nx = Ym - C - at("I_total") - I_g - G
+    # investment bought from industries: net of the capital immigrants
+    # bring (OG-Core's I); net exports from the trade flows where the model
+    # has them, else the residual
+    inv = at("I")
+    nx = at("X") - at("imports") if "X" in tpi else Ym - C - inv - I_g - G
     return {
         "PIT/Y": at("iit_revenue") / Y,
         "CIT/Y": at("business_tax_revenue") / Y,
@@ -180,7 +184,7 @@ def tpi_moments(tpi, t=0):
         "wealth tax/Y": at("wealth_tax_revenue") / Y,
         "payroll/Y": at("payroll_tax_revenue") / Y,
         "pensions/Y": at("agg_pension_outlays") / Y,
-        "(I+I_g)/Y": (at("I_total") + I_g) / Y,
+        "(I+I_g)/Y": (inv + I_g) / Y,
         "K_f/K": at("K_f") / at("K"),
         "B/Y": at("B") / Y,
         "D/Y": (at("D") + at("D_ext")) / Y,
@@ -243,7 +247,9 @@ def ss_moments(ss):
     C = sc("C_i", "p_i")
     G = sc("G", "p_g")
     I_g = sc("I_g", "p_Ig")
-    nx = Ym - C - sc("I_total") - I_g - G
+    # investment and net exports as in tpi_moments
+    inv = sc("I")
+    nx = sc("X") - sc("imports") if "X" in ss else Ym - C - inv - I_g - G
     return {
         "PIT/Y": sc("iit_revenue") / Y,
         "CIT/Y": sc("business_tax_revenue") / Y,
@@ -258,7 +264,7 @@ def ss_moments(ss):
         "G/Y": (G + _cfc_g(sc("K_g"))) / Y,
         "TR/Y": sc("TR") / Y,
         "I_g/Y": I_g / Y,
-        "(I+I_g)/Y": (sc("I_total") + I_g) / Y,
+        "(I+I_g)/Y": (inv + I_g) / Y,
         "K/Y": sc("K") / Y,
         "K_f/K": sc("K_f") / sc("K"),
         "B/Y": sc("B") / Y,

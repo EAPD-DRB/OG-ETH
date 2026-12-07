@@ -134,6 +134,11 @@ def solve_ss_from(p, prev, client=None):
         + list(BQ)
         + [float(np.squeeze(prev["TR"])), float(np.squeeze(prev["factor"]))]
     )
+    # the extra unknowns of builds with several industries supplying
+    # government goods or capital goods, or trade by industry, in OG-Core's
+    # order, from the previous solution
+    extra = list(getattr(SS, "extra_unknowns", lambda p: [])(p))
+    guesses += [float(np.sum(prev[name])) for name in extra]
     b_guess, n_guess = prev["b_sp1"], prev["n"]
     scattered_p = SS.scatter_params(p, client)
     args = (b_guess, n_guess, None, None, None, None, p, client, scattered_p)
@@ -148,13 +153,15 @@ def solve_ss_from(p, prev, client=None):
         print("warm start did not converge; falling back to a cold start")
         return SS.run_SS(p, client=client)
     M = p.M
-    r_p, r, w = sol.x[0], sol.x[1], sol.x[2]
-    p_m = sol.x[3 : 3 + M]
-    BQ = sol.x[3 + M + 1 : -2]
-    TR, factor = sol.x[-2], sol.x[-1]
+    x = sol.x[: len(sol.x) - len(extra)]
+    extra_ss = dict(zip(extra, sol.x[len(sol.x) - len(extra) :]))
+    r_p, r, w = x[0], x[1], x[2]
+    p_m = x[3 : 3 + M]
+    BQ = x[3 + M + 1 : -2]
+    TR, factor = x[-2], x[-1]
     # GDP: the root finder's own under a balanced budget, where transfers
     # are the residual; otherwise from the transfer rule, as in SS.run_SS
-    Y = sol.x[3 + M] if p.budget_balance else TR / p.alpha_T[-1]
+    Y = x[3 + M] if p.budget_balance else TR / p.alpha_T[-1]
     return SS.SS_solver(
         b_guess,
         n_guess,
@@ -172,4 +179,5 @@ def solve_ss_from(p, prev, client=None):
         client,
         True,
         scattered_p,
+        **extra_ss,
     )
