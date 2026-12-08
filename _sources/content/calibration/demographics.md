@@ -328,17 +328,17 @@ The effects on the packaged demographics are modest, for two reasons. The fertil
 
   For a full treatment and proof of the Perron-Frobenius Theorem, see {cite}`Suzumura:1983`. Because the population growth process is exogenous to the model, we calibrate it to annual age data for age years $s=1$ to $s=100$.
 
-  {numref}`Figure %s <FigOrigVsFixSSpop>` shows the steady-state population distribution $\boldsymbol{\bar{\omega}}$ and the population distribution after 120 periods $\boldsymbol{\hat{\omega}}_{120}$. Although the two distributions look very close to each other, they are not exactly the same.
+  For the solution method, the population must reach a stationary distribution within the $T$ periods of the time path. OG-Core therefore holds the population distribution fixed from a period `fixper`, adjusting the immigration rates so that it grows at $\bar{g}_n$ from then on. OG-Core's default is $1.5S = 120$, but Ethiopia's population is still changing then: holding it fixed in 2145 made population growth and immigration jump in that year, and the economy's accounts missed by 0.14 percent of GDP that year (OG-Core issue #1290). `OG-ETH` holds it fixed in the last period of the time path, $T-1$ (`calibrate.DEMOG_FIXPER_FROM_END`), using the `fixper` argument of PSLmodels/OG-Core#1293. By then, about 245 years after the data, the population is within about $10^{-6}$ of its steady state, so the adjustment is negligible. {numref}`Figure %s <FigOrigVsFixSSpop>` shows the steady-state population distribution $\boldsymbol{\bar{\omega}}$ and the distribution in the period it is held fixed.
 
   ```{figure} ./images/OrigVsFixSSpop.png
   ---
   height: 500px
   name: FigOrigVsFixSSpop
   ---
-  Theoretical steady-state population distribution vs. population distribution at period $t=120$
+  Theoretical steady-state population distribution vs. population distribution in the period it is held fixed ($t=T-1$)
   ```
 
-  Further, given the estimated mortality, fertility and immigration rates, the population distribution is still changing slowly after 160 periods and has not reached its steady state. For convergence in our solution method over a reasonable time horizon, we want the population to reach a stationary distribution after $T$ periods. To do this, we artificially impose that the population distribution in period $t=120$ is the steady-state. As can be seen from {numref}`Figure %s <FigOrigVsFixSSpop>`, this assumption is not very restrictive. {numref}`Figure %s <FigImmRateChg>` shows the change in immigration rates that would make the period $t=120$ population distribution equal be the steady-state. The maximum absolute difference between any two corresponding immigration rates in {numref}`Figure %s <FigImmRateChg>` is very small.
+  {numref}`Figure %s <FigImmRateChg>` shows the immigration rates before and after that adjustment.
 
   ```{figure} ./images/OrigVsAdjImm.png
   ---
@@ -348,7 +348,7 @@ The effects on the packaged demographics are modest, for two reasons. The fertil
   Original immigration rates vs. adjusted immigration rates to make fixed steady-state population distribution
   ```
 
-  We begin with 2024 population data and use the population transition matrix {eq}`EqPopLOMstatmat2` to age it to the start year of the model (e.g., 2024 or 2025). We then use {eq}`EqPopLOMstatmat2` to generate the transition path of the population distribution over the time period of the model. {numref}`Figure %s <FigPopDistPath>` shows the progression from the 2024 population data to the fixed steady-state at period $t=120$. The time path of the growth rate of the economically active population $\tilde{g}_{n,t}$ is shown in {numref}`Figure %s <FigPopDistPath>`.
+  We begin with 2024 population data and use the population transition matrix {eq}`EqPopLOMstatmat2` to age it to the start year of the model (e.g., 2024 or 2025). We then use {eq}`EqPopLOMstatmat2` to generate the transition path of the population distribution over the time period of the model. {numref}`Figure %s <FigPopDistPath>` shows the progression from the 2024 population data towards the steady state. The time path of the growth rate of the economically active population $\tilde{g}_{n,t}$ is shown in {numref}`Figure %s <FigPopDistPath>`.
 
   ```{figure} ./images/pop_distribution.png
   ---

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Output-Consumption Bridge &#8212; OG-ETH</title>
+    <title>Multi-Industry Overlay &#8212; OG-ETH</title>
   
   
   
@@ -231,7 +231,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="public_api.html">API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="income.html">Life-cycle productivity profiles</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Output-Consumption Bridge</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Multi-Industry Overlay</a></li>
 <li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">Utilities</a></li>
 </ul>
@@ -241,6 +241,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../calibration/households.html">Calibration of Household Preference Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/firms.html">Calibration of Firm Parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../calibration/multi_industry.html">Calibration of Multi-Industry Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/macro.html">Calibration of Macroeconomic Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/demographics.html">Demographics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/earnings.html">Lifetime Earnings Profiles</a></li>
@@ -444,7 +445,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Output-Consumption Bridge</h1>
+    <h1>Multi-Industry Overlay</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -455,9 +456,14 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.input_output">ogeth.input_output</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.get_alpha_c"><code class="docutils literal notranslate"><span class="pre">get_alpha_c()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.get_io_matrix"><code class="docutils literal notranslate"><span class="pre">get_io_matrix()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.read_SAM"><code class="docutils literal notranslate"><span class="pre">read_SAM()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.budget_and_taxes"><code class="docutils literal notranslate"><span class="pre">budget_and_taxes()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.build"><code class="docutils literal notranslate"><span class="pre">build()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.capital_shares"><code class="docutils literal notranslate"><span class="pre">capital_shares()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.electricity_targets"><code class="docutils literal notranslate"><span class="pre">electricity_targets()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.final_demand_and_trade"><code class="docutils literal notranslate"><span class="pre">final_demand_and_trade()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.io_rows"><code class="docutils literal notranslate"><span class="pre">io_rows()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.national_accounts"><code class="docutils literal notranslate"><span class="pre">national_accounts()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.rebalance"><code class="docutils literal notranslate"><span class="pre">rebalance()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -471,64 +477,133 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="output-consumption-bridge">
-<span id="input-output"></span><h1>Output-Consumption Bridge<a class="headerlink" href="#output-consumption-bridge" title="Link to this heading">#</a></h1>
+  <section id="multi-industry-overlay">
+<span id="input-output"></span><h1>Multi-Industry Overlay<a class="headerlink" href="#multi-industry-overlay" title="Link to this heading">#</a></h1>
 <p><strong>input_output.py modules</strong></p>
 <section id="module-ogeth.input_output">
 <span id="ogeth-input-output"></span><h2>ogeth.input_output<a class="headerlink" href="#module-ogeth.input_output" title="Link to this heading">#</a></h2>
+<p>The multi-industry overlay (ogeth_multi_industry_parameters.json): 7
+industries and 7 consumption goods from the IFPRI 2022 SAM for Ethiopia,
+brought to the rebased FY2024/25 national accounts, with the single-industry
+model’s level for everything economy-wide.</p>
+<blockquote>
+<div><p>python -m ogeth.input_output          # rewrites the packaged overlay</p>
+</div></blockquote>
+<p>Steps (docs: calibration/multi_industry.md):</p>
+<ol class="arabic simple">
+<li><p>read the SAM, whose production structure is the 2010/11 benchmark;</p></li>
+<li><p>set the electricity cells from utility revenue and the UN energy balance;</p></li>
+<li><p>rebalance the SAM to the rebased FY2024/25 accounts (cross-entropy);</p></li>
+<li><p>trace household demand for each good to value added by industry through
+the domestic Leontief inverse (io_matrix), with budget shares, taxes by
+good and the subsistence floor;</p></li>
+<li><p>capital shares by industry on the single model’s boundary, productivity
+Z that makes every industry’s price one in the first year, and the goods
+units that keep the single model’s preferences;</p></li>
+<li><p>government consumption, infrastructure and capital goods by industry,
+import shares of final demand, the export mix (exports by item from the
+National Bank of Ethiopia) and the contracted electricity exports.</p></li>
+</ol>
 <dl class="py function">
-<dt class="sig sig-object py" id="ogeth.input_output.get_alpha_c">
-<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">get_alpha_c</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sam</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cons_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'Durables':</span> <span class="pre">['cmetl',</span> <span class="pre">'cmach',</span> <span class="pre">'coman',</span> <span class="pre">'ccons'],</span> <span class="pre">'Energy</span> <span class="pre">and</span> <span class="pre">extraction':</span> <span class="pre">['cmine',</span> <span class="pre">'cfore',</span> <span class="pre">'cchem',</span> <span class="pre">'cnmet'],</span> <span class="pre">'Food':</span> <span class="pre">['cmaiz',</span> <span class="pre">'crice',</span> <span class="pre">'cocer',</span> <span class="pre">'cpuls',</span> <span class="pre">'coils',</span> <span class="pre">'croot',</span> <span class="pre">'cvege',</span> <span class="pre">'csugr',</span> <span class="pre">'ctoba',</span> <span class="pre">'ccott',</span> <span class="pre">'cfrui',</span> <span class="pre">'ccoff',</span> <span class="pre">'cocrp',</span> <span class="pre">'ccatt',</span> <span class="pre">'cpoul',</span> <span class="pre">'coliv',</span> <span class="pre">'cfish',</span> <span class="pre">'cfood',</span> <span class="pre">'cbeve'],</span> <span class="pre">'Non-durables':</span> <span class="pre">['ctext',</span> <span class="pre">'cwood'],</span> <span class="pre">'Services':</span> <span class="pre">['ctrad',</span> <span class="pre">'ctran',</span> <span class="pre">'chotl',</span> <span class="pre">'ccomm',</span> <span class="pre">'cfsrv',</span> <span class="pre">'creal',</span> <span class="pre">'cbsrv',</span> <span class="pre">'cpadm',</span> <span class="pre">'ceduc',</span> <span class="pre">'cheal',</span> <span class="pre">'cosrv',</span> <span class="pre">'celec',</span> <span class="pre">'cwatr']}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#get_alpha_c"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.get_alpha_c" title="Link to this definition">#</a></dt>
-<dd><p>Household expenditure share of each consumption good (alpha_c).</p>
+<dt class="sig sig-object py" id="ogeth.input_output.budget_and_taxes">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">budget_and_taxes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#budget_and_taxes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.budget_and_taxes" title="Link to this definition">#</a></dt>
+<dd><p>Budget shares at purchasers’ prices (home consumption included) and
+the product-tax rate on each good’s household purchases.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.input_output.build">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">write</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.build" title="Link to this definition">#</a></dt>
+<dd><p>Build the overlay; write it to the package if <code class="docutils literal notranslate"><span class="pre">write</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.input_output.capital_shares">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">capital_shares</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_share</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor_total</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#capital_shares"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.capital_shares" title="Link to this definition">#</a></dt>
+<dd><p>Capital share by industry on the single model’s boundary: labour is
+the table’s labour, land, and the self-employed’s income (the ratio of
+self-employed to employees in the activity’s section times labour,
+scaled by one factor and capped at KAPPA of capital income); crops are
+left as the table books them (it imputes family labour); government
+services take a set share; an industry below floor_total is held there.
+The factor makes the value-added-weighted share equal total_share.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.input_output.electricity_targets">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">electricity_targets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#electricity_targets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.electricity_targets" title="Link to this definition">#</a></dt>
+<dd><p>Electricity sales by user, FY2024/25, billions of birr: domestic use
+from EEP’s generation net of exports and of losses and own use (UN
+balance, 2023), split by user class (UN balance, 2023) at EEU’s average
+revenue per kWh; data mining and cross-border sales from EEP’s USD
+revenue.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.input_output.final_demand_and_trade">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">final_demand_and_trade</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#final_demand_and_trade"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.final_demand_and_trade" title="Link to this definition">#</a></dt>
+<dd><p>Rows for government consumption and investment, import content of
+final demand, the composition of the balancing exports and the fixed
+(contracted) exports, from the SAM traced like io_rows.</p>
+<p>Each final-demand column is traced to domestic value added by
+industry and to imports (direct, and in domestic intermediate inputs),
+both at basic prices. The SAM has one investment column (s-i), used
+for both public infrastructure and private capital. Electricity sold
+abroad and to data miners (the celec cell of the rest-of-world column)
+is set by contracts, not by the foreign balance: it is taken out of
+the balancing exports and returned as fixed exports, as value added by
+industry and a share of GDP.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sam</strong> (<em>pd.DataFrame</em>) – SAM table</p></li>
-<li><p><strong>cons_dict</strong> (<em>dict</em>) – consumption goods to SAM accounts</p></li>
+<li><p><strong>s</strong> (<em>pandas DataFrame</em>) – the rebalanced SAM</p></li>
+<li><p><strong>a</strong> (<em>lists</em>) – activity, commodity, household and factor
+accounts (<code class="docutils literal notranslate"><span class="pre">accounts</span></code>)</p></li>
+<li><p><strong>c</strong> (<em>lists</em>) – activity, commodity, household and factor
+accounts (<code class="docutils literal notranslate"><span class="pre">accounts</span></code>)</p></li>
+<li><p><strong>h</strong> (<em>lists</em>) – activity, commodity, household and factor
+accounts (<code class="docutils literal notranslate"><span class="pre">accounts</span></code>)</p></li>
+<li><p><strong>f</strong> (<em>lists</em>) – activity, commodity, household and factor
+accounts (<code class="docutils literal notranslate"><span class="pre">accounts</span></code>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>expenditure share by good</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(rows,</span> <span class="pre">imports,</span> <span class="pre">export_shares,</span> <span class="pre">fixed_va_share)</span></code>: value
+added by industry per unit of government consumption (“gov”) and
+investment (“s-i”); imports over value added plus imports for
+households (“hh”), government and investment; the balancing
+exports’ value added by industry, summing to one; and the fixed
+exports’ value added by industry over GDP</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>alpha_c (dict)</p>
+<dd class="field-odd"><p>tuple</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="ogeth.input_output.get_io_matrix">
-<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">get_io_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sam</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cons_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'Durables':</span> <span class="pre">['cmetl',</span> <span class="pre">'cmach',</span> <span class="pre">'coman',</span> <span class="pre">'ccons'],</span> <span class="pre">'Energy</span> <span class="pre">and</span> <span class="pre">extraction':</span> <span class="pre">['cmine',</span> <span class="pre">'cfore',</span> <span class="pre">'cchem',</span> <span class="pre">'cnmet'],</span> <span class="pre">'Food':</span> <span class="pre">['cmaiz',</span> <span class="pre">'crice',</span> <span class="pre">'cocer',</span> <span class="pre">'cpuls',</span> <span class="pre">'coils',</span> <span class="pre">'croot',</span> <span class="pre">'cvege',</span> <span class="pre">'csugr',</span> <span class="pre">'ctoba',</span> <span class="pre">'ccott',</span> <span class="pre">'cfrui',</span> <span class="pre">'ccoff',</span> <span class="pre">'cocrp',</span> <span class="pre">'ccatt',</span> <span class="pre">'cpoul',</span> <span class="pre">'coliv',</span> <span class="pre">'cfish',</span> <span class="pre">'cfood',</span> <span class="pre">'cbeve'],</span> <span class="pre">'Non-durables':</span> <span class="pre">['ctext',</span> <span class="pre">'cwood'],</span> <span class="pre">'Services':</span> <span class="pre">['ctrad',</span> <span class="pre">'ctran',</span> <span class="pre">'chotl',</span> <span class="pre">'ccomm',</span> <span class="pre">'cfsrv',</span> <span class="pre">'creal',</span> <span class="pre">'cbsrv',</span> <span class="pre">'cpadm',</span> <span class="pre">'ceduc',</span> <span class="pre">'cheal',</span> <span class="pre">'cosrv',</span> <span class="pre">'celec',</span> <span class="pre">'cwatr']}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prod_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'Energy':</span> <span class="pre">['aelec'],</span> <span class="pre">'Primary':</span> <span class="pre">['amaiz',</span> <span class="pre">'arice',</span> <span class="pre">'aocer',</span> <span class="pre">'apuls',</span> <span class="pre">'aoils',</span> <span class="pre">'aroot',</span> <span class="pre">'avege',</span> <span class="pre">'asugr',</span> <span class="pre">'atoba',</span> <span class="pre">'acott',</span> <span class="pre">'afrui',</span> <span class="pre">'acoff',</span> <span class="pre">'aocrp',</span> <span class="pre">'acatt',</span> <span class="pre">'apoul',</span> <span class="pre">'aoliv',</span> <span class="pre">'afore',</span> <span class="pre">'afish',</span> <span class="pre">'amine'],</span> <span class="pre">'Secondary</span> <span class="pre">Ex</span> <span class="pre">Energy':</span> <span class="pre">['afood',</span> <span class="pre">'abeve',</span> <span class="pre">'atext',</span> <span class="pre">'awood',</span> <span class="pre">'achem',</span> <span class="pre">'anmet',</span> <span class="pre">'ametl',</span> <span class="pre">'amach',</span> <span class="pre">'aoman',</span> <span class="pre">'awatr',</span> <span class="pre">'acons'],</span> <span class="pre">'Tertiary':</span> <span class="pre">['atrad',</span> <span class="pre">'atran',</span> <span class="pre">'ahotl',</span> <span class="pre">'acomm',</span> <span class="pre">'afsrv',</span> <span class="pre">'areal',</span> <span class="pre">'absrv',</span> <span class="pre">'apadm',</span> <span class="pre">'aeduc',</span> <span class="pre">'aheal',</span> <span class="pre">'aosrv']}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#get_io_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.get_io_matrix" title="Link to this definition">#</a></dt>
-<dd><p>Share of each industry in each consumption good (io_matrix; firms.md).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>sam</strong> (<em>pd.DataFrame</em>) – SAM table</p></li>
-<li><p><strong>cons_dict</strong> (<em>dict</em>) – consumption goods to SAM accounts</p></li>
-<li><p><strong>prod_dict</strong> (<em>dict</em>) – industries to SAM accounts</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>goods by industries, rows sum to one</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>io_df (pd.DataFrame)</p>
-</dd>
-</dl>
+<dt class="sig sig-object py" id="ogeth.input_output.io_rows">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">io_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#io_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.io_rows" title="Link to this definition">#</a></dt>
+<dd><p>Value added by industry per unit of each good (rows sum to 1).</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="ogeth.input_output.read_SAM">
-<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">read_SAM</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#read_SAM"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.read_SAM" title="Link to this definition">#</a></dt>
-<dd><p>Read the packaged Ethiopia SAM file.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>parsed SAM table</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>pd.DataFrame</p>
-</dd>
-</dl>
+<dt class="sig sig-object py" id="ogeth.input_output.national_accounts">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">national_accounts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#national_accounts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.national_accounts" title="Link to this definition">#</a></dt>
+<dd><p>Rebased FY2024/25 accounts: GVA by activity group and the
+expenditure side, billions of birr.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogeth.input_output.rebalance">
+<span class="sig-prename descclassname"><span class="pre">ogeth.input_output.</span></span><span class="sig-name descname"><span class="pre">rebalance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">na</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">el</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/input_output.html#rebalance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.input_output.rebalance" title="Link to this definition">#</a></dt>
+<dd><p>The SAM brought to the rebased FY2024/25 accounts. Value added by
+activity group from the rebased accounts, except electricity and water:
+electricity from the utility evidence (at ELEC_VA_SHARE of its output)
+and water at its SAM share of GVA, the other groups sharing the rest in
+their rebased proportions. A proportional update (each activity keeps
+its input pattern) is the prior of a cross-entropy rebalancing to the
+expenditure totals, exports and the electricity cells.</p>
 </dd></dl>
 
 </section>
@@ -601,9 +676,14 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogeth.input_output">ogeth.input_output</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.get_alpha_c"><code class="docutils literal notranslate"><span class="pre">get_alpha_c()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.get_io_matrix"><code class="docutils literal notranslate"><span class="pre">get_io_matrix()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.read_SAM"><code class="docutils literal notranslate"><span class="pre">read_SAM()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.budget_and_taxes"><code class="docutils literal notranslate"><span class="pre">budget_and_taxes()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.build"><code class="docutils literal notranslate"><span class="pre">build()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.capital_shares"><code class="docutils literal notranslate"><span class="pre">capital_shares()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.electricity_targets"><code class="docutils literal notranslate"><span class="pre">electricity_targets()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.final_demand_and_trade"><code class="docutils literal notranslate"><span class="pre">final_demand_and_trade()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.io_rows"><code class="docutils literal notranslate"><span class="pre">io_rows()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.national_accounts"><code class="docutils literal notranslate"><span class="pre">national_accounts()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogeth.input_output.rebalance"><code class="docutils literal notranslate"><span class="pre">rebalance()</span></code></a></li>
 </ul>
 </li>
 </ul>

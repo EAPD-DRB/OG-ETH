@@ -231,7 +231,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="public_api.html">API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="income.html">Life-cycle productivity profiles</a></li>
-<li class="toctree-l2"><a class="reference internal" href="input_output.html">Output-Consumption Bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input_output.html">Multi-Industry Overlay</a></li>
 <li class="toctree-l2"><a class="reference internal" href="macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">Utilities</a></li>
 </ul>
@@ -241,6 +241,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../calibration/households.html">Calibration of Household Preference Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/firms.html">Calibration of Firm Parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../calibration/multi_industry.html">Calibration of Multi-Industry Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/macro.html">Calibration of Macroeconomic Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/demographics.html">Demographics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/earnings.html">Lifetime Earnings Profiles</a></li>
@@ -525,7 +526,7 @@ and the census-year gradients</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ogeth.calibrate.demographic_params">
-<span class="sig-prename descclassname"><span class="pre">ogeth.calibrate.</span></span><span class="sig-name descname"><span class="pre">demographic_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">download_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#demographic_params"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.demographic_params" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">ogeth.calibrate.</span></span><span class="sig-name descname"><span class="pre">demographic_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">download_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_diag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogeth/calibrate.html#demographic_params"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogeth.calibrate.demographic_params" title="Link to this definition">#</a></dt>
 <dd><p>Rebuild the demographics (UN data, income gradients) and the earnings
 matrix e. The allocations and fiscal paths that depend on them come
 from macro_params.baseline_params (update_baseline.py).</p>
@@ -534,6 +535,7 @@ from macro_params.baseline_params (update_baseline.py).</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>p</strong> (<em>OG-Core Specifications object</em>) – model parameters</p></li>
 <li><p><strong>download_path</strong> (<em>str</em>) – directory to save the demographic data to</p></li>
+<li><p><strong>graph_diag</strong> (<em>bool</em>) – whether OG-Core draws its diagnostic figures</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

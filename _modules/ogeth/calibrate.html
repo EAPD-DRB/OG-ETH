@@ -226,7 +226,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../content/api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/income.html">Life-cycle productivity profiles</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../content/api/input_output.html">Output-Consumption Bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../content/api/input_output.html">Multi-Industry Overlay</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../content/api/utils.html">Utilities</a></li>
 </ul>
@@ -236,6 +236,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/households.html">Calibration of Household Preference Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/firms.html">Calibration of Firm Parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../content/calibration/multi_industry.html">Calibration of Multi-Industry Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/macro.html">Calibration of Macroeconomic Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/demographics.html">Demographics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/earnings.html">Lifetime Earnings Profiles</a></li>
@@ -404,20 +405,42 @@
                 <article class="bd-article">
                   
   <h1>Source code for ogeth.calibrate</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ogeth</span><span class="w"> </span><span class="kn">import</span> <span class="n">input_output</span> <span class="k">as</span> <span class="n">io</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ogeth</span><span class="w"> </span><span class="kn">import</span> <span class="n">macro_params</span><span class="p">,</span> <span class="n">income</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ogeth</span><span class="w"> </span><span class="kn">import</span> <span class="n">macro_params</span><span class="p">,</span> <span class="n">income</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="n">CUR_PATH</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+<span class="c1"># Parameters the multi-industry overlay (ogeth_multi_industry_parameters.json)</span>
+<span class="c1"># sets; a rebuild from data leaves them to the overlay</span>
+<span class="n">MULTI_INDUSTRY_KEYS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"M"</span><span class="p">,</span>
+    <span class="s2">"I"</span><span class="p">,</span>
+    <span class="s2">"alpha_c"</span><span class="p">,</span>
+    <span class="s2">"io_matrix"</span><span class="p">,</span>
+    <span class="s2">"import_shares"</span><span class="p">,</span>
+    <span class="s2">"export_shares"</span><span class="p">,</span>
+    <span class="s2">"fixed_exports"</span><span class="p">,</span>
+    <span class="s2">"gamma"</span><span class="p">,</span>
+    <span class="s2">"gamma_g"</span><span class="p">,</span>
+    <span class="s2">"epsilon"</span><span class="p">,</span>
+    <span class="s2">"Z"</span><span class="p">,</span>
+    <span class="s2">"c_min"</span><span class="p">,</span>
+    <span class="s2">"adjustment_factor_for_cit_receipts"</span><span class="p">,</span>
+    <span class="s2">"tau_c"</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="c1"># UN M49 code for Ethiopia, used for the UN population data</span>
 <span class="n">UN_COUNTRY_CODE</span> <span class="o">=</span> <span class="s2">"231"</span>
 <span class="c1"># Last year of UN data read; rates are held from it on, so it sets</span>
 <span class="c1"># long-run population growth. get_pop reads one year past it and the</span>
 <span class="c1"># offline archive ends in 2099 (demographics.md, The data window).</span>
 <span class="n">DEMOG_FINAL_DATA_YEAR</span> <span class="o">=</span> <span class="mi">2098</span>
+<span class="c1"># Period from which OG-Core holds the population at its stable distribution:</span>
+<span class="c1"># the last period of the time path (T - 1), by which it has converged, not</span>
+<span class="c1"># OG-Core's default 1.5 S, by which Ethiopia's has not, so that population</span>
+<span class="c1"># growth and immigration would jump that year (PSLmodels/OG-Core#1290)</span>
+<span class="n">DEMOG_FIXPER_FROM_END</span> <span class="o">=</span> <span class="mi">1</span>
 <span class="c1"># Ethiopia's rows of EAPD-DRB/Demographic-Gradients (commit ccf53a0):</span>
 <span class="c1"># slopes of the log rate on wealth rank (0 to 1) for TFR, IMR, CMR (DHS</span>
 <span class="c1"># 2024) and adult mortality (2007 census; demographics.md).</span>
@@ -635,7 +658,7 @@
 
 <div class="viewcode-block" id="demographic_params">
 <a class="viewcode-back" href="../../content/api/calibrate.html#ogeth.calibrate.demographic_params">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">demographic_params</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">download_path</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">demographic_params</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">download_path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">graph_diag</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Rebuild the demographics (UN data, income gradients) and the earnings</span>
 <span class="sd">    matrix e. The allocations and fiscal paths that depend on them come</span>
@@ -644,6 +667,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        p (OG-Core Specifications object): model parameters</span>
 <span class="sd">        download_path (str): directory to save the demographic data to</span>
+<span class="sd">        graph_diag (bool): whether OG-Core draws its diagnostic figures</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        dict: OG-Core demographic parameters and e</span>
@@ -660,8 +684,9 @@
         <span class="n">initial_data_year</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">start_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">final_data_year</span><span class="o">=</span><span class="n">DEMOG_FINAL_DATA_YEAR</span><span class="p">,</span>
         <span class="n">income_percentiles</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">lambdas</span><span class="o">.</span><span class="n">flatten</span><span class="p">(),</span>
-        <span class="n">GraphDiag</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">GraphDiag</span><span class="o">=</span><span class="n">graph_diag</span><span class="p">,</span>
         <span class="n">download_path</span><span class="o">=</span><span class="n">download_path</span><span class="p">,</span>
+        <span class="n">fixper</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">T</span> <span class="o">-</span> <span class="n">DEMOG_FIXPER_FROM_END</span><span class="p">,</span>
         <span class="o">**</span><span class="n">demographic_gradients</span><span class="p">(</span>
             <span class="n">p</span><span class="o">.</span><span class="n">E</span><span class="p">,</span>
             <span class="n">p</span><span class="o">.</span><span class="n">S</span><span class="p">,</span>
@@ -716,16 +741,10 @@
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">demog</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">macro_params</span><span class="o">.</span><span class="n">baseline_params</span><span class="p">(</span><span class="n">p_new</span><span class="p">))</span>
-        <span class="c1"># a multi-industry model keeps its own per-industry and per-good</span>
-        <span class="c1"># values and takes the SAM's consumption shares and I-O matrix</span>
-        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">M</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"gamma"</span><span class="p">,</span> <span class="s2">"gamma_g"</span><span class="p">):</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"io_matrix"</span><span class="p">]</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">get_io_matrix</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">I</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"c_min"</span><span class="p">,</span> <span class="s2">"tau_c"</span><span class="p">):</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"alpha_c"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">get_alpha_c</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="c1"># a multi-industry model keeps the values its overlay sets</span>
+        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">M</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">I</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">MULTI_INDUSTRY_KEYS</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Calibration.get_dict">
 <a class="viewcode-back" href="../../content/api/calibrate.html#ogeth.calibrate.Calibration.get_dict">[docs]</a>

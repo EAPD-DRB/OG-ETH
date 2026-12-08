@@ -69,7 +69,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Calibration of Macroeconomic Parameters" href="macro.html" />
+    <link rel="next" title="Calibration of Multi-Industry Parameters" href="multi_industry.html" />
     <link rel="prev" title="Calibration of Household Preference Parameters" href="households.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -233,7 +233,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/income.html">Life-cycle productivity profiles</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/input_output.html">Output-Consumption Bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/input_output.html">Multi-Industry Overlay</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Utilities</a></li>
 </ul>
@@ -243,6 +243,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="households.html">Calibration of Household Preference Parameters</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Calibration of Firm Parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi_industry.html">Calibration of Multi-Industry Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="macro.html">Calibration of Macroeconomic Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="demographics.html">Demographics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="earnings.html">Lifetime Earnings Profiles</a></li>
@@ -561,7 +562,7 @@
 <div class="math notranslate nohighlight" id="equation-eqgammafoc">
 <span class="eqno">(2)<a class="headerlink" href="#equation-eqgammafoc" title="Link to this equation">#</a></span>\[\gamma_m = \frac{r + \delta - \tau_b\,\delta_\tau}{1 - \tau_b}\;\frac{K}{Y},\]</div>
 <p>with the target firms’ return <span class="math notranslate nohighlight">\(r\)</span> at <span class="pasted-text">5</span> percent, just above the <span class="pasted-text">4</span> percent world rate (<a class="reference internal" href="macro.html#chap-macrocalib"><span class="std std-ref">Calibration of Macroeconomic Parameters</span></a>); private depreciation <span class="math notranslate nohighlight">\(\delta =\)</span> <span class="pasted-text">0.0482</span> (below); the effective business tax rate <span class="math notranslate nohighlight">\(\tau_b =\)</span> <span class="pasted-text">0.062</span> (the CIT rate times the corporate share of assets times the CIT collections factor, <a class="reference internal" href="taxes.html#chap-tax"><span class="std std-ref">Taxes in OG-ETH</span></a>) and its depreciation allowance <span class="math notranslate nohighlight">\(\delta_\tau =\)</span> <span class="pasted-text">0.027</span>; and private capital of <span class="pasted-text">1.66</span> times GDP at market prices on the rebased accounts, <span class="pasted-text">1.71</span> in the model’s output units (<a class="reference internal" href="macro.html#sec-rebasing"><span class="std std-ref">GDP basis: the rebased national accounts</span></a>).  This gives <span class="math notranslate nohighlight">\(\gamma_m =\)</span> <span class="pasted-text">0.176</span> (<code class="docutils literal notranslate"><span class="pre">macro_params.GAMMA</span></code>).  Because OG-Core passes public capital’s rent to the owners of private capital (<code class="docutils literal notranslate"><span class="pre">aggregates.get_r_p</span></code>), they earn about 9.5 percent, inside the 6–10 percent range of the evidence: realized FDI returns in African peers of about 4 percent real after tax plus a marginal premium of 2–4 points, and Caselli and Feyrer’s returns corrected for natural capital.  The implied labour share, <span class="pasted-text">0.74</span>, is inside <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../OGETH_references.html#id78" title="Douglas Gollin. Getting income shares right. Journal of Political Economy, 110(2):458–474, April 2002. URL: https://www.journals.uchicago.edu/doi/10.1086/338747.">Gollin, 2002</a>]</span>’s range of 0.65–0.80 for labour shares that count the self-employed’s income.  Land in Ethiopia is state-owned and worked by households, so its return belongs with labour income too.</p>
-<p>The capital share is decided here and is not moved to close a capital-output gap.  Patience is set by the owners’ long-run return instead (<a class="reference internal" href="households.html#chap-householdcalib"><span class="std std-ref">Calibration of Household Preference Parameters</span></a>).  The SAM-based per-industry capital shares of the multi-industry calibration, which separate mixed income industry by industry, are the way to refine it.</p>
+<p>The capital share is decided here and is not moved to close a capital-output gap.  Patience is set by the owners’ long-run return instead (<a class="reference internal" href="households.html#chap-householdcalib"><span class="std std-ref">Calibration of Household Preference Parameters</span></a>).  The SAM-based per-industry capital shares of the multi-industry calibration (<a class="reference internal" href="multi_industry.html#chap-multiindustrycalib"><span class="std std-ref">Calibration of Multi-Industry Parameters</span></a>), which separate mixed income industry by industry, are the way to refine it.</p>
 </section>
 <section id="the-public-capital-share">
 <h4>The public capital share<a class="headerlink" href="#the-public-capital-share" title="Link to this heading">#</a></h4>
@@ -635,11 +636,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="macro.html"
+       href="multi_industry.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Calibration of Macroeconomic Parameters</p>
+        <p class="prev-next-title">Calibration of Multi-Industry Parameters</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

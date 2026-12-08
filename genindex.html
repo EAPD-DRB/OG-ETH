@@ -226,7 +226,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="content/api/public_api.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="content/api/calibrate.html">Demographics, Earnings and the Calibration Class</a></li>
 <li class="toctree-l2"><a class="reference internal" href="content/api/income.html">Life-cycle productivity profiles</a></li>
-<li class="toctree-l2"><a class="reference internal" href="content/api/input_output.html">Output-Consumption Bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="content/api/input_output.html">Multi-Industry Overlay</a></li>
 <li class="toctree-l2"><a class="reference internal" href="content/api/macro_params.html">Macroeconomic and Fiscal Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="content/api/utils.html">Utilities</a></li>
 </ul>
@@ -236,6 +236,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/households.html">Calibration of Household Preference Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/firms.html">Calibration of Firm Parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="content/calibration/multi_industry.html">Calibration of Multi-Industry Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/macro.html">Calibration of Macroeconomic Parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/demographics.html">Demographics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/earnings.html">Lifetime Earnings Profiles</a></li>
@@ -432,12 +433,22 @@
       <li><a href="content/api/macro_params.html#ogeth.macro_params.baseline_params">baseline_params() (in module ogeth.macro_params)</a>
 </li>
   </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/input_output.html#ogeth.input_output.budget_and_taxes">budget_and_taxes() (in module ogeth.input_output)</a>
+</li>
+      <li><a href="content/api/input_output.html#ogeth.input_output.build">build() (in module ogeth.input_output)</a>
+</li>
+  </ul></td>
 </tr></table>
 
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="content/api/calibrate.html#ogeth.calibrate.Calibration">Calibration (class in ogeth.calibrate)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/input_output.html#ogeth.input_output.capital_shares">capital_shares() (in module ogeth.input_output)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -461,6 +472,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="content/api/income.html#ogeth.income.earnings_age_factor">earnings_age_factor() (in module ogeth.income)</a>
 </li>
+      <li><a href="content/api/input_output.html#ogeth.input_output.electricity_targets">electricity_targets() (in module ogeth.input_output)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="content/api/income.html#ogeth.income.employment_ratio">employment_ratio() (in module ogeth.income)</a>
@@ -476,20 +489,20 @@
       <li><a href="content/api/macro_params.html#ogeth.macro_params.family_transfers_ss">family_transfers_ss() (in module ogeth.macro_params)</a>
 </li>
   </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/input_output.html#ogeth.input_output.final_demand_and_trade">final_demand_and_trade() (in module ogeth.input_output)</a>
+</li>
+  </ul></td>
 </tr></table>
 
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="content/api/input_output.html#ogeth.input_output.get_alpha_c">get_alpha_c() (in module ogeth.input_output)</a>
-</li>
       <li><a href="content/api/calibrate.html#ogeth.calibrate.Calibration.get_dict">get_dict() (ogeth.calibrate.Calibration method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="content/api/income.html#ogeth.income.get_e_interp">get_e_interp() (in module ogeth.income)</a>
-</li>
-      <li><a href="content/api/input_output.html#ogeth.input_output.get_io_matrix">get_io_matrix() (in module ogeth.input_output)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -507,9 +520,11 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="content/api/income.html#ogeth.income.implied_group_shares">implied_group_shares() (in module ogeth.income)</a>
 </li>
+      <li><a href="content/api/income.html#ogeth.income.interpolate_usa_e">interpolate_usa_e() (in module ogeth.income)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="content/api/income.html#ogeth.income.interpolate_usa_e">interpolate_usa_e() (in module ogeth.income)</a>
+      <li><a href="content/api/input_output.html#ogeth.input_output.io_rows">io_rows() (in module ogeth.input_output)</a>
 </li>
       <li><a href="content/api/utils.html#ogeth.utils.is_connected">is_connected() (in module ogeth.utils)</a>
 </li>
@@ -549,6 +564,10 @@
 
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/input_output.html#ogeth.input_output.national_accounts">national_accounts() (in module ogeth.input_output)</a>
+</li>
+  </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="content/api/income.html#ogeth.income.nta_labor_income">nta_labor_income() (in module ogeth.income)</a>
 </li>
@@ -609,7 +628,7 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="content/api/input_output.html#ogeth.input_output.read_SAM">read_SAM() (in module ogeth.input_output)</a>
+      <li><a href="content/api/input_output.html#ogeth.input_output.rebalance">rebalance() (in module ogeth.input_output)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
