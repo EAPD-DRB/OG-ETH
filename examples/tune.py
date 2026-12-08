@@ -39,6 +39,8 @@ import argparse
 import importlib.resources
 import json
 import multiprocessing
+
+import dask
 import os
 import pickle
 import time
@@ -179,6 +181,11 @@ def main():
     args = ap.parse_args()
 
     num_workers = min(multiprocessing.cpu_count(), 7)
+    # Keep Dask's memory manager off: it deletes the parameter copies OG-Core
+    # sends to every worker, which can stall a run (PSLmodels/OG-Core#1314).
+    dask.config.set(
+        {"distributed.scheduler.active-memory-manager.start": False}
+    )
     client = Client(n_workers=num_workers, threads_per_worker=1)
 
     cur_dir = os.path.dirname(os.path.realpath(__file__))

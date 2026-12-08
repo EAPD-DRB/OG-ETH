@@ -155,17 +155,28 @@ def tpi_moments(tpi, t=0):
         m (dict): moments keyed like ``TRANSITION_TARGETS``, plus extras
     """
 
-    def at(key):
+    def at(key, price=None):
         x = np.asarray(tpi[key])
+        if price is not None and price in tpi:
+            x = x * np.asarray(tpi[price])
         x = x.reshape(x.shape[0], -1).sum(axis=1) if x.ndim > 1 else x
         return float(x[t])
 
     Ym = at("Y")
     Y = _market_y(Ym, at("cons_tax_revenue"))
     r_p = at("r_p")
-    # C_i is spending on goods, the subsistence floor included (the
-    # resource constraint's consumption); C excludes the floor
-    nx = Ym - at("C_i") - at("I_total") - at("I_g") - at("G")
+    # C_i is the quantity of each good, the subsistence floor included (the
+    # resource constraint's consumption; C excludes the floor), valued at
+    # the goods' prices, as government consumption and infrastructure are;
+    # with one industry every price is one
+    C = at("C_i", "p_i")
+    G = at("G", "p_g")
+    I_g = at("I_g", "p_Ig")
+    # investment bought from industries: net of the capital immigrants
+    # bring (OG-Core's I); net exports from the trade flows where the model
+    # has them, else the residual
+    inv = at("I")
+    nx = at("X") - at("imports") if "X" in tpi else Ym - C - inv - I_g - G
     return {
         "PIT/Y": at("iit_revenue") / Y,
         "CIT/Y": at("business_tax_revenue") / Y,
@@ -173,12 +184,12 @@ def tpi_moments(tpi, t=0):
         "wealth tax/Y": at("wealth_tax_revenue") / Y,
         "payroll/Y": at("payroll_tax_revenue") / Y,
         "pensions/Y": at("agg_pension_outlays") / Y,
-        "(I+I_g)/Y": (at("I_total") + at("I_g")) / Y,
+        "(I+I_g)/Y": (inv + I_g) / Y,
         "K_f/K": at("K_f") / at("K"),
         "B/Y": at("B") / Y,
         "D/Y": (at("D") + at("D_ext")) / Y,
-        "C/Y purch.": (at("C_i") + at("cons_tax_revenue")) / Y,
-        "G/Y": (at("G") + _cfc_g(at("K_g"))) / Y,
+        "C/Y purch.": (C + at("cons_tax_revenue")) / Y,
+        "G/Y": (G + _cfc_g(at("K_g"))) / Y,
         "NX/Y": nx / Y,
         "RM/Y": at("RM") / Y,
         "factor payments/Y": (
@@ -224,12 +235,21 @@ def ss_moments(ss):
         m (dict): moments
     """
 
-    def sc(key):
-        return float(np.sum(ss[key]))
+    def sc(key, price=None):
+        x = np.asarray(ss[key])
+        if price is not None and price in ss:
+            x = x * np.asarray(ss[price])
+        return float(np.sum(x))
 
     Ym = float(np.squeeze(ss["Y"]))
     Y = _market_y(Ym, sc("cons_tax_revenue"))
-    nx = Ym - sc("C_i") - sc("I_total") - sc("I_g") - sc("G")
+    # goods valued at their prices, as in tpi_moments
+    C = sc("C_i", "p_i")
+    G = sc("G", "p_g")
+    I_g = sc("I_g", "p_Ig")
+    # investment and net exports as in tpi_moments
+    inv = sc("I")
+    nx = sc("X") - sc("imports") if "X" in ss else Ym - C - inv - I_g - G
     return {
         "PIT/Y": sc("iit_revenue") / Y,
         "CIT/Y": sc("business_tax_revenue") / Y,
@@ -241,14 +261,14 @@ def ss_moments(ss):
         "D/Y": (sc("D") + sc("D_ext")) / Y,
         "D market/Y": sc("D") / Y,
         "D_f/D": sc("D_f") / sc("D") if sc("D") else np.nan,
-        "G/Y": (sc("G") + _cfc_g(sc("K_g"))) / Y,
+        "G/Y": (G + _cfc_g(sc("K_g"))) / Y,
         "TR/Y": sc("TR") / Y,
-        "I_g/Y": sc("I_g") / Y,
-        "(I+I_g)/Y": (sc("I_total") + sc("I_g")) / Y,
+        "I_g/Y": I_g / Y,
+        "(I+I_g)/Y": (inv + I_g) / Y,
         "K/Y": sc("K") / Y,
         "K_f/K": sc("K_f") / sc("K"),
         "B/Y": sc("B") / Y,
-        "C/Y purch.": (sc("C_i") + sc("cons_tax_revenue")) / Y,
+        "C/Y purch.": (C + sc("cons_tax_revenue")) / Y,
         "NX/Y": nx / Y,
         "RM/Y": sc("RM") / Y,
         "r": sc("r"),
@@ -296,7 +316,8 @@ def consumption_target(ages):
 
 def consumption_profile(ss, p):
     """
-    Steady-state consumption per person by age (the floor included),
+    Steady-state consumption spending per person by age (the floor
+    included),
     averaged over groups with the population weights, relative to ages
     30-49, with the target and the mean absolute gap at ages 20-85.
 
@@ -308,7 +329,13 @@ def consumption_profile(ss, p):
         tuple: (ages, model profile, data profile, mean absolute gap)
     """
     omega = np.asarray(p.omega_SS, dtype=float)
-    c = np.asarray(ss["c"]) + float(np.asarray(p.c_min).ravel()[0])
+    # spending: composite consumption at its price, plus the floor of each
+    # good at its price with its tax (with one good, the factor 1 + tau_c
+    # is common to both and cancels in the relative profile)
+    p_i = np.asarray(ss.get("p_i", 1.0), dtype=float).ravel()
+    tau = np.asarray(p.tau_c, dtype=float)[-1].ravel()
+    floor = float(((1 + tau) * p_i * np.asarray(p.c_min).ravel()).sum())
+    c = float(np.squeeze(ss.get("p_tilde", 1.0))) * np.asarray(ss["c"]) + floor
     ages = np.arange(omega.shape[0]) + int(p.E)
     model = (c * omega).sum(axis=1) / omega.sum(axis=1)
     base = (ages >= PROFILE_BASE_AGES[0]) & (ages < PROFILE_BASE_AGES[1])

@@ -1,5 +1,6 @@
 # imports
 import multiprocessing
+import dask
 from distributed import Client
 import os
 import json
@@ -24,6 +25,11 @@ def main():
     """
     # Define parameters to use for multiprocessing
     num_workers = min(multiprocessing.cpu_count(), 7)
+    # Keep Dask's memory manager off: it deletes the parameter copies OG-Core
+    # sends to every worker, which can stall a run (PSLmodels/OG-Core#1314).
+    dask.config.set(
+        {"distributed.scheduler.active-memory-manager.start": False}
+    )
     client = Client(n_workers=num_workers, threads_per_worker=1)
     print("Number of workers = ", num_workers)
 

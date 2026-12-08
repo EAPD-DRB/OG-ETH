@@ -102,16 +102,18 @@ members = [
 
 [tool.uv.sources]
 ogeth = { workspace = true, editable = true }
-# Three open pull requests on PSLmodels/OG-Core, on top of master at release
+# Open pull requests on PSLmodels/OG-Core, on top of master at release
 # 0.25.2 (aa6c0195): #1279 (government debt contracted abroad at its own
-# interest rate, alpha_D_ext and r_D_ext_annual, for Issue #1125), #1297 (eta
-# and eta_RM as paths over time) and #1298 (net family transfers, phi_FT).
-# Branch int/eth-pin-v2 on marcelolafleur/OG-Core, installed as ogcore
-# 0.25.5. uv-only. The PyPI
-# metadata above keeps ogcore>=0.24.5, but no release has these yet: before
-# publishing to PyPI, raise the floor to the release that includes all three
-# and check the packaged parameters load against it.
-ogcore = { git = "https://github.com/marcelolafleur/OG-Core", rev = "e0415472f93d6d4100deb6d67bd3eff0975cf6b5" }
+# interest rate, alpha_D_ext and r_D_ext_annual, for Issue #1125), #1293 (the
+# period from which the population is held fixed, fixper), #1297 (eta and
+# eta_RM as paths over time), #1298 (net family transfers, phi_FT), and the
+# set tracked in #1308 that the multi-industry model needs: #1299, #1305,
+# #1306, #1307, #1309 and #1310. Branch int/eth-pin-v4 on
+# marcelolafleur/OG-Core. uv-only. The PyPI metadata above
+# keeps ogcore>=0.24.5, but no release has these yet: before publishing to
+# PyPI, raise the floor to the release that includes them and check the
+# packaged parameters load against it.
+ogcore = { git = "https://github.com/marcelolafleur/OG-Core", rev = "9d8814fb056071d41ed44efa81a8cb14481174c2" }
 
 [dependency-groups]
 dev = [
