@@ -119,7 +119,7 @@ def test_equal_prices_at_single_solution(specs):
     last industry would lose)."""
     base = _json("ogeth_default_parameters.json")
     S = io.SS_SINGLE
-    g, gg = np.asarray(specs.gamma), np.asarray(specs.gamma_g)
+    g, gg = specs.gamma[-1], specs.gamma_g[-1]
     s = io.rebalance(
         io.read_sam(), io.national_accounts(), io.electricity_targets()
     )
